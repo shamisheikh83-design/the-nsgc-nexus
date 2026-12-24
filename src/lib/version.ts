@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "2.1.0";
+export const APP_VERSION = "2.2.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,14 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "2.2.0",
+    date: "2026-12-24",
+    notes: [
+      "Repeating tasks: daily, weekly or monthly, created by themselves for each due date",
+      "Files on tasks: photos, PDFs, Excel and more, up to 20 MB each",
+    ],
+  },
   {
     version: "2.1.0",
     date: "2026-12-24",

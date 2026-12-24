@@ -98,3 +98,7 @@ evaluations, written reports, management reviews, events, checklists, voice, not
 `schema.sql`. `seed.sql` holds the starter rows for a copy whose tables are empty.
 
 `migrations/2026-12-25-pms-part2.sql` comes next: project limits, reminders, voice text and tighter reading rules.
+
+`migrations/2026-12-26-linked-reads.sql` comes next: only linked team members read the reference tables.
+
+`migrations/2026-12-27-repeating-files.sql` comes next: repeating tasks (run hourly by pg_cron where it exists, and by the open app) and task files. Make the private storage bucket `files` (20 MB per file) first.

@@ -27,7 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Combobox, DateField, EmptyState, Field, Pill } from "@/components/app/bits";
 import { PageBody, PageHeader } from "@/components/app/Page";
 import { Trash2 } from "@/lib/icons";
-import { titleCase, useHiddenModules, type ModuleKey } from "@/lib/pms";
+import { titleCase, useHiddenModules, WEEKDAYS, type ModuleKey } from "@/lib/pms";
 import { useLookups, useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -217,6 +217,7 @@ export interface FormField {
     | "project"
     | "company"
     | "bool"
+    | "days"
     | "color";
   options?: readonly (string | { value: string; label: string })[];
   required?: boolean;
@@ -224,6 +225,8 @@ export interface FormField {
   max?: number;
   step?: number;
   wide?: boolean;
+  /** show this field only for these values */
+  when?: (v: Values) => boolean;
 }
 type Values = Record<string, unknown>;
 
@@ -297,6 +300,30 @@ function Control({ f, value, set }: { f: FormField; value: unknown; set: (v: unk
       return pick(lk.companies.map((c) => ({ value: c.id, label: c.name })));
     case "members":
       return <MemberChecks value={(value as string[] | undefined) ?? []} onChange={set} />;
+    case "days": {
+      const on = (value as number[] | undefined) ?? [];
+      return (
+        <div role="group" aria-label={f.label} className="flex flex-wrap gap-1.5">
+          {WEEKDAYS.map((d, i) => {
+            const day = i + 1;
+            const has = on.includes(day);
+            return (
+              <Button
+                key={d}
+                type="button"
+                size="sm"
+                variant={has ? "default" : "outline"}
+                aria-pressed={has}
+                className="max-md:min-h-11"
+                onClick={() => set(has ? on.filter((x) => x !== day) : [...on, day])}
+              >
+                {d}
+              </Button>
+            );
+          })}
+        </div>
+      );
+    }
     case "bool":
       return <Switch id={id} checked={!!value} onCheckedChange={set} aria-label={f.label} />;
     default:
@@ -346,7 +373,12 @@ export function FormDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   const blank = (f: FormField) =>
-    f.required && (v[f.key] === null || v[f.key] === undefined || String(v[f.key]).trim() === "");
+    f.required &&
+    (!f.when || f.when(v)) &&
+    ((Array.isArray(v[f.key]) && !(v[f.key] as unknown[]).length) ||
+      v[f.key] === null ||
+      v[f.key] === undefined ||
+      String(v[f.key]).trim() === "");
   const outside = (f: FormField) => {
     if (f.type !== "number" || v[f.key] === null || v[f.key] === undefined || v[f.key] === "")
       return false;
@@ -362,7 +394,8 @@ export function FormDialog({
     const out: Values = {};
     for (const f of fields) {
       const x = v[f.key];
-      if (f.type === "members") out[f.key] = x ?? [];
+      if (f.when && !f.when(v)) out[f.key] = null;
+      else if (f.type === "members" || f.type === "days") out[f.key] = x ?? [];
       else if (f.type === "bool") out[f.key] = !!x;
       else if (x === undefined || x === null || String(x).trim() === "") out[f.key] = null;
       else out[f.key] = f.type === "number" ? Number(x) : typeof x === "string" ? x.trim() : x;
@@ -378,29 +411,39 @@ export function FormDialog({
         </DialogHeader>
         <form onSubmit={submit} noValidate className="space-y-4">
           <div className="grid gap-3.5 sm:grid-cols-2">
-            {fields.map((f) => (
-              <Field
-                key={f.key}
-                label={f.label}
-                required={f.required}
-                htmlFor={`f-${f.key}`}
-                className={cn(
-                  "min-w-0",
-                  (f.wide || f.type === "textarea" || f.type === "members") && "sm:col-span-2",
-                )}
-                error={
-                  !tried
-                    ? undefined
-                    : blank(f)
-                      ? `${f.label} is required`
-                      : outside(f)
-                        ? `Enter a number${f.min !== undefined ? ` from ${f.min}` : ""}${f.max !== undefined ? ` to ${f.max}` : ""}`
-                        : undefined
-                }
-              >
-                <Control f={f} value={v[f.key]} set={(x) => setV((o) => ({ ...o, [f.key]: x }))} />
-              </Field>
-            ))}
+            {fields
+              .filter((f) => !f.when || f.when(v))
+              .map((f) => (
+                <Field
+                  key={f.key}
+                  label={f.label}
+                  required={f.required}
+                  htmlFor={`f-${f.key}`}
+                  className={cn(
+                    "min-w-0",
+                    (f.wide ||
+                      f.type === "textarea" ||
+                      f.type === "members" ||
+                      f.type === "days") &&
+                      "sm:col-span-2",
+                  )}
+                  error={
+                    !tried
+                      ? undefined
+                      : blank(f)
+                        ? `${f.label} is required`
+                        : outside(f)
+                          ? `Enter a number${f.min !== undefined ? ` from ${f.min}` : ""}${f.max !== undefined ? ` to ${f.max}` : ""}`
+                          : undefined
+                  }
+                >
+                  <Control
+                    f={f}
+                    value={v[f.key]}
+                    set={(x) => setV((o) => ({ ...o, [f.key]: x }))}
+                  />
+                </Field>
+              ))}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>

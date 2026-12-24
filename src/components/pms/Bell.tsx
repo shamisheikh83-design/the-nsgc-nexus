@@ -55,7 +55,9 @@ export function NotificationBell() {
     const tick = async () => {
       if (Date.now() - remindedAt > 3_600_000) {
         remindedAt = Date.now();
-        await (await pmsClient()).rpc("make_reminders");
+        const sb = await pmsClient();
+        await sb.rpc("run_task_series");
+        await sb.rpc("make_reminders");
       }
       void refetch();
     };

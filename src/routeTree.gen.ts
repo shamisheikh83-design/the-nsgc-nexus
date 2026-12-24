@@ -19,6 +19,7 @@ import { Route as MyTasksRouteImport } from './routes/my-tasks'
 import { Route as PeopleRouteImport } from './routes/people'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as QuarantineRouteImport } from './routes/quarantine'
+import { Route as RepeatingRouteImport } from './routes/repeating'
 import { Route as ReportDeskRouteImport } from './routes/report-desk'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ReviewsRouteImport } from './routes/reviews'
@@ -80,6 +81,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const QuarantineRoute = QuarantineRouteImport.update({
   id: '/quarantine',
   path: '/quarantine',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepeatingRoute = RepeatingRouteImport.update({
+  id: '/repeating',
+  path: '/repeating',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportDeskRoute = ReportDeskRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/people': typeof PeopleRoute
   '/projects': typeof ProjectsRoute
   '/quarantine': typeof QuarantineRoute
+  '/repeating': typeof RepeatingRoute
   '/report-desk': typeof ReportDeskRoute
   '/reports': typeof ReportsRoute
   '/reviews': typeof ReviewsRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/people': typeof PeopleRoute
   '/projects': typeof ProjectsRoute
   '/quarantine': typeof QuarantineRoute
+  '/repeating': typeof RepeatingRoute
   '/report-desk': typeof ReportDeskRoute
   '/reports': typeof ReportsRoute
   '/reviews': typeof ReviewsRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/people': typeof PeopleRoute
   '/projects': typeof ProjectsRoute
   '/quarantine': typeof QuarantineRoute
+  '/repeating': typeof RepeatingRoute
   '/report-desk': typeof ReportDeskRoute
   '/reports': typeof ReportsRoute
   '/reviews': typeof ReviewsRoute
@@ -228,6 +237,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/projects'
     | '/quarantine'
+    | '/repeating'
     | '/report-desk'
     | '/reports'
     | '/reviews'
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/projects'
     | '/quarantine'
+    | '/repeating'
     | '/report-desk'
     | '/reports'
     | '/reviews'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/people'
     | '/projects'
     | '/quarantine'
+    | '/repeating'
     | '/report-desk'
     | '/reports'
     | '/reviews'
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   PeopleRoute: typeof PeopleRoute
   ProjectsRoute: typeof ProjectsRoute
   QuarantineRoute: typeof QuarantineRoute
+  RepeatingRoute: typeof RepeatingRoute
   ReportDeskRoute: typeof ReportDeskRoute
   ReportsRoute: typeof ReportsRoute
   ReviewsRoute: typeof ReviewsRoute
@@ -382,6 +395,13 @@ declare module '@tanstack/react-router' {
       path: '/quarantine'
       fullPath: '/quarantine'
       preLoaderRoute: typeof QuarantineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repeating': {
+      id: '/repeating'
+      path: '/repeating'
+      fullPath: '/repeating'
+      preLoaderRoute: typeof RepeatingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/report-desk': {
@@ -494,6 +514,7 @@ const rootRouteChildren: RootRouteChildren = {
   PeopleRoute: PeopleRoute,
   ProjectsRoute: ProjectsRoute,
   QuarantineRoute: QuarantineRoute,
+  RepeatingRoute: RepeatingRoute,
   ReportDeskRoute: ReportDeskRoute,
   ReportsRoute: ReportsRoute,
   ReviewsRoute: ReviewsRoute,

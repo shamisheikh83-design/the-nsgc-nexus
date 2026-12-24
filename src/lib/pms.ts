@@ -140,3 +140,32 @@ export const titleCase = (s: string) => s.replace(/_/g, " ").replace(/^\w/, (c) 
 /** Every day a calendar event covers, limited to the visible range. */
 export const eventOn = (e: { event_date: string; end_date: string | null }, day: string) =>
   e.event_date <= day && (e.end_date ?? e.event_date) >= day;
+
+export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** "Every 2 weeks on Mon, Thu" */
+export function repeatText(s: Record<string, unknown>): string {
+  const n = Number(s.every ?? 1);
+  const unit = { daily: "day", weekly: "week", monthly: "month" }[String(s.freq)] ?? "day";
+  const base = n === 1 ? `Every ${unit}` : `Every ${n} ${unit}s`;
+  if (s.freq === "weekly")
+    return `${base} on ${[...((s.days as number[] | undefined) ?? [])]
+      .sort((a, b) => a - b)
+      .map((d) => WEEKDAYS[d - 1])
+      .join(", ")}`;
+  if (s.freq === "monthly") {
+    const d = Number(String(s.start_date).slice(8, 10));
+    return `${base} on day ${d}${d > 28 ? " (or the last day)" : ""}`;
+  }
+  return base;
+}
+
+export const MAX_FILE = 20 * 1024 * 1024;
+export const fileSize = (n: number) =>
+  n < 1024 * 1024
+    ? `${Math.max(1, Math.round(n / 1024))} KB`
+    : `${(n / 1024 / 1024).toFixed(1)} MB`;
+/** ".pdf", or "" when there is no plain extension: must match file_path_ok() in the database. */
+export const fileExt = (name: string) => /\.[a-z0-9]{1,10}$/.exec(name.toLowerCase())?.[0] ?? "";
+/** Safe to show in a tab; everything else (SVG and HTML included) is downloaded. */
+export const opensInBrowser = (mime: string) =>
+  ["application/pdf", "image/png", "image/jpeg", "image/webp", "image/gif"].includes(mime);

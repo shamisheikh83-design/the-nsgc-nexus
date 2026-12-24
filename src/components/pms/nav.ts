@@ -6,6 +6,7 @@ import {
   History,
   LayoutGrid,
   Megaphone,
+  RotateCcw,
   ShieldCheck,
   TrendingUp,
   Users,
@@ -24,6 +25,7 @@ interface Entry {
 }
 const ENTRIES: Entry[] = [
   { to: "/projects", label: "Projects", icon: LayoutGrid },
+  { to: "/repeating", label: "Repeating tasks", icon: RotateCcw, tiers: ["admin", "manager"] },
   { to: "/people", label: "Team", icon: Users },
   { to: "/time", label: "Time", icon: History, module: "time" },
   { to: "/attendance", label: "Attendance", icon: CheckCircle2, module: "attendance" },

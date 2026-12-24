@@ -2,7 +2,16 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { hashPin, validPin } from "./appLock";
 import { encodeWav, toBase64 } from "./wav";
-import { checklistNeedsReset, eventOn, MODULES, projectProgress } from "./pms";
+import {
+  checklistNeedsReset,
+  eventOn,
+  fileExt,
+  fileSize,
+  MODULES,
+  opensInBrowser,
+  projectProgress,
+  repeatText,
+} from "./pms";
 
 describe("PMS helpers", () => {
   it("works out project progress from tasks unless it is typed in", () => {
@@ -71,5 +80,32 @@ describe("Voice and app lock helpers", () => {
     expect(h).toHaveLength(64);
     expect(await hashPin("1234", "a")).toBe(h);
     expect(await hashPin("1234", "b")).not.toBe(h);
+  });
+});
+
+describe("Repeating tasks and files", () => {
+  it("says how a task repeats", () => {
+    expect(repeatText({ freq: "daily", every: 1 })).toBe("Every day");
+    expect(repeatText({ freq: "weekly", every: 2, days: [4, 1] })).toBe(
+      "Every 2 weeks on Mon, Thu",
+    );
+    expect(repeatText({ freq: "monthly", every: 1, start_date: "2027-01-31" })).toBe(
+      "Every month on day 31 (or the last day)",
+    );
+  });
+  it("handles file names, sizes and types", () => {
+    expect(["Plan.PDF", "a.tar.gz", "noext", "x.<b>", "n.verylongextension"].map(fileExt)).toEqual([
+      ".pdf",
+      ".gz",
+      "",
+      "",
+      "",
+    ]);
+    expect([10, 2048, 5 * 1024 * 1024].map(fileSize)).toEqual(["1 KB", "2 KB", "5.0 MB"]);
+    expect(["image/png", "image/svg+xml", "text/html"].map(opensInBrowser)).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 });

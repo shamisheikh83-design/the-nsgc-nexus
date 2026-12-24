@@ -1,12 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Lock, Pencil, Plus } from "@/lib/icons";
-import { fmtDate, todayPK } from "@/lib/dates";
-import { usePms, useHiddenModules, useSave } from "@/lib/pms";
+import { Lock, Pencil, Plus, RotateCcw } from "@/lib/icons";
+import { addDays, fmtDate, todayPK } from "@/lib/dates";
+import { repeatText, usePms, useHiddenModules, useSave, type Row } from "@/lib/pms";
 import { useSession } from "@/lib/session";
 import { canCreateTasks, isAdminTier, type TaskView } from "@/lib/types";
 import { Bar, FormDialog } from "./kit";
+import { RepeatForm } from "./Repeat";
 
 interface Extras {
   start_date: string | null;
@@ -26,7 +27,7 @@ export function TaskPlanning({ task }: { task: TaskView }) {
   const { scope, mode } = useSession();
   const { run, busy } = useSave();
   const hidden = useHiddenModules();
-  const [form, setForm] = useState<"edit" | "time" | "freeze" | null>(null);
+  const [form, setForm] = useState<"edit" | "time" | "freeze" | "repeat" | null>(null);
   const [sub, setSub] = useState<Sub | null>(null);
   const x = usePms<Extras[]>(["extras", task.id], (sb) =>
     sb.from("task_extras").select("*").eq("task_id", task.id),
@@ -40,7 +41,11 @@ export function TaskPlanning({ task }: { task: TaskView }) {
   const subs = usePms<Sub[]>(["task-subs", task.id, task.subtask_total], (sb) =>
     sb.from("subtasks").select("id,title,hours,mark").eq("task_id", task.id).order("sort_order"),
   );
+  const series = usePms<{ task_series: Row | null }[]>(["task-series", task.id], (sb) =>
+    sb.from("task_series_tasks").select("task_series(*)").eq("task_id", task.id),
+  );
   if (mode !== "supabase") return null;
+  const repeats = series.data?.[0]?.task_series;
   const e = x.data?.[0];
   const frozen = f.data?.[0];
   const boss = canCreateTasks(scope);
@@ -71,6 +76,12 @@ export function TaskPlanning({ task }: { task: TaskView }) {
             Edit
           </Button>
         )}
+        {boss && (
+          <Button size="sm" variant="ghost" onClick={() => setForm("repeat")}>
+            <RotateCcw />
+            Repeat
+          </Button>
+        )}
         {isAdminTier(scope) && !frozen && (
           <Button size="sm" variant="ghost" onClick={() => setForm("freeze")}>
             <Lock />
@@ -78,6 +89,12 @@ export function TaskPlanning({ task }: { task: TaskView }) {
           </Button>
         )}
       </div>
+      {repeats && (
+        <p className="text-[13px]">
+          {repeatText(repeats)}
+          {!repeats.is_active && " (paused)"}
+        </p>
+      )}
       {frozen && (
         <p
           role="status"
@@ -191,6 +208,22 @@ export function TaskPlanning({ task }: { task: TaskView }) {
                 .insert({ ...v, task_id: task.id, member_id: scope!.memberId }),
             "Time saved",
           )
+        }
+      />
+      <RepeatForm
+        open={form === "repeat"}
+        onClose={() => setForm(null)}
+        initial={
+          repeats ?? {
+            title: task.title,
+            details: task.details,
+            category_id: task.category_id,
+            priority_id: task.priority_id,
+            project_id: task.project_id,
+            company_id: task.company_id,
+            assigned_to_id: task.assigned_to_id,
+            start_date: addDays(todayPK(), 1),
+          }
         }
       />
       <FormDialog

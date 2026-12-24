@@ -59,6 +59,7 @@ import { useActions } from "./actions";
 import { Combobox, DateField, Field, FlagBadge, PriorityBadge, StatusPill } from "./bits";
 import { PriorityMenu, StatusMenu } from "./TaskTable";
 import { SubtasksPanel } from "./Subtasks";
+import { TaskFiles } from "@/components/pms/TaskFiles";
 import { TaskPlanning } from "@/components/pms/TaskPlanning";
 import { Timeline } from "./Timeline";
 
@@ -606,6 +607,7 @@ function Body({ task }: { task: TaskView }) {
           </div>
           <SubtasksPanel task={task} />
           <TaskPlanning task={task} />
+          <TaskFiles task={task} />
           <div>
             <p className="meta mb-1 font-medium uppercase tracking-wide">Next step</p>
             <InlineText
