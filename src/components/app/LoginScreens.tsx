@@ -139,7 +139,7 @@ const Brand = ({
     <span
       className={cn("text-[22px] font-semibold tracking-tight", light ? "text-white" : "text-navy")}
     >
-      Nexus
+      The NSGC Nexus
     </span>
   </div>
 );

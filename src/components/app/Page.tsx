@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSession } from "@/lib/session";
 import { canCreateTasks } from "@/lib/types";
+import { NotificationBell } from "@/components/pms/Bell";
 import { useActions } from "./actions";
 
 export function PageHeader({
@@ -62,6 +63,7 @@ export function PageHeader({
           </Button>
         </>
       )}
+      <NotificationBell />
       {endActions}
     </header>
   );

@@ -8,6 +8,7 @@ import {
   ChevronRight,
   History,
   LayoutDashboard,
+  LayoutGrid,
   ListChecks,
   LogOut,
   MoreHorizontal,
@@ -53,6 +54,7 @@ import { Avatar, CategoryIcon, Combobox, NexusMark } from "./bits";
 import { DarkModeSwitch } from "./Appearance";
 import { FullscreenSwitch } from "./Fullscreen";
 import { LoginLayout } from "./LoginScreens";
+import { usePmsNav } from "@/components/pms/nav";
 
 const DOCK_LABEL: Record<Dock, string> = {
   left: "Left",
@@ -67,7 +69,9 @@ function Logo({ small }: { small?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
       <NexusMark size={32} />
-      {!small && <span className="text-[15px] font-semibold tracking-tight text-navy">Nexus</span>}
+      {!small && (
+        <span className="text-[15px] font-semibold tracking-tight text-navy">The NSGC Nexus</span>
+      )}
     </div>
   );
 }
@@ -347,6 +351,44 @@ function CategoryLinks({ onPick }: { onPick?: () => void }) {
   );
 }
 
+function PmsLinks({ collapsed }: { collapsed: boolean }) {
+  const items = usePmsNav();
+  return (
+    <div className="my-1 space-y-0.5 border-y border-sidebar-border py-1">
+      {items.map((e) => (
+        <NavItem key={e.to} to={e.to} icon={e.icon} label={e.label} collapsed={collapsed} />
+      ))}
+    </div>
+  );
+}
+
+/** The PMS pages behind one button, for the horizontal panel. */
+function PmsMenu({ side }: { side: "top" | "bottom" }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+        >
+          <LayoutGrid className="nav-icon size-[18px]" strokeWidth={1.75} />
+          Manage
+          <ChevronDown className="size-4" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        side={side}
+        className="side-scope max-h-[70vh] w-60 overflow-y-auto bg-sidebar p-2"
+        onClick={() => setOpen(false)}
+      >
+        <PmsLinks collapsed={false} />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function Sidebar({
   collapsed,
   setCollapsed,
@@ -408,6 +450,7 @@ function Sidebar({
               <CategoryLinks />
             </PopoverContent>
           </Popover>
+          <PmsMenu side={dock === "top" ? "bottom" : "top"} />
           <NavItem to="/activity" icon={History} label="Activity" collapsed={false} row />
           <NavItem to="/calendar" icon={CalendarDays} label="Calendar" collapsed={false} row />
           <NavItem to="/reports" icon={BarChart3} label="Reports" collapsed={false} row />
@@ -423,8 +466,8 @@ function Sidebar({
           <Button
             variant="outline"
             size="icon"
-            aria-label="Install Nexus"
-            title="Install Nexus"
+            aria-label="Install The NSGC Nexus"
+            title="Install The NSGC Nexus"
             onClick={() => void install()}
           >
             <Download />
@@ -555,6 +598,7 @@ function Sidebar({
             )}
           </div>
         )}
+        <PmsLinks collapsed={collapsed} />
         <NavItem to="/activity" icon={History} label="Activity History" collapsed={collapsed} />
         <NavItem to="/calendar" icon={CalendarDays} label="Calendar" collapsed={collapsed} />
         <NavItem to="/reports" icon={BarChart3} label="Reports" collapsed={collapsed} />
@@ -566,8 +610,8 @@ function Sidebar({
             <Button
               variant="outline"
               size="icon"
-              aria-label="Install Nexus"
-              title="Install Nexus"
+              aria-label="Install The NSGC Nexus"
+              title="Install The NSGC Nexus"
               onClick={() => void install()}
               className="w-full"
             >
@@ -576,7 +620,7 @@ function Sidebar({
           ) : (
             <Button variant="outline" onClick={() => void install()} className="w-full">
               <Download />
-              Install Nexus
+              Install The NSGC Nexus
             </Button>
           )}
         </div>
@@ -627,6 +671,7 @@ function MobileBar() {
   const { signOut, member, scope } = useSession();
   const lk = useLookups();
   const [more, setMore] = useState(false);
+  const pms = usePmsNav();
   const canCreate = canCreateTasks(scope);
   const { canInstall, install, iosHint } = useInstall();
   const tab = (to: string, Icon: IconComponent, label: string, exact = false, text = label) => {
@@ -703,6 +748,7 @@ function MobileBar() {
             ))}
             <div className="my-2 border-t" />
             {[
+              ...pms.map((e) => [e.to, e.icon, e.label]),
               ["/activity", History, "Activity History"],
               ["/calendar", CalendarDays, "Calendar"],
               ["/reports", BarChart3, "Reports"],
@@ -743,7 +789,7 @@ function MobileBar() {
                 className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-[14px] hover:bg-light-grey"
               >
                 <Download className="size-5 text-slate" strokeWidth={1.75} />
-                Install Nexus
+                Install The NSGC Nexus
               </button>
             )}
             {iosHint && (

@@ -38,7 +38,7 @@ import { MEMBER_ROLES, accessLabel, defaultCompanyId, roleLabel } from "@/lib/ty
 import type { Role } from "@/lib/types";
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "Settings — Nexus" }] }),
+  head: () => ({ meta: [{ title: "Settings — The NSGC Nexus" }] }),
   component: SettingsPage,
 });
 

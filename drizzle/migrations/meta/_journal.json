@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798105177140,
+      "tag": "0000_pms_modules_2026_12_24",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798105183409,
+      "tag": "0001_seed_nexus_starter_rows_2026_12_24",
+      "breakpoints": true
+    }
+  ]
 }

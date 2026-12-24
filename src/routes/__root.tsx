@@ -88,24 +88,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Nexus — Tasks for teams and management" },
+      { title: "The NSGC Nexus — Projects, tasks and team" },
       {
         name: "description",
         content:
-          "Nexus: one place for tasks, follow-ups and pending matters across your team and management.",
+          "The NSGC Nexus: one place for tasks, follow-ups and pending matters across your team and management.",
       },
-      { name: "application-name", content: "Nexus" },
+      { name: "application-name", content: "The NSGC Nexus" },
       { name: "theme-color", content: "#5b1530" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Nexus" },
+      { name: "apple-mobile-web-app-title", content: "The NSGC Nexus" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "format-detection", content: "telephone=no" },
-      { property: "og:title", content: "Nexus — Tasks for teams and management" },
+      { property: "og:title", content: "The NSGC Nexus — Projects, tasks and team" },
       {
         property: "og:description",
         content:
-          "Nexus: one place for tasks, follow-ups and pending matters across your team and management.",
+          "The NSGC Nexus: one place for tasks, follow-ups and pending matters across your team and management.",
       },
       { property: "og:type", content: "website" },
     ],

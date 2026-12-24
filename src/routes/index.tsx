@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>) => parseDashSearch(s),
-  head: () => ({ meta: [{ title: "Dashboard — Nexus" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — The NSGC Nexus" }] }),
   component: Dashboard,
 });
 

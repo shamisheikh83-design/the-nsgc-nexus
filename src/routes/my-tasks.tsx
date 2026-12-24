@@ -20,7 +20,7 @@ import { canCreateTasks, type Project, type TaskView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/my-tasks")({
-  head: () => ({ meta: [{ title: "My Projects / Tasks — Nexus" }] }),
+  head: () => ({ meta: [{ title: "My Projects / Tasks — The NSGC Nexus" }] }),
   component: MyTasks,
 });
 

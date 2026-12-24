@@ -71,7 +71,7 @@ export function exportReportsPdf(
 ) {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
-  const stamp = `Nexus · Generated ${fmtDateTime(nowISO())}`;
+  const stamp = `The NSGC Nexus · Generated ${fmtDateTime(nowISO())}`;
   items.forEach(({ table, chart }, i) => {
     if (i > 0) doc.addPage();
     doc.setFont("helvetica", "bold");

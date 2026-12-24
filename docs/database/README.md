@@ -90,3 +90,9 @@ The fixed Responsibility Group (Ehtisham / Sir Munir / Others) is gone. Each tea
 - `subtasks` (any number per task, each with an assignee, done/not done). Anyone with a subtask on a task can see the task and add more subtasks for anyone; a subtask is marked done by its assignee, the task's assignee or an admin; whoever added it, the task's assignee or an admin can edit or remove it. A task that has subtasks can only be closed by the person it is assigned to (or an admin). Guests can't add or change anything. Subtask events appear on the task timeline.
 - `tasks_v` carries `project_name`, `subtask_total` and `subtask_done`; `dashboard_data` returns `projects` and `subtasks` per member for the member cards.
 - Migration: `migrations/2026-12-20-projects-subtasks.sql` (checked against the previous schema on a scratch PostgreSQL).
+
+## The NSGC PMS modules
+
+`migrations/2026-12-24-pms-modules.sql` adds the PMS modules (projects detail, departments, permissions, time, attendance,
+evaluations, written reports, management reviews, events, checklists, voice, notifications, quarantine). Apply it once, after
+`schema.sql`. `seed.sql` holds the starter rows for a copy whose tables are empty.

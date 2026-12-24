@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TaskDetailSheet } from "@/components/app/TaskDetail";
 
 export const Route = createFileRoute("/tasks/$code")({
-  head: ({ params }) => ({ meta: [{ title: `${params.code} — Nexus` }] }),
+  head: ({ params }) => ({ meta: [{ title: `${params.code} — The NSGC Nexus` }] }),
   component: Detail,
 });
 function Detail() {

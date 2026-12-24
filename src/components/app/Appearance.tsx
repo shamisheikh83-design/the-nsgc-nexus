@@ -530,7 +530,7 @@ function AppearancePreview() {
             <span className="grid size-5 place-items-center rounded bg-primary text-[10px] text-primary-foreground">
               N
             </span>
-            {!row && "Nexus"}
+            {!row && "The NSGC Nexus"}
           </span>
           {nav.map(([Icon, label], i) => (
             <span

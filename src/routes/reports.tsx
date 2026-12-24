@@ -28,7 +28,7 @@ import { useLookups } from "@/lib/session";
 import { BANDS } from "@/lib/types";
 
 export const Route = createFileRoute("/reports")({
-  head: () => ({ meta: [{ title: "Reports — Nexus" }] }),
+  head: () => ({ meta: [{ title: "Reports — The NSGC Nexus" }] }),
   component: Reports,
 });
 

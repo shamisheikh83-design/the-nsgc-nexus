@@ -13,7 +13,7 @@ import { useFeed } from "@/lib/hooks";
 import { useLookups } from "@/lib/session";
 
 export const Route = createFileRoute("/activity")({
-  head: () => ({ meta: [{ title: "Activity History — Nexus" }] }),
+  head: () => ({ meta: [{ title: "Activity History — The NSGC Nexus" }] }),
   component: Activity,
 });
 const TYPES = [

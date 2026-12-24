@@ -21,9 +21,10 @@ import { useCalendar } from "@/lib/hooks";
 import { useLookups } from "@/lib/session";
 import type { TaskView } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { EventsPanel } from "@/components/pms/Events";
 
 export const Route = createFileRoute("/calendar")({
-  head: () => ({ meta: [{ title: "Calendar — Nexus" }] }),
+  head: () => ({ meta: [{ title: "Calendar — The NSGC Nexus" }] }),
   component: CalendarPage,
 });
 
@@ -173,6 +174,8 @@ function CalendarPage() {
             Show closed
           </label>
         </FilterGrid>
+
+        <EventsPanel from={from} to={to} day={view === "month" ? picked : cursor} />
 
         {overdue.length > 0 && (
           <section aria-label="Overdue tasks" className="card-surface border-st-red/30 p-3">

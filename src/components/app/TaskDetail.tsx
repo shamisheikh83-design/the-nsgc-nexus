@@ -59,6 +59,7 @@ import { useActions } from "./actions";
 import { Combobox, DateField, Field, FlagBadge, PriorityBadge, StatusPill } from "./bits";
 import { PriorityMenu, StatusMenu } from "./TaskTable";
 import { SubtasksPanel } from "./Subtasks";
+import { TaskPlanning } from "@/components/pms/TaskPlanning";
 import { Timeline } from "./Timeline";
 
 function InlineText({
@@ -604,6 +605,7 @@ function Body({ task }: { task: TaskView }) {
             />
           </div>
           <SubtasksPanel task={task} />
+          <TaskPlanning task={task} />
           <div>
             <p className="meta mb-1 font-medium uppercase tracking-wide">Next step</p>
             <InlineText

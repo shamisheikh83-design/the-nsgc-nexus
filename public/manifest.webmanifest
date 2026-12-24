@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Nexus",
-  "short_name": "Nexus",
-  "description": "Nexus: one place for tasks, follow-ups and pending matters across your team and management.",
+  "name": "The NSGC Nexus",
+  "short_name": "NSGC Nexus",
+  "description": "The NSGC Nexus: one place for tasks, follow-ups and pending matters across your team and management.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

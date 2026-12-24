@@ -74,7 +74,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => {
     deferred = null;
     listeners.forEach((l) => l());
-    toast.success("Nexus is installed");
+    toast.success("The NSGC Nexus is installed");
   });
 }
 
