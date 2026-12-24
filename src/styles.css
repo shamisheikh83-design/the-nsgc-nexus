@@ -1,0 +1,413 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@import "./themes.generated.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-navy: var(--navy);
+  --color-slate: var(--slate);
+  --color-soft-blue: var(--soft-blue);
+  --color-light-grey: var(--light-grey);
+  --color-surface: var(--surface);
+  --color-st-green: #26966f;
+  --color-st-blue: #4388d6;
+  --color-st-amber: #d99a35;
+  --color-st-red: #d9534f;
+  --color-st-grey: #8792a2;
+  --font-sans: "Inter", "SF Pro Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --navy: #17243a;
+  --slate: #344b68;
+  --soft-blue: #e9f0f8;
+  --light-grey: #eef1f5;
+  --surface: #ffffff;
+  --radius: 0.5rem;
+  --background: #f5f7fa;
+  --foreground: #17243a;
+  --card: #ffffff;
+  --card-foreground: #17243a;
+  --popover: #ffffff;
+  --popover-foreground: #17243a;
+  --primary: #17243a;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f5;
+  --secondary-foreground: #17243a;
+  --muted: #eef1f5;
+  --muted-foreground: #5a6b82;
+  --accent: #eef1f5;
+  --accent-foreground: #17243a;
+  --destructive: #d9534f;
+  --destructive-foreground: #ffffff;
+  --border: #e2e7ee;
+  --input: #e2e7ee;
+  --ring: #4388d6;
+  --chart-1: #4388d6;
+  --chart-2: #26966f;
+  --chart-3: #d99a35;
+  --chart-4: #d9534f;
+  --chart-5: #8792a2;
+  --sidebar: #eaf0f7;
+  --sidebar-foreground: #17243a;
+  --sidebar-primary: #17243a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #d6e3f3;
+  --sidebar-accent-foreground: #17243a;
+  --sidebar-border: #e2e7ee;
+  --sidebar-ring: #4388d6;
+  --shadow-card: 0 1px 2px rgba(23, 36, 58, 0.06);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: 14px;
+    font-feature-settings:
+      "tnum" 1,
+      "cv11" 1;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  a {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+}
+
+@layer components {
+  .card-surface {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+  }
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .meta {
+    font-size: 12px;
+    color: var(--slate);
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Dashboard cards: a 24-column grid (12 on tablet/phone), and ten switchable card styles.
+ * Every card sets --accent (its own colour) and --span-* (its width in columns).
+ * ------------------------------------------------------------------------------------------ */
+.dash-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  padding: 0;
+  border-radius: 14px;
+}
+.dash-card {
+  --accent: #4388d6;
+  --cs-fg: var(--navy);
+  --cs-muted: var(--slate);
+  position: relative;
+  min-width: 0;
+  grid-column: span var(--span-sm, 12);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.07);
+  color: var(--cs-fg);
+  transition:
+    box-shadow 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.dash-card-body {
+  height: 100%;
+  border-radius: inherit;
+}
+@media (min-width: 640px) {
+  .dash-card {
+    grid-column: span var(--span-md, 12);
+  }
+}
+@media (min-width: 1024px) {
+  .dash-grid {
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+  }
+  .dash-card {
+    grid-column: span var(--span-lg, 24);
+  }
+}
+.dash-card[data-fixed-height="true"] > .dash-card-body {
+  overflow: auto;
+}
+.dash-edit .dash-card {
+  outline: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+  user-select: none;
+}
+.dash-card[data-dragging="true"] {
+  z-index: 30;
+  box-shadow: 0 18px 40px rgba(23, 36, 58, 0.28);
+  opacity: 0.96;
+}
+
+/* 1 classic is the base look above */
+/* 2 flat */
+[data-card-style="flat"] .dash-card {
+  background: var(--light-grey);
+  border-color: transparent;
+  box-shadow: none;
+}
+/* 3 outline */
+[data-card-style="outline"] .dash-card {
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 62%, var(--surface));
+  box-shadow: none;
+}
+/* 4 elevated */
+[data-card-style="elevated"] .dash-card {
+  border-color: transparent;
+  border-radius: 14px;
+  box-shadow:
+    0 10px 24px -6px rgb(0 0 0 / 0.22),
+    0 2px 6px rgb(0 0 0 / 0.08);
+}
+/* 5 accent top */
+[data-card-style="top"] .dash-card {
+  border-color: var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 8px;
+}
+/* 6 accent bar */
+[data-card-style="bar"] .dash-card {
+  border-color: var(--border);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+}
+/* 7 soft tint */
+[data-card-style="tint"] .dash-card {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  box-shadow: none;
+}
+/* 8 glass */
+[data-card-style="glass"].dash-grid {
+  padding: 14px;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(94, 234, 212, 0.55), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(67, 136, 214, 0.45), transparent 44%),
+    radial-gradient(circle at 60% 92%, rgba(217, 83, 79, 0.25), transparent 46%), #e9f0f8;
+}
+[data-card-style="glass"] .dash-card {
+  background: color-mix(in srgb, var(--surface) 58%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+/* 9 navy (dark) */
+[data-card-style="navy"] .dash-card {
+  --cs-fg: #ffffff;
+  --cs-muted: #b9c6da;
+  background: #17243a;
+  border-color: #17243a;
+  box-shadow: 0 4px 14px rgba(23, 36, 58, 0.25);
+}
+[data-card-style="navy"] .dash-card .text-navy,
+[data-card-style="navy"] .dash-card .section-title {
+  color: #ffffff;
+}
+[data-card-style="navy"] .dash-card .text-slate,
+[data-card-style="navy"] .dash-card .meta,
+[data-card-style="navy"] .dash-card .text-muted-foreground {
+  color: var(--cs-muted);
+}
+[data-card-style="navy"] .dash-card .text-st-blue {
+  color: #8ec1f5;
+}
+[data-card-style="navy"] .dash-card *,
+[data-card-style="navy"] .dash-card ::before {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+[data-card-style="navy"] .dash-card .hover\:bg-light-grey\/60:hover,
+[data-card-style="navy"] .dash-card a:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+[data-card-style="navy"] .dash-card .bg-light-grey {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+/* 10 gradient */
+[data-card-style="gradient"] .dash-card {
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--accent) 26%, var(--surface)) 0%,
+    var(--surface) 62%
+  );
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+
+/* glass needs a darker backdrop on dark themes */
+html.dark [data-card-style="glass"].dash-grid {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(45, 212, 191, 0.28), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(96, 165, 250, 0.26), transparent 44%),
+    radial-gradient(circle at 60% 92%, rgba(248, 113, 113, 0.16), transparent 46%), var(--surface);
+}
+/* hover tint for cards that are themselves links */
+.dash-card a:hover {
+  background-color: color-mix(in srgb, var(--navy) 5%, transparent);
+}
+
+/* navigation icons take the icon pack's accent colour (Glass, Fedora, CentOS) */
+.nav-icon {
+  color: var(--nav-icon, currentColor);
+}
+/* panel docked at the top: sticky page headers sit below it */
+@media (min-width: 768px) {
+  html[data-dock="top"] {
+    --dock-t: 3.5rem;
+  }
+}
+
+/* filter controls: a slightly bolder border, the same on every page */
+.filter-zone
+  :is(
+    button[role="combobox"],
+    button[data-field],
+    input:not([type="checkbox"]):not([type="radio"])
+  ) {
+  border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--foreground) 34%, var(--card));
+}
+.filter-zone
+  :is(
+    button[role="combobox"],
+    button[data-field],
+    input:not([type="checkbox"]):not([type="radio"])
+  ):focus-visible {
+  border-color: var(--ring);
+}
+
+/* printable User Manual and Tutorial (also what the PDFs are made from) */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .doc-print {
+    max-width: none;
+    padding: 0;
+  }
+  .doc-chapter-wrap {
+    break-before: page;
+  }
+  .doc-chapter-wrap:first-child {
+    break-before: auto;
+  }
+  .doc-print h2,
+  .doc-print h3 {
+    break-after: avoid;
+  }
+  .doc-print figure,
+  .doc-print aside,
+  .doc-print li {
+    break-inside: avoid;
+  }
+  .doc-print img {
+    max-height: 235mm;
+    object-fit: contain;
+  }
+}

@@ -1,0 +1,104 @@
+/** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
+export const APP_NAME = "Nexus";
+export const APP_VERSION = "1.11.0";
+export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
+export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
+export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
+
+export interface Release {
+  version: string;
+  /** only where known */
+  date?: string;
+  notes: string[];
+}
+export const RELEASES: Release[] = [
+  {
+    version: "1.11.0",
+    date: "2026-12-20",
+    notes: [
+      "Five more Login screens: Executive Navy, Aurora Glass, Bento Board, Team Spotlight and Guided Tour (ten in all)",
+      "Scale and screen ratio for the Login screens: Fit to screen (100%) or Fit to scale, which fits the whole design to any window with no scrolling",
+      "Full screen switch next to the Dark mode switch, in the navigation panel, Settings and on the sign-in screen",
+    ],
+  },
+  {
+    version: "1.10.0",
+    date: "2026-12-20",
+    notes: [
+      "Five Login screens (Classic, Split Showcase, Dashboard Preview, Focus Night, Workflow Journey), each with the Nexus icon and every part of the app explained",
+      "Choose one in Settings, Appearance, Login screen; it is used before sign-in on this device",
+    ],
+  },
+  {
+    version: "1.9.0",
+    date: "2026-12-20",
+    notes: [
+      "User Manual and Tutorial in Settings: 18 manual chapters and 12 tutorials with annotated screenshots, diagrams, flowcharts and troubleshooting charts",
+      "Every chapter, and each whole document, can be downloaded as a PDF",
+    ],
+  },
+  {
+    version: "1.8.0",
+    date: "2026-12-20",
+    notes: [
+      "Projects: each belongs to a company and can be assigned to a team member; tasks can be linked to a project, which sets the company",
+      "Subtasks on every task: any number, each with an assignee; assignees can add more; a task with subtasks is closed by the person it is assigned to",
+      "My Tasks is now My Projects / Tasks and also lists projects and subtasks assigned to you",
+      "Member cards on the dashboard also count projects led and open subtasks",
+    ],
+  },
+  {
+    version: "1.7.0",
+    date: "2026-12-20",
+    notes: [
+      "Dashboard: a card for each team member with their task count and Open, In Progress and Closed numbers",
+      "CEO, COO and Managing Director added as functional roles",
+    ],
+  },
+  {
+    version: "1.6.0",
+    date: "2026-12-19",
+    notes: [
+      "Responsible To (a team member) replaces Responsibility Group; the dashboard ageing table follows it",
+      "Default company is set on the companies themselves; Default Assignee removed, every team member can be assigned",
+      "Appearance: live preview at the top, one section open at a time, six deep-colour light themes",
+      "Filter fields have a bolder border and line up evenly on every page and screen size",
+    ],
+  },
+  {
+    version: "1.5.0",
+    notes: [
+      "App Control roles (Super User, Admin, Member, Guest) separate from functional roles; Director added, Admin removed from functional roles",
+      "Floating, movable New Task window; visible Edit button on task details",
+      "Navigation panel can dock left, right, top or bottom, and follows the theme",
+      "Icon packs (Windows 11, macOS, Glass, Linux, Fedora, CentOS, Classic) and background colour palettes",
+      "Settings reorganised: Setup tab, Access Control, Version & Build; collapsible Appearance sections",
+      "Bulk delete and move to category in All Tasks",
+    ],
+  },
+  {
+    version: "1.4.0",
+    notes: [
+      "21 themes with dark mode switch; Customize moved into Settings",
+      "Executive, Assistant Manager and Intern roles; task save error fixed",
+    ],
+  },
+  {
+    version: "1.3.0",
+    notes: ["Movable, resizable dashboard cards with ten card styles"],
+  },
+  {
+    version: "1.2.0",
+    notes: [
+      "Installable app (PWA), Nexus branding and app icon",
+      "Connected to the Supabase database",
+    ],
+  },
+  {
+    version: "1.0.0",
+    date: "2026-12-13",
+    notes: [
+      "Dashboard, tasks, categories, My Tasks, activity history, calendar, reports and Excel import",
+    ],
+  },
+];

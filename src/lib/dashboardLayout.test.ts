@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import {
+  CARD_STYLES,
+  GRID_COLS,
+  MIN_HEIGHT,
+  arrayMove,
+  defaultOrder,
+  defaultSize,
+  isStyle,
+  kindOf,
+  mergeLayout,
+  resizeCard,
+} from "./dashboardLayout";
+
+const ids = defaultOrder({
+  kpis: ["kpi:open", "kpi:overdue"],
+  categories: ["cat:a", "cat:b"],
+  attention: ["att:overdue"],
+});
+
+describe("dashboard layout", () => {
+  it("builds the default order: KPIs, categories, ageing, attention", () => {
+    expect(ids).toEqual(["kpi:open", "kpi:overdue", "cat:a", "cat:b", "ageing", "att:overdue"]);
+    expect(kindOf("kpi:open")).toBe("kpi");
+    expect(kindOf("cat:a")).toBe("category");
+    expect(kindOf("ageing")).toBe("ageing");
+    expect(kindOf("att:overdue")).toBe("attention");
+  });
+
+  it("gives every card a sensible default size (8 KPIs fit one row)", () => {
+    expect(defaultSize("kpi:open")).toEqual({ w: 3, h: null });
+    expect(GRID_COLS / defaultSize("kpi:open").w).toBe(8);
+    expect(defaultSize("ageing").w).toBe(GRID_COLS);
+  });
+
+  it("keeps a saved order, drops cards that no longer exist and appends new ones", () => {
+    const saved = { order: ["cat:b", "gone", "kpi:open", "cat:b"], sizes: {} };
+    const l = mergeLayout(saved, ids);
+    expect(l.order).toEqual(["cat:b", "kpi:open", "kpi:overdue", "cat:a", "ageing", "att:overdue"]);
+    expect(Object.keys(l.sizes).sort()).toEqual([...ids].sort());
+  });
+
+  it("clamps saved sizes to what the card allows", () => {
+    const l = mergeLayout(
+      {
+        order: ids,
+        sizes: {
+          "kpi:open": { w: 1, h: 10 },
+          ageing: { w: 99, h: 301 },
+          "cat:a": { w: NaN, h: null },
+        },
+      },
+      ids,
+    );
+    expect(l.sizes["kpi:open"]).toEqual({ w: 3, h: MIN_HEIGHT });
+    expect(l.sizes.ageing).toEqual({ w: GRID_COLS, h: 304 });
+    expect(l.sizes["cat:a"]).toEqual({ w: 6, h: null });
+  });
+
+  it("resizes one card without touching the others, and moves cards", () => {
+    const l = mergeLayout(undefined, ids);
+    const r = resizeCard(l, "cat:a", { w: 12, h: 160 });
+    expect(r.sizes["cat:a"]).toEqual({ w: 12, h: 160 });
+    expect(r.sizes["cat:b"]).toEqual(l.sizes["cat:b"]);
+    expect(resizeCard(r, "cat:a", { h: null }).sizes["cat:a"]).toEqual({ w: 12, h: null });
+    expect(arrayMove(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
+  });
+
+  it("offers ten distinct card styles and validates the saved one", () => {
+    expect(CARD_STYLES).toHaveLength(10);
+    expect(new Set(CARD_STYLES.map((s) => s.id)).size).toBe(10);
+    expect(isStyle("glass")).toBe(true);
+    expect(isStyle("nope")).toBe(false);
+  });
+});

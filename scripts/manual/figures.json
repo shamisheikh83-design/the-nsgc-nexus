@@ -1,0 +1,1228 @@
+{
+  "m-signin": {
+    "id": "m-signin",
+    "file": "m-signin.jpg",
+    "alt": "The sign-in screen (local mode shows a profile picker; with the database you sign in with email and password)",
+    "w": 560,
+    "h": 560,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Nexus logo and the name of the app"
+      },
+      {
+        "n": 2,
+        "label": "Choose your profile (local mode). With the database connected this is an email and password form"
+      }
+    ]
+  },
+  "m-layout": {
+    "id": "m-layout",
+    "file": "m-layout.jpg",
+    "alt": "The Nexus screen: navigation panel on the left, page header on top, page content in the middle",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Navigation panel**: every page is one click away"
+      },
+      {
+        "n": 2,
+        "label": "**New Task** opens the New Task window"
+      },
+      {
+        "n": 3,
+        "label": "**Move panel**: dock the panel left, right, top or bottom"
+      },
+      {
+        "n": 4,
+        "label": "**Global search**: press `/` anywhere to search every task you can see"
+      },
+      {
+        "n": 5,
+        "label": "**Quick Add** puts a one-line task in the list"
+      },
+      {
+        "n": 6,
+        "label": "**Dark mode** switch, your name and role, and Sign out"
+      }
+    ]
+  },
+  "m-panel": {
+    "id": "m-panel",
+    "file": "m-panel.jpg",
+    "alt": "The navigation panel",
+    "w": 260,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Collapse the panel to icons only"
+      },
+      {
+        "n": 2,
+        "label": "**Dashboard**: the overview"
+      },
+      {
+        "n": 3,
+        "label": "**All Tasks**: the master list"
+      },
+      {
+        "n": 4,
+        "label": "**My Projects / Tasks**: your own work. The red number is your overdue tasks"
+      },
+      {
+        "n": 5,
+        "label": "**Categories**: click to expand; numbers are open tasks"
+      },
+      {
+        "n": 6,
+        "label": "**Activity History, Calendar, Reports, Settings**"
+      },
+      {
+        "n": 7,
+        "label": "Your name, your functional role and App Control role"
+      }
+    ]
+  },
+  "m-dock-top": {
+    "id": "m-dock-top",
+    "file": "m-dock-top.jpg",
+    "alt": "The navigation panel docked to the top of the screen",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The panel as a bar: pages, categories menu, New Task, dark mode, move, your name"
+      }
+    ]
+  },
+  "m-mobile-dash": {
+    "id": "m-mobile-dash",
+    "file": "m-mobile-dash.jpg",
+    "alt": "Nexus on a phone: the Dashboard with the bottom bar",
+    "w": 390,
+    "h": 844,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Page title and global search"
+      },
+      {
+        "n": 2,
+        "label": "Filters fold into one button on a phone"
+      },
+      {
+        "n": 3,
+        "label": "**Bottom bar**: Dashboard, Tasks, New Task (+), My Work, More"
+      }
+    ]
+  },
+  "m-mobile-more": {
+    "id": "m-mobile-more",
+    "file": "m-mobile-more.jpg",
+    "alt": "The More sheet on a phone",
+    "w": 390,
+    "h": 844,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Categories"
+      },
+      {
+        "n": 2,
+        "label": "Activity History, Calendar, Reports, Settings"
+      },
+      {
+        "n": 3,
+        "label": "Dark mode, Install, Sign out"
+      }
+    ]
+  },
+  "m-dashboard": {
+    "id": "m-dashboard",
+    "file": "m-dashboard.jpg",
+    "alt": "The Dashboard",
+    "w": 1440,
+    "h": 2030,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Filters**: company, person, category, priority, status and a date range"
+      },
+      {
+        "n": 2,
+        "label": "**KPI cards**: click a number to open the matching task list"
+      },
+      {
+        "n": 3,
+        "label": "**Team member cards**: tasks, Open, In Progress, Closed, projects led and open subtasks"
+      },
+      {
+        "n": 4,
+        "label": "**Category cards**: open and closed tasks in each category"
+      },
+      {
+        "n": 5,
+        "label": "**Task ageing analysis**: open tasks by days since raised, per person others are responsible to"
+      },
+      {
+        "n": 6,
+        "label": "**Attention lists**: overdue, due soon, high priority, no due date, quiet, long open"
+      }
+    ]
+  },
+  "m-dash-members": {
+    "id": "m-dash-members",
+    "file": "m-dash-members.jpg",
+    "alt": "A team member card",
+    "w": 1200,
+    "h": 300,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Name and functional role; the big number is all the member's tasks"
+      },
+      {
+        "n": 2,
+        "label": "Projects they lead and subtasks still open for them"
+      },
+      {
+        "n": 3,
+        "label": "**Open** (not started, pending, waiting, on hold)"
+      },
+      {
+        "n": 4,
+        "label": "**In Progress**"
+      },
+      {
+        "n": 5,
+        "label": "**Closed**"
+      }
+    ]
+  },
+  "m-dash-edit": {
+    "id": "m-dash-edit",
+    "file": "m-dash-edit.jpg",
+    "alt": "Editing the Dashboard layout: drag a card by its grip, resize from the corner",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The editing banner: **Reset** returns to the default layout, **Done** saves and leaves"
+      },
+      {
+        "n": 2,
+        "label": "**Grip**: drag to move the card"
+      },
+      {
+        "n": 3,
+        "label": "**Size** button: choose a width and height"
+      }
+    ]
+  },
+  "m-card-styles": {
+    "id": "m-card-styles",
+    "file": "m-card-styles.jpg",
+    "alt": "Settings, Appearance: the ten card styles",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Pick one of ten designs; it applies to every dashboard card"
+      }
+    ]
+  },
+  "m-tasks": {
+    "id": "m-tasks",
+    "file": "m-tasks.jpg",
+    "alt": "All Tasks",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Quick Add**: type a title and press Enter"
+      },
+      {
+        "n": 2,
+        "label": "**Open / Closed / All** tabs"
+      },
+      {
+        "n": 3,
+        "label": "**Search** by Task ID, title, details, update, MJT job ID or old S No"
+      },
+      {
+        "n": 4,
+        "label": "**Filters** button"
+      },
+      {
+        "n": 5,
+        "label": "**Columns** and **density** (comfortable / compact)"
+      },
+      {
+        "n": 6,
+        "label": "The list: click any row to open the task; click a status or priority to change it"
+      },
+      {
+        "n": 7,
+        "label": "Tick boxes to select tasks (managers and admins)"
+      }
+    ]
+  },
+  "m-tasks-filters": {
+    "id": "m-tasks-filters",
+    "file": "m-tasks-filters.jpg",
+    "alt": "The filters panel on All Tasks",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Status, category, company and **project**"
+      },
+      {
+        "n": 2,
+        "label": "Assigned To, priority and flag"
+      },
+      {
+        "n": 3,
+        "label": "Due-date and raised-date ranges"
+      }
+    ]
+  },
+  "m-tasks-bulk": {
+    "id": "m-tasks-bulk",
+    "file": "m-tasks-bulk.jpg",
+    "alt": "Selecting several tasks: Move to category and Delete",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The selection bar shows how many are selected"
+      },
+      {
+        "n": 2,
+        "label": "**Move to category** (managers and admins)"
+      },
+      {
+        "n": 3,
+        "label": "**Delete** (admins only)"
+      },
+      {
+        "n": 4,
+        "label": "The ticked rows"
+      }
+    ]
+  },
+  "m-category": {
+    "id": "m-category",
+    "file": "m-category.jpg",
+    "alt": "A category page",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Counts for this category: Open, Overdue, Closed. Click one to filter"
+      },
+      {
+        "n": 2,
+        "label": "**New Task** starts with this category already chosen"
+      },
+      {
+        "n": 3,
+        "label": "The same task list, limited to this category"
+      }
+    ]
+  },
+  "m-detail": {
+    "id": "m-detail",
+    "file": "m-detail.jpg",
+    "alt": "Task details",
+    "w": 1440,
+    "h": 1250,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Edit**: change any field in one form"
+      },
+      {
+        "n": 2,
+        "label": "**More actions**: transfer to MJT, cancel, reopen, delete (admins)"
+      },
+      {
+        "n": 3,
+        "label": "Click a status or priority pill to change it"
+      },
+      {
+        "n": 4,
+        "label": "**Update Progress** adds a dated note; **Mark Completed** closes the task"
+      },
+      {
+        "n": 5,
+        "label": "**Overview** and **Timeline** tabs"
+      },
+      {
+        "n": 6,
+        "label": "Facts: category, company, **project**, assigned to, dates, ageing"
+      },
+      {
+        "n": 7,
+        "label": "**Subtasks**: tick them off, add more, change who each is for"
+      },
+      {
+        "n": 8,
+        "label": "Type a progress update here and press Enter"
+      }
+    ]
+  },
+  "m-detail-timeline": {
+    "id": "m-detail-timeline",
+    "file": "m-detail-timeline.jpg",
+    "alt": "The Timeline tab: every change, in order",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Each line says who did what and when: field changes, status changes, progress notes and subtask events"
+      }
+    ]
+  },
+  "m-edit": {
+    "id": "m-edit",
+    "file": "m-edit.jpg",
+    "alt": "The Edit task form",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Title and details"
+      },
+      {
+        "n": 2,
+        "label": "**Company** is locked while a **project** is chosen"
+      },
+      {
+        "n": 3,
+        "label": "**Project**: choosing one sets the company"
+      },
+      {
+        "n": 4,
+        "label": "Assigned To (managers and admins), priority, due date, MJT job ID, next step"
+      }
+    ]
+  },
+  "m-newtask": {
+    "id": "m-newtask",
+    "file": "m-newtask.jpg",
+    "alt": "The New Task window",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Drag the title bar** to move the window anywhere; arrow keys on the grip work too. Double-click resets"
+      },
+      {
+        "n": 2,
+        "label": "Title and details (required)"
+      },
+      {
+        "n": 3,
+        "label": "**Category** and **Company**"
+      },
+      {
+        "n": 4,
+        "label": "**Project** (optional): picking one chooses its company"
+      },
+      {
+        "n": 5,
+        "label": "**Assigned To**: every active team member; starts as you"
+      },
+      {
+        "n": 6,
+        "label": "Priority, status and a due date (required)"
+      },
+      {
+        "n": 7,
+        "label": "**Subtasks**: add as many as you need"
+      },
+      {
+        "n": 8,
+        "label": "**Save task**, or **Save & add another** to keep the window open"
+      }
+    ]
+  },
+  "m-newtask-project": {
+    "id": "m-newtask-project",
+    "file": "m-newtask-project.jpg",
+    "alt": "Choosing a project sets and locks the company",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The project you picked"
+      },
+      {
+        "n": 2,
+        "label": "The company changed to the project's company and is locked (\"Set by the project\")"
+      }
+    ]
+  },
+  "m-newtask-subtasks": {
+    "id": "m-newtask-subtasks",
+    "file": "m-newtask-subtasks.jpg",
+    "alt": "Subtasks in the New Task window",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Add subtask**: any number"
+      },
+      {
+        "n": 2,
+        "label": "The activity: what has to be done"
+      },
+      {
+        "n": 3,
+        "label": "Who does it (a dropdown of every team member)"
+      },
+      {
+        "n": 4,
+        "label": "Remove a subtask you don't need"
+      }
+    ]
+  },
+  "m-my": {
+    "id": "m-my",
+    "file": "m-my.jpg",
+    "alt": "My Projects / Tasks",
+    "w": 1440,
+    "h": 1271,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Projects** assigned to you, each with the tasks under it"
+      },
+      {
+        "n": 2,
+        "label": "Your tasks, grouped: overdue, due today, in progress, waiting, upcoming, completed"
+      },
+      {
+        "n": 3,
+        "label": "**Subtasks assigned to me**: tick one when it is done"
+      }
+    ]
+  },
+  "m-activity": {
+    "id": "m-activity",
+    "file": "m-activity.jpg",
+    "alt": "Activity History",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Filters: dates, task, person, event type, source"
+      },
+      {
+        "n": 2,
+        "label": "Events grouped by day, newest first"
+      }
+    ]
+  },
+  "m-calendar": {
+    "id": "m-calendar",
+    "file": "m-calendar.jpg",
+    "alt": "Calendar, month view",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Month / Week / Day** views"
+      },
+      {
+        "n": 2,
+        "label": "Filter by person and category; show closed tasks"
+      },
+      {
+        "n": 3,
+        "label": "Tasks sit on their **due date**; red = overdue"
+      }
+    ]
+  },
+  "m-reports": {
+    "id": "m-reports",
+    "file": "m-reports.jpg",
+    "alt": "Reports",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Excel** and **PDF** export every report"
+      },
+      {
+        "n": 2,
+        "label": "Report filters"
+      },
+      {
+        "n": 3,
+        "label": "Each report is a chart plus a table"
+      }
+    ]
+  },
+  "m-settings-tabs": {
+    "id": "m-settings-tabs",
+    "file": "m-settings-tabs.jpg",
+    "alt": "Settings: the tabs (administrators see all of them)",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Appearance**, **Setup**, **Access Control**, **Data Import**, **Audit Log**"
+      },
+      {
+        "n": 2,
+        "label": "**Version & Build**, **User Manual** and **Tutorial** are for everyone"
+      }
+    ]
+  },
+  "m-appearance": {
+    "id": "m-appearance",
+    "file": "m-appearance.jpg",
+    "alt": "Settings, Appearance",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Preview**: a small copy of the app that follows your choices"
+      },
+      {
+        "n": 2,
+        "label": "**Themes and dark mode**: opening a section closes the others"
+      },
+      {
+        "n": 3,
+        "label": "**Background colours**, **panel position**, **icon packs**, **dashboard cards**"
+      }
+    ]
+  },
+  "m-appearance-themes": {
+    "id": "m-appearance-themes",
+    "file": "m-appearance-themes.jpg",
+    "alt": "Appearance: themes",
+    "w": 1440,
+    "h": 1996,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The **dark mode** switch"
+      },
+      {
+        "n": 2,
+        "label": "**Light themes**"
+      },
+      {
+        "n": 3,
+        "label": "**Deep colour themes**: a light page with a dark-coloured panel"
+      },
+      {
+        "n": 4,
+        "label": "**Dark themes**"
+      }
+    ]
+  },
+  "m-appearance-icons": {
+    "id": "m-appearance-icons",
+    "file": "m-appearance-icons.jpg",
+    "alt": "Appearance: icon packs, background colours and panel position",
+    "w": 1440,
+    "h": 1280,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Seven icon packs restyle every icon in the app"
+      }
+    ]
+  },
+  "m-appearance-bg": {
+    "id": "m-appearance-bg",
+    "file": "m-appearance-bg.jpg",
+    "alt": "Appearance: background colours",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Twelve palettes for the page behind the cards; \"Theme default\" resets"
+      }
+    ]
+  },
+  "m-appearance-login": {
+    "id": "m-appearance-login",
+    "file": "m-appearance-login.jpg",
+    "alt": "Appearance: the five login screens",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Five sign-in designs; **Preview full size** shows one before you choose"
+      }
+    ]
+  },
+  "m-appearance-dock": {
+    "id": "m-appearance-dock",
+    "file": "m-appearance-dock.jpg",
+    "alt": "Appearance: navigation panel position",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Left, Right, Top or Bottom (phones always use the bottom bar)"
+      }
+    ]
+  },
+  "m-setup-companies": {
+    "id": "m-setup-companies",
+    "file": "m-setup-companies.jpg",
+    "alt": "Setup, Companies, with the Default company switch",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Companies list: the **Default** badge marks the company new tasks start with"
+      },
+      {
+        "n": 2,
+        "label": "**Default company**: switching it on here moves the default; exactly one company is always the default"
+      }
+    ]
+  },
+  "m-setup-projects": {
+    "id": "m-setup-projects",
+    "file": "m-setup-projects.jpg",
+    "alt": "Setup, Projects",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Project name"
+      },
+      {
+        "n": 2,
+        "label": "**Company** the project belongs to"
+      },
+      {
+        "n": 3,
+        "label": "**Assigned to (project lead)**: shows on that person's card and in My Projects / Tasks"
+      }
+    ]
+  },
+  "m-setup-members": {
+    "id": "m-setup-members",
+    "file": "m-setup-members.jpg",
+    "alt": "Setup, Team Members: adding a person",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Name, short code and email (the email links their login)"
+      },
+      {
+        "n": 2,
+        "label": "**Functional role**: the job (CEO, COO, Managing Director, Director, Manager, Executive, Assistant Manager, Intern, User)"
+      },
+      {
+        "n": 3,
+        "label": "**Responsible To**: who this person reports to. Lists every team member with their role"
+      }
+    ]
+  },
+  "m-setup-categories": {
+    "id": "m-setup-categories",
+    "file": "m-setup-categories.jpg",
+    "alt": "Setup, Categories",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Reorder with the arrows, switch on/off, edit the name, icon and colour"
+      }
+    ]
+  },
+  "m-setup-priorities": {
+    "id": "m-setup-priorities",
+    "file": "m-setup-priorities.jpg",
+    "alt": "Setup, Priorities",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Priority names, their rank (1 is highest) and colour"
+      }
+    ]
+  },
+  "m-setup-statuses": {
+    "id": "m-setup-statuses",
+    "file": "m-setup-statuses.jpg",
+    "alt": "Setup, Statuses",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "System statuses can be renamed and recoloured but not deleted, and cannot change between open and closed"
+      }
+    ]
+  },
+  "m-setup-taskid": {
+    "id": "m-setup-taskid",
+    "file": "m-setup-taskid.jpg",
+    "alt": "Setup, Task ID",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The prefix and the next number. The number can only go up"
+      }
+    ]
+  },
+  "m-setup-rules": {
+    "id": "m-setup-rules",
+    "file": "m-setup-rules.jpg",
+    "alt": "Setup, Dashboard Rules",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Days that decide **Due this week**, **No recent update** and **Open a long time**"
+      }
+    ]
+  },
+  "m-access": {
+    "id": "m-access",
+    "file": "m-access.jpg",
+    "alt": "Settings, Access Control",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The four **App Control roles** and what each can do"
+      },
+      {
+        "n": 2,
+        "label": "Everyone on the team, with a dropdown to set their App Control role"
+      }
+    ]
+  },
+  "m-import": {
+    "id": "m-import",
+    "file": "m-import.jpg",
+    "alt": "Settings, Data Import: instructions come first",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Import instructions**: read these before you upload"
+      },
+      {
+        "n": 2,
+        "label": "The five steps of the import"
+      },
+      {
+        "n": 3,
+        "label": "**Choose file**: .xlsx, .xlsm, .xls or .csv"
+      }
+    ]
+  },
+  "m-audit": {
+    "id": "m-audit",
+    "file": "m-audit.jpg",
+    "alt": "Settings, Audit Log",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Every settings change and import: who, what, when (administrators only)"
+      }
+    ]
+  },
+  "m-version": {
+    "id": "m-version",
+    "file": "m-version.jpg",
+    "alt": "Settings, Version & Build",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Version, build number, commit and build time"
+      },
+      {
+        "n": 2,
+        "label": "**Check for updates**"
+      }
+    ]
+  },
+  "m-manual-tab": {
+    "id": "m-manual-tab",
+    "file": "m-manual-tab.jpg",
+    "alt": "Settings, User Manual",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Chapter list"
+      },
+      {
+        "n": 2,
+        "label": "**Download the whole manual** as a PDF. Each chapter also has its own download at the bottom of the page"
+      }
+    ]
+  },
+  "t-newtask-1": {
+    "id": "t-newtask-1",
+    "file": "t-newtask-1.jpg",
+    "alt": "Step: click New Task",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Click **New Task** (or press `N`)"
+      }
+    ]
+  },
+  "t-newtask-2": {
+    "id": "t-newtask-2",
+    "file": "t-newtask-2.jpg",
+    "alt": "Step: fill in the task",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Type a clear title and what has to be done"
+      },
+      {
+        "n": 2,
+        "label": "Choose the category; picking a **project** fills the company"
+      },
+      {
+        "n": 3,
+        "label": "Pick a due date (it can't be in the past)"
+      }
+    ]
+  },
+  "t-newtask-3": {
+    "id": "t-newtask-3",
+    "file": "t-newtask-3.jpg",
+    "alt": "Step: the task appears in the list",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "A toast confirms the new Task ID; the task is in All Tasks"
+      }
+    ]
+  },
+  "t-work-status": {
+    "id": "t-work-status",
+    "file": "t-work-status.jpg",
+    "alt": "Step: change the status from the list",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Click a status pill to open the list of statuses and pick one"
+      }
+    ]
+  },
+  "t-work-progress": {
+    "id": "t-work-progress",
+    "file": "t-work-progress.jpg",
+    "alt": "Step: add a progress update",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Type the update and press **Enter**: it is dated and signed with your name"
+      },
+      {
+        "n": 2,
+        "label": "Or use **Update Progress** for a larger box"
+      }
+    ]
+  },
+  "t-work-complete": {
+    "id": "t-work-complete",
+    "file": "t-work-complete.jpg",
+    "alt": "Step: Mark Completed",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Mark Completed** closes the task today and stops its ageing clock"
+      }
+    ]
+  },
+  "t-subtasks-1": {
+    "id": "t-subtasks-1",
+    "file": "t-subtasks-1.jpg",
+    "alt": "Step: add a subtask in the task details",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Write what has to be done"
+      },
+      {
+        "n": 2,
+        "label": "Choose who does it"
+      },
+      {
+        "n": 3,
+        "label": "Press **Add**"
+      }
+    ]
+  },
+  "t-subtasks-2": {
+    "id": "t-subtasks-2",
+    "file": "t-subtasks-2.jpg",
+    "alt": "Step: the person with a subtask sees it in My Projects / Tasks",
+    "w": 1440,
+    "h": 1184,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Subtasks assigned to you, with the task they belong to"
+      }
+    ]
+  },
+  "t-subtasks-3": {
+    "id": "t-subtasks-3",
+    "file": "t-subtasks-3.jpg",
+    "alt": "Step: tick a subtask done",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Tick the box when your part is finished"
+      }
+    ]
+  },
+  "t-setup-1": {
+    "id": "t-setup-1",
+    "file": "t-setup-1.jpg",
+    "alt": "Step: open Setup",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The **Setup** tab holds companies, projects, people, categories, priorities, statuses, Task ID and dashboard rules"
+      }
+    ]
+  },
+  "t-setup-company": {
+    "id": "t-setup-company",
+    "file": "t-setup-company.jpg",
+    "alt": "Step: add a company and make it the default",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Fill in the name and a short code; switch on **Default company** only if new tasks should start here"
+      }
+    ]
+  },
+  "t-setup-member": {
+    "id": "t-setup-member",
+    "file": "t-setup-member.jpg",
+    "alt": "Step: add a team member",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Enter name, short code and email"
+      },
+      {
+        "n": 2,
+        "label": "Choose the functional role and who she is responsible to"
+      }
+    ]
+  },
+  "t-access-1": {
+    "id": "t-access-1",
+    "file": "t-access-1.jpg",
+    "alt": "Step: set the App Control role",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Open the dropdown next to a person and choose Member or Guest (Admins and Super Users are set by a Super User)"
+      }
+    ]
+  },
+  "t-import-1": {
+    "id": "t-import-1",
+    "file": "t-import-1.jpg",
+    "alt": "Step: read the instructions, then choose a file",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Click **Choose file** and pick your workbook"
+      }
+    ]
+  },
+  "t-import-2": {
+    "id": "t-import-2",
+    "file": "t-import-2.jpg",
+    "alt": "Step: map the columns",
+    "w": 1440,
+    "h": 1220,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Each Nexus field is matched to a column in your file automatically; change any that are wrong"
+      }
+    ]
+  },
+  "t-import-3": {
+    "id": "t-import-3",
+    "file": "t-import-3.jpg",
+    "alt": "Step: map the values",
+    "w": 1440,
+    "h": 1350,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Match the names in your file (categories, people, statuses...) to the ones in Nexus, or create new ones"
+      }
+    ]
+  },
+  "t-import-4": {
+    "id": "t-import-4",
+    "file": "t-import-4.jpg",
+    "alt": "Step: preview and import",
+    "w": 1440,
+    "h": 947,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Errors and warnings are listed per row. Nothing is saved until you click **Import**"
+      }
+    ]
+  },
+  "t-personalize-1": {
+    "id": "t-personalize-1",
+    "file": "t-personalize-1.jpg",
+    "alt": "Step: choose a theme",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Click a theme: the preview and the whole app change at once"
+      },
+      {
+        "n": 2,
+        "label": "The preview shows your choices"
+      }
+    ]
+  },
+  "t-personalize-2": {
+    "id": "t-personalize-2",
+    "file": "t-personalize-2.jpg",
+    "alt": "Step: a different icon pack and the panel on the right",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Lagoon Teal theme, Fedora icon pack, panel docked to the right"
+      }
+    ]
+  },
+  "t-dark": {
+    "id": "t-dark",
+    "file": "t-dark.jpg",
+    "alt": "Dark mode",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The dark mode switch is under your name; Settings, Appearance picks which dark theme"
+      }
+    ]
+  },
+  "t-mobile-task": {
+    "id": "t-mobile-task",
+    "file": "t-mobile-task.jpg",
+    "alt": "A task on a phone",
+    "w": 390,
+    "h": 844,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Edit** and **More actions** at the top"
+      },
+      {
+        "n": 2,
+        "label": "Update Progress / Mark Completed"
+      }
+    ]
+  },
+  "t-mobile-new": {
+    "id": "t-mobile-new",
+    "file": "t-mobile-new.jpg",
+    "alt": "New Task on a phone is a full-screen form",
+    "w": 390,
+    "h": 844,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Fill the form and use **Save task** at the bottom"
+      }
+    ]
+  }
+}
