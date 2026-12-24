@@ -1,3 +1,4 @@
+import { at } from "@/lib/base";
 import { Fragment, type ReactNode } from "react";
 import { AlertTriangle, Info, Zap } from "@/lib/icons";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,7 @@ export function FigureView({ id, cap }: { id: string; cap?: string }) {
   return (
     <figure className="doc-fig my-4 break-inside-avoid">
       <img
-        src={`/manual/img/${f.file}`}
+        src={at(`/manual/img/${f.file}`)}
         width={f.w}
         height={f.h}
         alt={f.alt}

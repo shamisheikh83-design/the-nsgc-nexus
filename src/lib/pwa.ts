@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { at } from "./base";
 
 /** Don't register inside the Lovable editor preview (an iframe on a preview host): a cached shell there only confuses editing. */
 function isPreviewContext() {
@@ -22,7 +23,7 @@ export function registerServiceWorker() {
   }
   const onLoad = async () => {
     try {
-      const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      const reg = await navigator.serviceWorker.register(at("/sw.js"), { scope: at("/") });
       const announce = (worker: ServiceWorker | null) => {
         if (!worker || !navigator.serviceWorker.controller) return; // first install: nothing to update
         toast("A new version of The NSGC Nexus is ready", {

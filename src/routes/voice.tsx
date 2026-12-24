@@ -8,6 +8,7 @@ import { useActions } from "@/components/app/actions";
 import { Combobox } from "@/components/app/bits";
 import { ConfirmDelete, Listing, ModulePage, usePeople } from "@/components/pms/kit";
 import { fmtDate, fmtDateTime, todayPK } from "@/lib/dates";
+import { STATIC_HOST } from "@/lib/base";
 import { voiceToText } from "@/lib/voice-ai.functions";
 import { recordingToWav } from "@/lib/wav";
 import { Plus, Send } from "@/lib/icons";
@@ -31,8 +32,9 @@ function Voice() {
     <ModulePage title="Voice" module="voice">
       {scope?.role !== "guest" && <Recorder />}
       <p className="meta">
-        Only the sender and the recipient can play a message. &ldquo;Turn into text&rdquo; sends the
-        recording to an AI service, which writes it in English and suggests tasks.
+        Only the sender and the recipient can play a message.
+        {!STATIC_HOST &&
+          " “Turn into text” sends the recording to an AI service, which writes it in English and suggests tasks."}
       </p>
       <Listing q={q} empty="No voice notes or messages yet.">
         <ul className="card-surface divide-y">
@@ -255,7 +257,7 @@ function Item({ v }: { v: Row }) {
           Play
         </Button>
       )}
-      {v.english === null && scope?.role !== "guest" && (
+      {!STATIC_HOST && v.english === null && scope?.role !== "guest" && (
         <Button variant="outline" size="sm" disabled={reading} onClick={() => void read()}>
           {reading ? "Reading…" : "Turn into text"}
         </Button>

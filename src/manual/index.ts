@@ -1,3 +1,4 @@
+import { at } from "@/lib/base";
 import { MANUAL } from "./manual-chapters";
 import { TUTORIAL } from "./tutorial-chapters";
 import type { Chapter } from "./types";
@@ -29,6 +30,6 @@ const two = (n: number) => String(n).padStart(2, "0");
 /** File name of one chapter's PDF in /manual/pdf/. */
 export const chapterPdf = (kind: DocKind, index: number) =>
   `${kind}-${two(index + 1)}-${DOCS[kind].chapters[index]!.id}.pdf`;
-export const pdfUrl = (file: string) => `/manual/pdf/${file}`;
+export const pdfUrl = (file: string) => at(`/manual/pdf/${file}`);
 export const DOC_VERSION = APP_VERSION;
 export { MANUAL, TUTORIAL };

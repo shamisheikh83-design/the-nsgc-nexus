@@ -23,8 +23,13 @@ const git = (cmd: string, fallback: string) => {
   }
 };
 
+/** Set only for GitHub Pages (.github/workflows/pages.yml): a files-only build that lives in a subfolder. */
+const pagesBase = process.env["PAGES_BASE"];
+
 export default defineConfig({
+  ...(pagesBase ? { nitro: false as const } : {}),
   vite: {
+    ...(pagesBase ? { base: pagesBase } : {}),
     define: {
       __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
       __BUILD_SHA__: JSON.stringify(git("rev-parse --short HEAD", "unknown")),
@@ -35,5 +40,6 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(pagesBase ? { spa: { enabled: true } } : {}),
   },
 });

@@ -1,3 +1,4 @@
+import { at } from "@/lib/base";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -35,8 +36,8 @@ async function deviceAlerts(fresh: Note[]) {
     await reg.showNotification(n.title, {
       body: n.body ?? undefined,
       tag: n.id,
-      icon: "/icons/icon-192.png",
-      data: { link: n.link ?? "/" },
+      icon: at("/icons/icon-192.png"),
+      data: { link: at(n.link ?? "/") },
     });
 }
 
