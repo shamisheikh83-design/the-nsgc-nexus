@@ -20,6 +20,7 @@ import {
   usePeople,
   type FormField,
 } from "@/components/pms/kit";
+import { LoginDialog } from "@/components/pms/Login";
 import { Key, Pencil, Plus } from "@/lib/icons";
 import {
   deleteRow,
@@ -46,6 +47,7 @@ function People() {
   const [tab, setTab] = useState<"team" | "companies" | "departments" | "groups">("team");
   const [person, setPerson] = useState<Row | null>(null);
   const [perms, setPerms] = useState<Row | null>(null);
+  const [login, setLogin] = useState<Row | null>(null);
   const [dep, setDep] = useState<Row | "new" | null>(null);
   const [grp, setGrp] = useState<Row | "new" | null>(null);
   const [co, setCo] = useState<Row | "new" | null>(null);
@@ -190,6 +192,16 @@ function People() {
                   </div>
                 </dl>
                 {!!m.skills && <p className="meta">{String(m.skills)}</p>}
+                {scope?.access === "super_user" && m.id !== scope.memberId && (
+                  <div className="flex items-center justify-between gap-2 border-t pt-2.5">
+                    <span className="meta truncate">
+                      {m.user_id ? String(m.email ?? "Has a login") : "No login yet"}
+                    </span>
+                    <Button variant="outline" size="sm" onClick={() => setLogin(m)}>
+                      {m.user_id ? "Reset password" : "Create login"}
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -409,6 +421,7 @@ function People() {
           )
         }
       />
+      {login && <LoginDialog key={login.id} m={login} onClose={() => setLogin(null)} />}
       {perms && <Permissions key={perms.id} m={perms} onClose={() => setPerms(null)} />}
     </ModulePage>
   );

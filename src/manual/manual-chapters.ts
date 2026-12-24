@@ -26,7 +26,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Signing in" },
       {
         k: "p",
-        t: "When Nexus is connected to its database you sign in with your **email and password**. The first time, choose **First time? Create an account** and use the **same email address** an administrator typed on your team member profile: that is how Nexus knows who you are. If the screen says your login is not linked to a team member, ask an administrator to check that email.",
+        t: "When Nexus is connected to its database you sign in with your **email and password**. A Super User creates your login with **Create login** on the **Team** page and gives you a temporary password. Change it in **Settings, Appearance** after you sign in. If you forget it, a Super User can press **Reset password** there. If the screen says your login is not linked to a team member, ask an administrator to check that email.",
       },
       { k: "fig", id: "m-signin" },
       {

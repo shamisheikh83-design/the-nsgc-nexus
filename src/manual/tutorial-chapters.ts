@@ -26,7 +26,7 @@ export const TUTORIAL: Chapter[] = [
         items: [
           {
             t: "Sign in",
-            d: "Use the email an administrator put on your profile. First time? Choose *First time? Create an account*.",
+            d: "Use the email an administrator put on your profile. First time? A Super User gives you a temporary password.",
             fig: "m-signin",
           },
           {
@@ -523,7 +523,7 @@ export const TUTORIAL: Chapter[] = [
         root: {
           ask: "Do you already have an account?",
           no: {
-            do: "Choose **First time? Create an account** with the email an administrator entered for you.",
+            do: "Ask a Super User to press **Create login** on your card on the **Team** page and give you the temporary password.",
           },
           yes: {
             ask: "Does the screen say your login is not linked to a team member?",
@@ -531,11 +531,7 @@ export const TUTORIAL: Chapter[] = [
               do: "Ask an administrator to put your email on your profile (**Setup, Team Members**), then sign in again.",
             },
             no: {
-              ask: "Were you asked to confirm your email?",
-              yes: { do: "Open the email and confirm, then sign in." },
-              no: {
-                do: "Check the password. If it still fails, ask an administrator to check the email on your profile.",
-              },
+              do: "Check the email and password. If it still fails, ask a Super User to press **Reset password** on your card on the **Team** page.",
             },
           },
         },

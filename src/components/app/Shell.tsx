@@ -36,6 +36,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCategoryCounts, useMyOverdue } from "@/lib/hooks";
 import { useInstall } from "@/lib/pwa";
 import { accessLabel, canCreateTasks, roleLabel } from "@/lib/types";
+import { STATIC_HOST } from "@/lib/base";
 import { DOCKS, setDock, useAppearance, type Dock } from "@/lib/appearance";
 import {
   DropdownMenu,
@@ -227,16 +228,22 @@ function SupabaseSignIn() {
         <Button type="submit" disabled={busy} className="w-full max-md:min-h-11">
           {busy ? "Please wait…" : creating ? "Create account" : "Sign in"}
         </Button>
-        <button
-          type="button"
-          onClick={() => {
-            setCreating((c) => !c);
-            setMsg(null);
-          }}
-          className="w-full text-center text-[13px] text-st-blue hover:underline"
-        >
-          {creating ? "I already have an account" : "First time? Create an account"}
-        </button>
+        {STATIC_HOST ? (
+          <p className="meta text-center">
+            No login yet, or forgot your password? Ask your administrator.
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setCreating((c) => !c);
+              setMsg(null);
+            }}
+            className="w-full text-center text-[13px] text-st-blue hover:underline"
+          >
+            {creating ? "I already have an account" : "First time? Create an account"}
+          </button>
+        )}
       </form>
     </LoginLayout>
   );

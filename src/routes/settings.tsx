@@ -28,6 +28,7 @@ import {
 } from "@/components/app/bits";
 import { AppearancePanel } from "@/components/app/Appearance";
 import { AppLockPanel } from "@/components/pms/AppLock";
+import { PasswordPanel } from "@/components/pms/Login";
 import { ImportWizard } from "@/components/app/ImportWizard";
 import { PageBody, PageHeader } from "@/components/app/Page";
 import { fmtDateTime } from "@/lib/dates";
@@ -495,8 +496,8 @@ function LookupTab({ table }: { table: Table }) {
             )}
             {table === "members" && mode === "supabase" && (
               <p className="meta mb-3">
-                A person can sign in once their email here matches the email they create their
-                account with. Leave it blank for someone who only receives tasks.
+                To let this person sign in, save them here, then use Create login on the Team page.
+                Leave the email blank for someone who only receives tasks.
               </p>
             )}
             <DialogFooter>
@@ -756,6 +757,7 @@ function SettingsPage() {
           </div>
           <TabsContent value="appearance" className="mt-4">
             <div className="space-y-4">
+              <PasswordPanel />
               <AppLockPanel />
               <AppearancePanel />
             </div>
