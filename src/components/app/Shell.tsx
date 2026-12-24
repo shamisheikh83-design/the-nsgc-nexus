@@ -54,6 +54,7 @@ import { Avatar, CategoryIcon, Combobox, NexusMark } from "./bits";
 import { DarkModeSwitch } from "./Appearance";
 import { FullscreenSwitch } from "./Fullscreen";
 import { LoginLayout } from "./LoginScreens";
+import { LockGate } from "@/components/pms/AppLock";
 import { usePmsNav } from "@/components/pms/nav";
 
 const DOCK_LABEL: Record<Dock, string> = {
@@ -859,21 +860,23 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   if (!scope) return <SignIn />;
   return (
-    <div className="min-h-screen">
-      <Shortcuts />
-      <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
-      <div
-        className={cn(
-          "min-h-screen transition-[padding] duration-150",
-          dock === "left" && (collapsed ? "md:pl-16" : "md:pl-60"),
-          dock === "right" && (collapsed ? "md:pr-16" : "md:pr-60"),
-          dock === "top" && "md:pt-14",
-          dock === "bottom" && "md:pb-14",
-        )}
-      >
-        {children}
+    <LockGate key={scope.memberId}>
+      <div className="min-h-screen">
+        <Shortcuts />
+        <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+        <div
+          className={cn(
+            "min-h-screen transition-[padding] duration-150",
+            dock === "left" && (collapsed ? "md:pl-16" : "md:pl-60"),
+            dock === "right" && (collapsed ? "md:pr-16" : "md:pr-60"),
+            dock === "top" && "md:pt-14",
+            dock === "bottom" && "md:pb-14",
+          )}
+        >
+          {children}
+        </div>
+        <MobileBar />
       </div>
-      <MobileBar />
-    </div>
+    </LockGate>
   );
 }

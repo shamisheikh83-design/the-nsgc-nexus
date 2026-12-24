@@ -72,22 +72,30 @@ export function NewTaskPanel({
       (lk.categories.some((c) => c.id === prefs.lastCategory) ? prefs.lastCategory : "") ??
       "";
     return {
-      title: "",
-      details: "",
+      title: defaults.title ?? "",
+      details: defaults.details ?? "",
       category_id: cat ?? "",
       company_id: defaultCompanyId(lk.companies),
       project_id: "",
       subtasks: [],
-      assigned_to_id: member?.id ?? "",
+      assigned_to_id: defaults.assignedToId ?? member?.id ?? "",
       priority_id: lk.priorities.find((p) => p.rank === 2)?.id ?? lk.priorities[0]?.id ?? "",
       status_id: lk.statuses.find((s) => s.system_key === "not_started")?.id ?? "",
-      due_date: "",
+      due_date: defaults.dueDate && defaults.dueDate >= todayPK() ? defaults.dueDate : "",
       latest_update: "",
       next_step: "",
       mjt_job_id: "",
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, defaults.categoryId, member?.id]);
+  }, [
+    open,
+    defaults.categoryId,
+    defaults.title,
+    defaults.details,
+    defaults.dueDate,
+    defaults.assignedToId,
+    member?.id,
+  ]);
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -157,10 +165,13 @@ export function NewTaskPanel({
         rememberUse(member?.id, { category: v.category_id, assignee: v.assigned_to_id });
         invalidateData(qc);
         toast.success(`${t.task_code} created`);
+        defaults.onCreated?.(t.task_code);
         if (another) {
           const keep = getValues();
           reset({
             ...initial,
+            title: "",
+            details: "",
             category_id: keep.category_id,
             company_id: keep.company_id,
             project_id: keep.project_id,

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { fmtDateTime } from "@/lib/dates";
 import { Bell } from "@/lib/icons";
-import { usePms, useSave } from "@/lib/pms";
+import { pmsClient, usePms, useSave } from "@/lib/pms";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,31 @@ interface Note {
   created_at: string;
 }
 
+let remindedAt = 0;
+const SEEN = "nx.alerts.seen";
+
+/** Show new notifications as device alerts while the app is open or in the background. */
+async function deviceAlerts(fresh: Note[]) {
+  const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void> };
+  void nav.setAppBadge?.(fresh.length).catch(() => undefined);
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  const seen = window.localStorage.getItem(SEEN) ?? "";
+  const next = fresh.filter((n) => n.created_at > seen);
+  if (!next.length) return;
+  window.localStorage.setItem(SEEN, next[0]!.created_at);
+  const reg = await navigator.serviceWorker?.getRegistration();
+  if (!document.hidden || !reg) return;
+  for (const n of next.slice(0, 3))
+    await reg.showNotification(n.title, {
+      body: n.body ?? undefined,
+      tag: n.id,
+      icon: "/icons/icon-192.png",
+      data: { link: n.link ?? "/" },
+    });
+}
+
 export function NotificationBell() {
+  const [asked, setAsked] = useState(false);
   const { mode } = useSession();
   const nav = useNavigate();
   const { run } = useSave();
@@ -28,11 +52,21 @@ export function NotificationBell() {
   const { refetch } = q;
   useEffect(() => {
     if (mode !== "supabase") return;
-    const t = window.setInterval(() => {
-      if (!document.hidden) void refetch();
-    }, 60000);
+    const tick = async () => {
+      if (Date.now() - remindedAt > 3_600_000) {
+        remindedAt = Date.now();
+        await (await pmsClient()).rpc("make_reminders");
+      }
+      void refetch();
+    };
+    void tick();
+    const t = window.setInterval(() => void tick(), 60000);
     return () => window.clearInterval(t);
   }, [mode, refetch]);
+  const { data } = q;
+  useEffect(() => {
+    if (data) void deviceAlerts(data.filter((n) => !n.read_at));
+  }, [data]);
   if (mode !== "supabase") return null;
   const list = q.data ?? [];
   const fresh = list.filter((n) => !n.read_at);
@@ -96,6 +130,18 @@ export function NotificationBell() {
           </ul>
         ) : (
           <p className="px-3 py-8 text-center text-[13px] text-muted-foreground">Nothing new.</p>
+        )}
+        {typeof Notification !== "undefined" && Notification.permission === "default" && !asked && (
+          <div className="border-t p-2">
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full"
+              onClick={() => void Notification.requestPermission().then(() => setAsked(true))}
+            >
+              Turn on device alerts
+            </Button>
+          </div>
         )}
       </PopoverContent>
     </Popover>

@@ -88,6 +88,16 @@ export const MODULES = [
 ] as const;
 export type ModuleKey = (typeof MODULES)[number][0];
 
+/** Extra delete rights given by the Super User. */
+export function useMayDelete() {
+  const { scope } = useSession();
+  const q = usePms<{ can_delete: string[] }[]>(["my-delete"], (sb) =>
+    sb.from("member_permissions").select("can_delete").eq("member_id", scope!.memberId),
+  );
+  return (area: string) =>
+    scope?.role !== "guest" && (q.data?.[0]?.can_delete ?? []).includes(area);
+}
+
 export function useHiddenModules(): Set<string> {
   const { scope } = useSession();
   const q = usePms<{ hidden_modules: string[] }[]>(["my-perms"], (sb) =>

@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { hashPin, validPin } from "./appLock";
+import { encodeWav, toBase64 } from "./wav";
 import { checklistNeedsReset, eventOn, MODULES, projectProgress } from "./pms";
 
 describe("PMS helpers", () => {
@@ -40,5 +42,34 @@ describe("PMS migration", () => {
   it("knows the same modules as the app", () => {
     const list = /hidden_modules <@ array\[([^\]]*)\]/.exec(sql)![1]!.replace(/'/g, "").split(",");
     expect(list.sort()).toEqual(MODULES.map((m) => m[0] as string).sort());
+  });
+});
+
+describe("Voice and app lock helpers", () => {
+  it("writes a valid WAV", () => {
+    const w = encodeWav(new Float32Array([0, 1, -1, 2]), 16000);
+    expect(new TextDecoder().decode(w.slice(0, 4))).toBe("RIFF");
+    const d = new DataView(w.buffer);
+    expect([
+      d.getUint32(24, true),
+      d.getUint32(40, true),
+      d.getInt16(46, true),
+      d.getInt16(48, true),
+      d.getInt16(50, true),
+    ]).toEqual([16000, 8, 32767, -32767, 32767]);
+    expect(atob(toBase64(w)).length).toBe(w.length);
+  });
+  it("hashes PINs with their salt", async () => {
+    expect(["1234", "123456", "123", "12a4", "1234567"].map(validPin)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    const h = await hashPin("1234", "a");
+    expect(h).toHaveLength(64);
+    expect(await hashPin("1234", "a")).toBe(h);
+    expect(await hashPin("1234", "b")).not.toBe(h);
   });
 });

@@ -23,6 +23,8 @@
     { "name": "Dashboard", "short_name": "Dashboard", "url": "/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "All Tasks", "short_name": "Tasks", "url": "/tasks", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "My Tasks", "short_name": "My Tasks", "url": "/my-tasks", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Calendar", "short_name": "Calendar", "url": "/calendar", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Calendar", "short_name": "Calendar", "url": "/calendar", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Log time", "short_name": "Time", "url": "/time", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Attendance", "short_name": "Attendance", "url": "/attendance", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

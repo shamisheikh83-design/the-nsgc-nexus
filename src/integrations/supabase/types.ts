@@ -82,6 +82,33 @@ export type Database = {
           },
         ]
       }
+      ai_usage: {
+        Row: {
+          day: string
+          member_id: string
+          used: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          member_id: string
+          used?: number
+        }
+        Update: {
+          day?: string
+          member_id?: string
+          used?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           dashboard_preferences: NonNullable<Json>
@@ -715,17 +742,20 @@ export type Database = {
       }
       member_permissions: {
         Row: {
+          allowed_project_ids: string[]
           can_delete: string[]
           hidden_modules: string[]
           member_id: string
         }
         ComputedFields: never
         Insert: {
+          allowed_project_ids?: string[]
           can_delete?: string[]
           hidden_modules?: string[]
           member_id: string
         }
         Update: {
+          allowed_project_ids?: string[]
           can_delete?: string[]
           hidden_modules?: string[]
           member_id?: string
@@ -744,6 +774,7 @@ export type Database = {
         Row: {
           body: string | null
           created_at: string
+          dedupe: string | null
           id: string
           kind: string
           link: string | null
@@ -755,6 +786,7 @@ export type Database = {
         Insert: {
           body?: string | null
           created_at?: string
+          dedupe?: string | null
           id?: string
           kind: string
           link?: string | null
@@ -765,6 +797,7 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string
+          dedupe?: string | null
           id?: string
           kind?: string
           link?: string | null
@@ -1518,6 +1551,8 @@ export type Database = {
         Row: {
           audio_path: string
           created_at: string
+          drafts: NonNullable<Json>
+          english: string | null
           heard_at: string | null
           id: string
           note: string | null
@@ -1526,11 +1561,15 @@ export type Database = {
           seconds: number
           sender_id: string
           sender_removed: boolean
+          tasks: NonNullable<Json>
+          transcript: string | null
         }
         ComputedFields: never
         Insert: {
           audio_path: string
           created_at?: string
+          drafts?: NonNullable<Json>
+          english?: string | null
           heard_at?: string | null
           id?: string
           note?: string | null
@@ -1539,10 +1578,14 @@ export type Database = {
           seconds?: number
           sender_id?: string
           sender_removed?: boolean
+          tasks?: NonNullable<Json>
+          transcript?: string | null
         }
         Update: {
           audio_path?: string
           created_at?: string
+          drafts?: NonNullable<Json>
+          english?: string | null
           heard_at?: string | null
           id?: string
           note?: string | null
@@ -1551,6 +1594,8 @@ export type Database = {
           seconds?: number
           sender_id?: string
           sender_removed?: boolean
+          tasks?: NonNullable<Json>
+          transcript?: string | null
         }
         Relationships: [
           {
@@ -1825,6 +1870,7 @@ export type Database = {
         Args: { p_comment?: string; p_id: string }
         Returns: undefined
       }
+      admin_unclaimed: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_add_subtask: { Args: { tid: string }; Returns: boolean }
       can_evaluate: { Args: { p_employee: string }; Returns: boolean }
       can_hear: { Args: { p_path: string }; Returns: boolean }
@@ -1902,6 +1948,7 @@ export type Database = {
         Returns: undefined
       }
       log_val: { Args: { field: string; v: string }; Returns: string }
+      make_reminders: { Args: Record<PropertyKey, never>; Returns: undefined }
       max_task_number: { Args: Record<PropertyKey, never>; Returns: number }
       may_delete: { Args: { area: string }; Returns: boolean }
       module_ok: { Args: { m: string }; Returns: boolean }
@@ -1909,6 +1956,31 @@ export type Database = {
       my_member_id: { Args: Record<PropertyKey, never>; Returns: string }
       my_role: { Args: Record<PropertyKey, never>; Returns: string }
       my_tier: { Args: Record<PropertyKey, never>; Returns: string }
+      my_voice: {
+        Args: { p_id: string }
+        Returns: {
+          audio_path: string
+          created_at: string
+          drafts: NonNullable<Json>
+          english: string | null
+          heard_at: string | null
+          id: string
+          note: string | null
+          recipient_id: string | null
+          recipient_removed: boolean
+          seconds: number
+          sender_id: string
+          sender_removed: boolean
+          tasks: NonNullable<Json>
+          transcript: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "voice_messages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       not_guest: { Args: Record<PropertyKey, never>; Returns: boolean }
       notify: {
         Args: {
@@ -1920,6 +1992,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      project_ok: { Args: { p: string }; Returns: boolean }
       project_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1977,6 +2050,20 @@ export type Database = {
       today_pk: { Args: Record<PropertyKey, never>; Returns: string }
       voice_action: {
         Args: { p_action: string; p_id: string }
+        Returns: undefined
+      }
+      voice_ai_save: {
+        Args: {
+          p_drafts: Json
+          p_english: string
+          p_id: string
+          p_transcript: string
+        }
+        Returns: undefined
+      }
+      voice_ai_start: { Args: { p_id: string }; Returns: undefined }
+      voice_task_made: {
+        Args: { p_code: string; p_draft: number; p_id: string }
         Returns: undefined
       }
     }

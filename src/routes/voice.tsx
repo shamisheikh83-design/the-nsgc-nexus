@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { useActions } from "@/components/app/actions";
 import { Combobox } from "@/components/app/bits";
 import { ConfirmDelete, Listing, ModulePage, usePeople } from "@/components/pms/kit";
-import { fmtDateTime } from "@/lib/dates";
+import { fmtDate, fmtDateTime, todayPK } from "@/lib/dates";
+import { voiceToText } from "@/lib/voice-ai.functions";
+import { recordingToWav } from "@/lib/wav";
 import { Plus, Send } from "@/lib/icons";
 import { must, pmsClient, usePms, useSave, type Row } from "@/lib/pms";
 import { useSession } from "@/lib/session";
@@ -27,7 +30,10 @@ function Voice() {
   return (
     <ModulePage title="Voice" module="voice">
       {scope?.role !== "guest" && <Recorder />}
-      <p className="meta">Only the sender and the recipient can play a message.</p>
+      <p className="meta">
+        Only the sender and the recipient can play a message. &ldquo;Turn into text&rdquo; sends the
+        recording to an AI service, which writes it in English and suggests tasks.
+      </p>
       <Listing q={q} empty="No voice notes or messages yet.">
         <ul className="card-surface divide-y">
           {(q.data ?? []).map((v) => (
@@ -159,7 +165,15 @@ function Recorder() {
   );
 }
 
+interface Draft {
+  title: string;
+  details: string;
+  due_date: string | null;
+  assignee: string | null;
+}
+
 function Item({ v }: { v: Row }) {
+  const qc = useQueryClient();
   const { scope } = useSession();
   const act = useActions();
   const people = usePeople();
@@ -179,6 +193,39 @@ function Item({ v }: { v: Row }) {
       toast.error(e instanceof Error ? e.message : "Could not play.");
     }
   };
+  const [reading, setReading] = useState(false);
+  const read = async () => {
+    setReading(true);
+    try {
+      const sb = await pmsClient();
+      const blob = await must<Blob>(sb.storage.from("voice").download(String(v.audio_path)));
+      const r = await voiceToText({
+        data: {
+          id: v.id,
+          wav: await recordingToWav(blob),
+          today: todayPK(),
+          people: people.options.map((o) => o.label),
+        },
+      });
+      if (r.error) toast.error(r.error);
+      else await qc.invalidateQueries({ queryKey: ["pms"] });
+    } catch {
+      toast.error("The message could not be turned into text. Try again.");
+    } finally {
+      setReading(false);
+    }
+  };
+  const drafts = (v.drafts ?? []) as Draft[];
+  const made = (v.tasks ?? []) as { draft: number; code: string }[];
+  const make = (d: Draft, n: number) =>
+    act.newTask({
+      title: d.title,
+      details: d.details || d.title,
+      dueDate: d.due_date ?? undefined,
+      assignedToId: people.options.find((o) => o.label === d.assignee)?.value,
+      onCreated: (code) =>
+        void run((sb) => sb.rpc("voice_task_made", { p_id: v.id, p_draft: n, p_code: code })),
+    });
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3">
       <div className="min-w-48 flex-1">
@@ -208,6 +255,11 @@ function Item({ v }: { v: Row }) {
           Play
         </Button>
       )}
+      {v.english === null && scope?.role !== "guest" && (
+        <Button variant="outline" size="sm" disabled={reading} onClick={() => void read()}>
+          {reading ? "Reading…" : "Turn into text"}
+        </Button>
+      )}
       {canCreateTasks(scope) && (
         <Button variant="ghost" size="sm" onClick={() => act.newTask()}>
           <Plus />
@@ -220,6 +272,53 @@ function Item({ v }: { v: Row }) {
           void run((sb) => sb.rpc("voice_action", { p_id: v.id, p_action: "remove" }), "Removed")
         }
       />
+      {v.english !== null && (
+        <div className="w-full space-y-2 rounded-lg border p-3 text-[13.5px]">
+          <p className="whitespace-pre-wrap">{String(v.english)}</p>
+          {!!v.transcript && v.transcript !== v.english && (
+            <details>
+              <summary className="meta cursor-pointer">Original words</summary>
+              <p className="whitespace-pre-wrap text-slate">{String(v.transcript)}</p>
+            </details>
+          )}
+          {drafts.length > 0 && (
+            <ul aria-label="Suggested tasks" className="divide-y border-t">
+              {drafts.map((d, n) => {
+                const code = made.find((m) => m.draft === n)?.code;
+                return (
+                  <li key={n} className="flex items-center gap-3 py-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{d.title}</p>
+                      <p className="meta">
+                        {[d.assignee, d.due_date && fmtDate(d.due_date)]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    {code ? (
+                      <Link
+                        to="/tasks/$code"
+                        params={{ code }}
+                        className="text-st-blue hover:underline"
+                      >
+                        {code}
+                      </Link>
+                    ) : (
+                      canCreateTasks(scope) && (
+                        <Button size="sm" variant="outline" onClick={() => make(d, n)}>
+                          <Plus />
+                          Create task
+                        </Button>
+                      )
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <p className="meta">Written by AI. Check it before you rely on it.</p>
+        </div>
+      )}
     </li>
   );
 }

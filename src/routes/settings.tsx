@@ -27,6 +27,7 @@ import {
   Pill,
 } from "@/components/app/bits";
 import { AppearancePanel } from "@/components/app/Appearance";
+import { AppLockPanel } from "@/components/pms/AppLock";
 import { ImportWizard } from "@/components/app/ImportWizard";
 import { PageBody, PageHeader } from "@/components/app/Page";
 import { fmtDateTime } from "@/lib/dates";
@@ -754,7 +755,10 @@ function SettingsPage() {
             </TabsList>
           </div>
           <TabsContent value="appearance" className="mt-4">
-            <AppearancePanel />
+            <div className="space-y-4">
+              <AppLockPanel />
+              <AppearancePanel />
+            </div>
           </TabsContent>
           {isAdmin && (
             <>

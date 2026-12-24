@@ -5,7 +5,7 @@
  * - Icons / manifest: stale-while-revalidate.
  * - Everything else (server functions, the database, other origins): never touched, never cached.
  */
-const VERSION = "nexus-v2";
+const VERSION = "nsgc-nexus-v1";
 const STATIC = `${VERSION}-static`;
 const ASSETS = `${VERSION}-assets`;
 const PRECACHE = [
@@ -29,6 +29,21 @@ self.addEventListener("activate", (event) => {
       await Promise.all(keys.filter((k) => !k.startsWith(VERSION)).map((k) => caches.delete(k)));
       if (self.registration.navigationPreload) await self.registration.navigationPreload.enable();
       await self.clients.claim();
+    })(),
+  );
+});
+
+// A tapped alert opens its page in the app
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.link) || "/", self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil(
+    (async () => {
+      const [open] = await self.clients.matchAll({ type: "window" });
+      if (!open) return self.clients.openWindow(url.href);
+      await open.focus();
+      return open.navigate(url.href);
     })(),
   );
 });

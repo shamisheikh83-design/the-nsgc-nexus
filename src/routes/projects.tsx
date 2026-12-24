@@ -19,6 +19,7 @@ import {
   one,
   pkr,
   projectProgress,
+  useMayDelete,
   usePms,
   useSave,
   type ProjectStat,
@@ -65,6 +66,7 @@ function Projects() {
   const people = usePeople();
   const { run, busy } = useSave();
   const admin = isAdminTier(scope);
+  const mayDelete = useMayDelete();
   const [status, setStatus] = useState("");
   const [company, setCompany] = useState("");
   const [edit, setEdit] = useState<Row | "new" | null>(null);
@@ -168,17 +170,19 @@ function Projects() {
                         .join(" · ")}
                     </p>
                   </div>
-                  {admin && (
+                  {(admin || mayDelete("projects")) && (
                     <span className="flex">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8 max-md:size-11"
-                        aria-label={`Edit ${p.name}`}
-                        onClick={() => setEdit(p)}
-                      >
-                        <Pencil />
-                      </Button>
+                      {admin && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-8 max-md:size-11"
+                          aria-label={`Edit ${p.name}`}
+                          onClick={() => setEdit(p)}
+                        >
+                          <Pencil />
+                        </Button>
+                      )}
                       <ConfirmDelete
                         what={String(p.name)}
                         onConfirm={() => void run(deleteRow("projects", p.id), "Project deleted")}

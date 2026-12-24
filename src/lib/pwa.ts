@@ -25,7 +25,7 @@ export function registerServiceWorker() {
       const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
       const announce = (worker: ServiceWorker | null) => {
         if (!worker || !navigator.serviceWorker.controller) return; // first install: nothing to update
-        toast("A new version of Nexus is ready", {
+        toast("A new version of The NSGC Nexus is ready", {
           duration: Infinity,
           action: {
             label: "Reload",

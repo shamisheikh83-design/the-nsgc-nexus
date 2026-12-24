@@ -29,6 +29,12 @@ import { QuickAddRow } from "./QuickAdd";
 export interface NewTaskDefaults {
   categoryId?: string;
   lockCategory?: boolean;
+  title?: string;
+  details?: string;
+  dueDate?: string;
+  assignedToId?: string;
+  /** called with the Task ID of the first task saved */
+  onCreated?: (code: string) => void;
 }
 interface Actions {
   setStatus(t: TaskView, statusId: string): Promise<boolean>;

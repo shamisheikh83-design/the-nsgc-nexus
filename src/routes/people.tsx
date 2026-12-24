@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -20,8 +21,17 @@ import {
   type FormField,
 } from "@/components/pms/kit";
 import { Key, Pencil, Plus } from "@/lib/icons";
-import { deleteRow, MODULES, one, upsertRow, usePms, useSave, type Row } from "@/lib/pms";
-import { useSession } from "@/lib/session";
+import {
+  deleteRow,
+  MODULES,
+  one,
+  upsertRow,
+  useMayDelete,
+  usePms,
+  useSave,
+  type Row,
+} from "@/lib/pms";
+import { useLookups, useSession } from "@/lib/session";
 import { accessLabel, isAdminTier, roleLabel } from "@/lib/types";
 
 export const Route = createFileRoute("/people")({
@@ -33,11 +43,16 @@ function People() {
   const { scope } = useSession();
   const people = usePeople();
   const { run, busy } = useSave();
-  const [tab, setTab] = useState<"team" | "departments" | "groups">("team");
+  const [tab, setTab] = useState<"team" | "companies" | "departments" | "groups">("team");
   const [person, setPerson] = useState<Row | null>(null);
   const [perms, setPerms] = useState<Row | null>(null);
   const [dep, setDep] = useState<Row | "new" | null>(null);
   const [grp, setGrp] = useState<Row | "new" | null>(null);
+  const [co, setCo] = useState<Row | "new" | null>(null);
+  const mayDelete = useMayDelete();
+  const companies = usePms(["companies"], (sb) =>
+    sb.from("companies").select("*").order("sort_order").order("name"),
+  );
   const admin = isAdminTier(scope);
   const team = usePms(["team"], (sb) =>
     sb
@@ -87,7 +102,12 @@ function People() {
     <ModulePage
       title="Team"
       actions={
-        tab === "departments" && admin ? (
+        tab === "companies" && admin ? (
+          <Button variant="outline" onClick={() => setCo("new")}>
+            <Plus />
+            Company
+          </Button>
+        ) : tab === "departments" && admin ? (
           <Button variant="outline" onClick={() => setDep("new")}>
             <Plus />
             Department
@@ -105,6 +125,7 @@ function People() {
         onChange={setTab}
         options={[
           { value: "team", label: "People" },
+          { value: "companies", label: "Companies" },
           { value: "departments", label: "Departments" },
           { value: "groups", label: "My groups" },
         ]}
@@ -169,6 +190,63 @@ function People() {
                   </div>
                 </dl>
                 {!!m.skills && <p className="meta">{String(m.skills)}</p>}
+              </li>
+            ))}
+          </ul>
+        </Listing>
+      )}
+      {tab === "companies" && (
+        <Listing q={companies} empty="No companies yet.">
+          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {(companies.data ?? []).map((c) => (
+              <li
+                key={c.id}
+                className="card-surface space-y-2 p-4"
+                style={{ borderLeft: `3px solid ${String(c.color)}` }}
+              >
+                <div className="flex items-start gap-3">
+                  {!!c.logo_url && (
+                    <img
+                      src={String(c.logo_url)}
+                      alt=""
+                      className="size-10 rounded object-contain"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-[14.5px] font-semibold">{String(c.name)}</h2>
+                    <p className="meta">
+                      {[
+                        c.short_code,
+                        c.is_default ? "Default" : null,
+                        c.is_active ? null : "Inactive",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                  {admin && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Edit ${c.name}`}
+                      onClick={() => setCo(c)}
+                    >
+                      <Pencil />
+                    </Button>
+                  )}
+                  {(admin || mayDelete("companies")) && (
+                    <ConfirmDelete
+                      what={String(c.name)}
+                      onConfirm={() => void run(deleteRow("companies", c.id), "Company deleted")}
+                    />
+                  )}
+                </div>
+                <p className="text-[13px]">
+                  <span className="meta">{String(c.head_role)}</span> {people.name(c.head_id)}
+                </p>
+                {!!c.description && (
+                  <p className="text-[13px] text-slate">{String(c.description)}</p>
+                )}
               </li>
             ))}
           </ul>
@@ -259,6 +337,43 @@ function People() {
         }
       />
       <FormDialog
+        open={!!co}
+        onClose={() => setCo(null)}
+        title="Company"
+        busy={busy}
+        fields={[
+          { key: "name", label: "Name", required: true },
+          { key: "short_code", label: "Short code" },
+          {
+            key: "head_role",
+            label: "Head's title",
+            type: "select",
+            required: true,
+            options: ["Managing Director", "Chief Executive Officer"],
+          },
+          { key: "head_id", label: "Head", type: "member" },
+          { key: "color", label: "Colour", type: "color", required: true },
+          { key: "is_active", label: "Active", type: "bool" },
+          { key: "logo_url", label: "Logo web address (https)", wide: true },
+          { key: "description", label: "Description", type: "textarea" },
+        ]}
+        initial={
+          co && co !== "new"
+            ? co
+            : { head_role: "Managing Director", color: "#344b68", is_active: true }
+        }
+        onSave={(v) => {
+          if (v.logo_url && !/^https:\/\//.test(String(v.logo_url))) {
+            toast.error("The logo address must start with https://");
+            return Promise.resolve(false);
+          }
+          return run(
+            upsertRow("companies", v, co && co !== "new" ? co.id : undefined),
+            "Company saved",
+          );
+        }}
+      />
+      <FormDialog
         open={!!dep}
         onClose={() => setDep(null)}
         title="Department"
@@ -300,12 +415,15 @@ function People() {
 }
 
 function Permissions({ m, onClose }: { m: Row; onClose: () => void }) {
-  const q = usePms<{ hidden_modules: string[]; can_delete: string[] }[]>(["perms", m.id], (sb) =>
-    sb.from("member_permissions").select("hidden_modules,can_delete").eq("member_id", m.id),
+  const q = usePms<Perms[]>(["perms", m.id], (sb) =>
+    sb
+      .from("member_permissions")
+      .select("hidden_modules,can_delete,allowed_project_ids")
+      .eq("member_id", m.id),
   );
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{String(m.full_name)}: permissions</DialogTitle>
           <DialogDescription>What this person can open, and extra delete rights.</DialogDescription>
@@ -317,18 +435,18 @@ function Permissions({ m, onClose }: { m: Row; onClose: () => void }) {
     </Dialog>
   );
 }
-function PermForm({
-  id,
-  start,
-  onClose,
-}: {
-  id: string;
-  start?: { hidden_modules: string[]; can_delete: string[] };
-  onClose: () => void;
-}) {
+interface Perms {
+  hidden_modules: string[];
+  can_delete: string[];
+  allowed_project_ids: string[];
+}
+
+function PermForm({ id, start, onClose }: { id: string; start?: Perms; onClose: () => void }) {
   const { run, busy } = useSave();
   const [hidden, setHidden] = useState(start?.hidden_modules ?? []);
+  const lk = useLookups();
   const [del, setDel] = useState(start?.can_delete ?? []);
+  const [only, setOnly] = useState(start?.allowed_project_ids ?? []);
   const flip = (a: string[], k: string, on: boolean) =>
     on ? [...a.filter((x) => x !== k), k] : a.filter((x) => x !== k);
   const row = (key: string, label: string, on: boolean, set: (c: boolean) => void) => (
@@ -351,6 +469,25 @@ function PermForm({
         {row("d-re", "Can delete written reports", del.includes("reports"), (c) =>
           setDel((d) => flip(d, "reports", c)),
         )}
+        {row("d-pr", "Can delete projects", del.includes("projects"), (c) =>
+          setDel((d) => flip(d, "projects", c)),
+        )}
+        {row("d-co", "Can delete companies", del.includes("companies"), (c) =>
+          setDel((d) => flip(d, "companies", c)),
+        )}
+      </div>
+      <div className="border-t pt-2">
+        <p className="text-[13.5px] font-medium">Projects this person can see</p>
+        <p className="meta">
+          {only.length
+            ? `Only the ${only.length} ticked. Work assigned to them always shows.`
+            : "All projects. Tick some to limit them."}
+        </p>
+        <div className="max-h-40 overflow-y-auto">
+          {lk.allProjects.map((p) =>
+            row(p.id, p.name, only.includes(p.id), (c) => setOnly((o) => flip(o, p.id, c))),
+          )}
+        </div>
       </div>
       <DialogFooter>
         <Button variant="outline" onClick={onClose}>
@@ -362,9 +499,12 @@ function PermForm({
             if (
               await run(
                 (sb) =>
-                  sb
-                    .from("member_permissions")
-                    .upsert({ member_id: id, hidden_modules: hidden, can_delete: del }),
+                  sb.from("member_permissions").upsert({
+                    member_id: id,
+                    hidden_modules: hidden,
+                    can_delete: del,
+                    allowed_project_ids: only,
+                  }),
                 "Permissions saved",
               )
             )

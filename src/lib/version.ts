@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "2.0.0";
+export const APP_VERSION = "2.1.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,16 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "2.1.0",
+    date: "2026-12-24",
+    notes: [
+      "Voice messages can be turned into English text and suggested tasks",
+      "Reminders for due tasks and coming events, with device alerts and an unread count on the app icon",
+      "Limit a person to certain projects, delete rights for projects and companies, and company details",
+      "App lock: a PIN for this device, in Settings > Appearance",
+    ],
+  },
   {
     version: "2.0.0",
     date: "2026-12-24",

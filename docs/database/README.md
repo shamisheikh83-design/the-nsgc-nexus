@@ -96,3 +96,5 @@ The fixed Responsibility Group (Ehtisham / Sir Munir / Others) is gone. Each tea
 `migrations/2026-12-24-pms-modules.sql` adds the PMS modules (projects detail, departments, permissions, time, attendance,
 evaluations, written reports, management reviews, events, checklists, voice, notifications, quarantine). Apply it once, after
 `schema.sql`. `seed.sql` holds the starter rows for a copy whose tables are empty.
+
+`migrations/2026-12-25-pms-part2.sql` comes next: project limits, reminders, voice text and tighter reading rules.

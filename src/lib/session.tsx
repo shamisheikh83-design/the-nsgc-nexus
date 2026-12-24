@@ -186,12 +186,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .maybeSingle();
     setSbMember((r.data as Member | null) ?? null);
     if (!r.data) {
-      const admins = await sb
-        .from("team_members")
-        .select("id", { count: "exact", head: true })
-        .eq("access", "super_user")
-        .not("user_id", "is", null);
-      setCanClaimAdmin((admins.count ?? 1) === 0);
+      const open = await sb.rpc("admin_unclaimed");
+      setCanClaimAdmin(open.data === true);
     } else setCanClaimAdmin(false);
   }
 
