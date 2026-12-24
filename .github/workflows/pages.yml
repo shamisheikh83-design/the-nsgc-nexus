@@ -1,0 +1,41 @@
+# Publishes the app on GitHub Pages with the Supabase database in Singapore.
+name: Publish to GitHub Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pages.yml]
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: "${{ steps.deploy.outputs.page_url }}"}
+    env:
+      PAGES_BASE: /${{ github.event.repository.name }}/
+      # Public values: the database rules decide access, not this key.
+      VITE_SUPABASE_URL: https://fgqmbyonecakpbtjxirm.supabase.co
+      VITE_SUPABASE_PROJECT_ID: fgqmbyonecakpbtjxirm
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_YThlfuiOkcuX55_n5DwVzA_mYf7ssLJ
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stop if strangers can sign up
+        run: |
+          curl -sf -H "apikey: $VITE_SUPABASE_PUBLISHABLE_KEY" $VITE_SUPABASE_URL/auth/v1/settings | grep -q '"disable_signup": *true' ||
+            { echo "::error::In Supabase, turn off Allow new users to sign up, then run this again."; exit 1; }
+      - name: Add the GitHub Pages changes (first run only, gzipped patch)
+        run: |
+          [ -f scripts/pages.mjs ] || echo H4sIAAAAAAAC/61YbXPbNhL+7l+x4XgcMpJAvdqyfKrjuGmbaa/NxW77wXZtiAQlxhShAqBeqmqmP+Tuz/WX3AIkJVKSE0/uPGNJXAKLxbO7zy7gh0EAtdowVEBd6YlwoqQ7oUMmyfijhMGu7CBmMwjCiMGY+wwa9fpxu30Qxj6bQz39I2RQP223BuygVquB67OpGydRdFCpVPZqfP0aavVqHSqNarMLr18fVFwXLgLFBDy8v/j27dX9m4urt303pmPmwjRUDAZJGPkPPRjTRyZBjVKJMoZJmHHxCGGMcqpAJoOARz4q4zF8G6rvkgG8N2sfVMLxhAsFy4MKgMcni29w+tUi9qpawOahVHL9KBj1/VCUnkvjBdMGrh9nAg0tDFhBIPgYrBhh6wXSOtssDx85WlsaMKFqpIccVDweSwUDKhn0YSK4x6QkLJ6SDTRwfg6WHp2ORSsLQ6kYTm+ad2aMjztyvShksTLrB2C/cH+7dW9uZ6R2V7l1D12imFS2Xs5xEEDBZ6A9/lYILmyrsOY4waUizh8hCh8ZpN6xnFztBj1b785Go6pg3csRiyIyUuPIcvYs8PAjh8IY7cTDJU5dPTgFMPgsxg269o318s65de3zvv715+35nze09sed4w7PAEPIcudWFV6685dAYx8frTQoGEI5QklNu0ixOIsaKhjQyQTQzQKBY/KgEnABdrqmCXkewI0lZ+SjRMXWmMZhgGiRGRvkv7WcB0EUxizd5Z2Th5fWot2Kpm8Q0Wr11rbixdYDq6UYy0RWooKu5RDBJhH1mI1YVOHhsHG41D5DnLS2lUmha0wLiV4BAyjwCYslsCkTC9DJR+CfFPEweQhDpjQyGDkaXG3VGYK2AI5CkUMCNo8ZKCofq6h44ehZEtr1ttkq5tMmBZ50erWwecvQRh4N6/hNLeoXM862pPBcwROMTsvRcJExndh24ED/K3B/s7XjMYId+5YYpc75LVFyjvHM5szDcefkpnGXzsTdIbfY9sRMnsDREX686Pcze0wMFzyvzdGe11F6xRRGHe4Y/UwIMZbeOc42f9hP7LG4+YfDpZ6+Mq+M2/wSGeN+PY4EEWOyIluOpftGo4ib0iT69NuMi/2ux047J4TUg3ajeRzkTK0p+ZPac5r+xIgNYRu2XtMYsm1OYq/dKBy4OiSRaPT4VrfahErrFD/xkUpECYIk9lSItIwlIvTYRcSEknaAoTbqwY9csRuTPTUwfyG6o4dZrL+l+aw1TptkEg+taj7Gp4r20BLMv8cexER/G+bD3F8ZWt5oosreq8xZjytrw/ElhY7WuOOzfNsIVIZiQfKs4tnsDAK/29xfPLf0FUpnO62cr17BRZatGLM04y2xjmI1CqWmuSrQSHKYYXozQOtROuJSMV9zJC1UTbtYMx0Cr9yDCpsbj6f5gV7vg2GnHkglwnho8iqNCjJmippypYvG/c8fflgzl6vLDSYIAlkxxHiWml9cDyQTU/xKGZrH0QKZh0PAqEqEqfy4eszQap6k1GUmCDQN8dWMjmSsiU2wPZZfXV9cv7u8/+6nq2vcwlMGp9TgWmf7nT2Z0bKvU0Hm1ZP66YD5DULaTcp8z99Nw8KUso8zoXZxU7u4pRNnnWuKU7lJN8njmIlST1FIRlJMxGYHKs1jrSvDYp2Fgg2xZjNxhRBiOv6KXRTSZCEDU9RwGKJFZxRhiOk0HFLFBZHFSSRXhRmWl8slSKRI1ktzMa15X6jUZG6q1ykoNmKdlvu4FAt0QiP3a+4VKLQszFzWZB2/1WgR4p2cBD5t7Lpsa9rGbVsvvoQn2zi83djnnm/CIcb8LyGb2UsI/Sp4dAIrzU+hn2femRae50+IxMZ5AGhhf/mQGxmOh+7hMtDVENuGVe6ObBhi+cRIZ/UkuGmpWyfDljTPiMFpw/MQ3pMO7ZwGrSfhXc/bwXf95osKkS5DrQLAaQB6IzrB2HrvB5rNHnGJHqAfv8cfVTALYj1JxgMmNLsd1EqTJ37ws4j0RI1RiQbXKOIYjaLB8GyLiD4xv+iIoop9MZ72R+79veBcFcJ8R565otVsBv4AyemYNerNAd11xe7MjTN232l4G23jj06BrLDaXGI5yriIuFItkM2JJ+V5IqInSYtse+4EPXdiPLfOCXNquMzbFMwLpgW6cZbY0GJylAe8F3wiSzmh/0aCBX1kjk0KrKXLjFNW6d4ap1Vkz0azXu3sBNAHDQe60MO2VbEPiImR/Bqq0SWPFZurfyzh9wS770tzAOvBvzYPsPrKduzcrCXaHyFR6rYEmVNbkjc+RE6x3QG1MEwajrFIuiiqzLG91P3I5zVIN0B+1Q1PK2ueytpSkQz/YBJlrea81XyG5kwnwY/CbDxB7JuLARGxmuKJN6rttXB7ACkb1ejW5/i/T3XhHJar3HtMK3SDe3e0bg4N4M4nEH+Wlh3QnWei/lntReCdXeQrz0S+YOle8J396Fc+g75Ru9cB+7vnjFOmHKv+LoGtxXkp8TptVu8SQrvdoMsaT/LXZuIOfW1emQxPq0mj1GoFY/U1pnQ1/3EdjvFBcZ8u3n+/VWjwyMDKdzvFJvPpotQ2p6NOtUxvv2jj7BJh/YQ9sLnwkizW7bm+2dCPgnnhxFCJR/FQH9EFdvFjPAaYk/5R5P+e8LPrRMRYzBQHzUdHwgiNJnOJtlkFtXHh6xYCx6K+i3eQ9WJVPDKE3ii9rpDm5IA0HA+jUI6MMTIZYuOOTYC+J9CXbP+T5ZvpyxdFJI+Oimxtwd9//bu8ub//+s9mY//H/VirrIvu6ja6XnLXO8XGWIOmaVc27WFNmJV6sOUUTxap6j4eKvTBTt8+mP71nAiORzVz2BgmhqPwlb1Osa3twxeoKqWbvkclmN5BOExbtrIgS7FGQDvHA183wy2P1U/KKbY1JU2uLWGKlk6r5nEa3mm91FZgw+ON180rJhiNogH1Hksd0DI9Fl5hQdcHQNBXM6Uzok1Q1ygZuPreN4j4LL9cXowjp5edgWXNTDYXx+mxMQr1ybJ82k0PiYVrqDc79643hUtQ607fSpodHpsjWr3QFvgsoElkvsOYXRpAbHMXSAixN9rPMVbiUAne0/tHAZUZRCvAOFo51XSFE7NC81kr7FtD002vsKuS9pbR3m59sXY5MVclLKaDiKFLlUj0EutF/gsHQ5ziahgAAA== | base64 -d | gunzip | git apply --unidiff-zero
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run build
+      - run: node scripts/pages.mjs
+      - name: Save the changes to main
+        run: |
+          git add scripts src vite.config.ts
+          git diff --cached --quiet || { git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Add the GitHub Pages build" && git push; }
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: dist/client}
+      - id: deploy
+        uses: actions/deploy-pages@v4
