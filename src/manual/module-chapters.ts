@@ -336,6 +336,11 @@ export const MODULE_CHAPTERS: Chapter[] = [
         k: "note",
         t: "The text is written by AI and can be wrong. Read it before you use it.",
       },
+      { k: "h", t: "Google's limits" },
+      {
+        k: "p",
+        t: "Under the recorder you see the **Gemini model** that wrote the last message, with the **requests per minute (RPM)**, **tokens per minute (TPM)** and **requests per day (RPD)** used by the whole team. A count turns amber at 80% of its limit and red when the limit is reached. The numbers refresh every 15 seconds.",
+      },
     ],
   },
   {
@@ -417,6 +422,23 @@ export const VOICE_AI_CHAPTER: Chapter = {
         ["Used to improve Google's products", "Yes", "No"],
         ["Cost", "None", "Billed by Google for use"],
       ],
+    },
+    { k: "h", t: "Gemini models and limits" },
+    {
+      k: "p",
+      t: "If a model is busy or at its limit, Nexus tries the next one by itself. Each model has its own limits: **requests per minute (RPM)**, **tokens per minute (TPM)** and **requests per day (RPD)**.",
+    },
+    {
+      k: "ol",
+      items: [
+        "Google does not give its limits to apps, so a Super User opens **Google AI Studio** and looks up the rate limits of the key's project.",
+        "In Nexus the Super User presses **Set limits** beside the same model, types the three numbers and presses **Save limits**. A blank field shows as *limit not set*.",
+        "Do this again after moving to the paid plan, because Google then gives higher limits.",
+      ],
+    },
+    {
+      k: "note",
+      t: "Only use in this app is counted. If the same Google project is used elsewhere, Google's own count is higher. Google's day starts at midnight in California.",
     },
     { k: "h", t: "Moving to the paid plan" },
     {

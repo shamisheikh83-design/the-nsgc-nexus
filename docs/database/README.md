@@ -102,3 +102,4 @@ evaluations, written reports, management reviews, events, checklists, voice, not
 `migrations/2026-12-26-linked-reads.sql` comes next: only linked team members read the reference tables.
 
 `migrations/2026-12-27-repeating-files.sql` comes next: repeating tasks (run hourly by pg_cron where it exists, and by the open app) and task files. Make the private storage bucket `files` (20 MB per file) first.
+`migrations/2026-12-28-voice.sql` (voice to several people, transcription) and `migrations/2026-12-29-gemini-limits.sql` (use of Google's limits per model) come next.

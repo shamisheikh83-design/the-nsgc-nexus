@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { groupSent, sentTo, taskFromText, whoIs, type Draft } from "./voice";
+import { groupSent, modelName, nearLimit, sentTo, taskFromText, whoIs, type Draft } from "./voice";
 import type { Row } from "./pms";
 
 const row = (id: string, sender_id: string, recipient_id: string | null, audio_path: string) =>
   ({ id, sender_id, recipient_id, audio_path }) as unknown as Row;
 
 describe("voice messages", () => {
+  it("names a model and says when a limit is near", () => {
+    expect(modelName("gemini-3.8-flash")).toBe("Gemini 3.8 Flash");
+    expect([3, 4, 5].map((x) => nearLimit(x, 5))).toEqual(["ok", "near", "full"]);
+    expect(nearLimit(99, null)).toBe("ok");
+  });
   it("shows the sender one line for a recording sent to several people", () => {
     const g = groupSent(
       [

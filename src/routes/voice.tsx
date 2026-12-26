@@ -4,7 +4,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useActions } from "@/components/app/actions";
-import { ConvertedTag, TranscribeButton, VoiceMenu, VoiceText } from "@/components/pms/VoiceAI";
+import {
+  ConvertedTag,
+  TranscribeButton,
+  VoiceLimits,
+  VoiceMenu,
+  VoiceText,
+} from "@/components/pms/VoiceAI";
 import {
   Dialog,
   DialogContent,
@@ -37,6 +43,7 @@ function Voice() {
   return (
     <ModulePage title="Voice" module="voice">
       {scope?.role !== "guest" && <Recorder />}
+      {scope?.role !== "guest" && <VoiceLimits />}
       <p className="meta">Only the sender and the people it was sent to can play a message.</p>
       <Listing q={q} empty="No voice notes or messages yet.">
         <ul className="card-surface divide-y">

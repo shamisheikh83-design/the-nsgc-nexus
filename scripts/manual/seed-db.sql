@@ -112,3 +112,10 @@ insert into member_permissions (member_id, hidden_modules, can_delete, allowed_p
 set local session_replication_role = replica;
 delete from audit_log;
 commit;
+
+-- Voice: use of Google's limits. "now" is the moment of recording, so the minute counts are not empty.
+truncate public.ai_calls, public.ai_limits;
+insert into public.ai_limits values ('gemini-3.8-flash', 5, 250000, 20), ('gemini-3.5-flash-lite', 15, 250000, 500);
+insert into public.ai_calls (at, model, tokens_in) values (now() + interval '10 minutes', 'gemini-3.8-flash', 1840);
+insert into public.ai_calls (at, model, tokens_in) select now(), 'gemini-3.8-flash', 0 from generate_series(1, 5);
+update public.ai_calls set at = greatest(at - interval '90 seconds', date_trunc('day', now() at time zone 'America/Los_Angeles') at time zone 'America/Los_Angeles') where tokens_in = 0;

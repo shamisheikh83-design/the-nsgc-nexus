@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "2.5.0";
+export const APP_VERSION = "2.6.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,14 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "2.6.0",
+    date: "2026-12-27",
+    notes: [
+      "Voice: the Gemini model in use, with its requests and tokens per minute and requests per day",
+      "Settings, Voice & AI: use of every model, and where a Super User types Google's limits",
+    ],
+  },
   {
     version: "2.5.0",
     date: "2026-12-27",

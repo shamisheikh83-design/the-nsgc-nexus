@@ -86,6 +86,20 @@ const three = (v: unknown, max: number) => {
   return { mix: mix || any, roman: roman || mix || any, english: english || any };
 };
 
+// Counts what Google answered against its limits. A problem here must never stop a transcription.
+async function count(model: string, tokens: number, refused = false) {
+  try {
+    const { error } = await db.rpc("voice_ai_call", {
+      p_model: model,
+      p_tokens: tokens,
+      p_refused: refused,
+    });
+    if (error) console.error("voice-text", "count", error.message);
+  } catch (e) {
+    console.error("voice-text", "count", e instanceof Error ? e.name : "failed");
+  }
+}
+
 async function gemini(key: string, mimeType: string, data: string, today: string, paid: boolean) {
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: prompt(today) }] },
@@ -96,12 +110,12 @@ async function gemini(key: string, mimeType: string, data: string, today: string
   });
   const end = Date.now() + 120_000;
   let busy = false;
-  for (const model of MODELS) {
+  for (const model of MODELS.map((m) => m.trim())) {
     const left = end - Date.now();
     if (left < 5000) break;
     let res: Response;
     try {
-      res = await fetch(`${GEMINI}/v1beta/models/${model.trim()}:generateContent`, {
+      res = await fetch(`${GEMINI}/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
         body,
@@ -113,6 +127,12 @@ async function gemini(key: string, mimeType: string, data: string, today: string
     }
     if (res.ok) {
       const j = await res.json();
+      // "latest" is only a name: Google counts it against the real model behind it
+      const real = str(j.modelVersion, 80).replace(/^models\//, "");
+      await count(
+        (model.endsWith("-latest") && real) || model,
+        Number(j.usageMetadata?.promptTokenCount ?? 0),
+      );
       const out = (j.candidates?.[0]?.content?.parts ?? [])
         .filter((p: { thought?: boolean }) => !p.thought)
         .map((p: { text?: string }) => p.text ?? "")
@@ -127,6 +147,7 @@ async function gemini(key: string, mimeType: string, data: string, today: string
     const said = (await res.json().catch(() => null))?.error;
     const why = `${said?.status ?? ""} ${said?.message ?? ""}`.slice(0, 300);
     console.error("voice-text", model, res.status, why);
+    await count(model, 0, res.status === 429);
     if (/api key|API_KEY/i.test(why) || res.status === 401 || res.status === 403)
       throw new Refused(
         503,
@@ -154,7 +175,7 @@ async function handle(req: Request) {
   if (!data.user) throw new Refused(401, "Sign in again.");
   const key = Deno.env.get("GEMINI_API_KEY")?.trim();
   const body = await req.json().catch(() => null);
-  if (body?.action === "status") return { ready: !!key };
+  if (body?.action === "status") return { ready: !!key, models: MODELS.map((m) => m.trim()) };
   if (!/^[0-9a-f-]{36}$/i.test(String(body?.id ?? "")))
     throw new Refused(400, "Choose a voice message.");
   if (!key)

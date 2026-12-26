@@ -67,3 +67,24 @@ export function sentTo(names: string[]): string {
   if (names.length < 3) return names.join(" and ");
   return `${names[0]}, ${names[1]} and ${names.length - 2} more`;
 }
+
+/** Use of one Gemini model, and Google's limits for it when a Super User has typed them in. */
+export interface ModelUse {
+  model: string;
+  rpm: number | null;
+  tpm: number | null;
+  rpd: number | null;
+  minute: number;
+  tokens: number;
+  day: number;
+  last_at: string | null;
+  full_at: string | null;
+}
+export const modelName = (id: string) =>
+  id
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+/** Amber from 80% of a limit, red when it is reached. */
+export const nearLimit = (used: number, limit: number | null): "ok" | "near" | "full" =>
+  !limit || used < limit * 0.8 ? "ok" : used < limit ? "near" : "full";

@@ -1,6 +1,6 @@
 import { FunctionRegion } from "@supabase/supabase-js";
 import { Link } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useActions } from "@/components/app/actions";
@@ -25,6 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { ModelLimits, ModelStrip } from "@/components/pms/GeminiLimits";
 import { usePeople } from "@/components/pms/kit";
 import { fmtDate } from "@/lib/dates";
 import { MoreHorizontal, Plus } from "@/lib/icons";
@@ -55,12 +56,28 @@ async function call(body: Record<string, unknown>) {
     region: FunctionRegion.ApSoutheast1, // Singapore, like the database; otherwise the nearest place runs it
     body,
   });
-  if (!error) return data as { ready?: boolean; ok?: boolean };
+  if (!error) return data as { ready?: boolean; ok?: boolean; models?: string[] };
   const said = await (error.context as Response | undefined)?.json?.().catch(() => null);
   throw Object.assign(
     new Error(said?.error ?? "Could not reach the transcription service. Please try again."),
     { code: said?.code as string | undefined },
   );
+}
+
+/** Is the key there, and which models does the service try? */
+const useService = () =>
+  useQuery({
+    queryKey: ["voice-service"],
+    queryFn: () => call({ action: "status" }),
+    staleTime: 600_000,
+    retry: false,
+  });
+/** Voice page: Google's limits for the model in use. */
+export function VoiceLimits() {
+  const s = useService().data;
+  const info = useAiInfo().data;
+  if (!s?.ready || !info) return null;
+  return <ModelStrip tried={s.models ?? []} paid={info.plan === "paid"} />;
 }
 
 const STYLE_KEY = "nx.voice.style";
@@ -361,16 +378,11 @@ export function VoiceAiPanel() {
   const q = useAiInfo();
   const info = q.data;
   const { run, busy } = useSave();
-  const [ready, setReady] = useState<boolean | null>(null);
+  const service = useService();
+  const ready = service.data ? !!service.data.ready : null;
   const [limit, setLimit] = useState("");
   const [confirm, setConfirm] = useState(false);
   const isSuper = scope?.access === "super_user";
-  useEffect(() => {
-    void call({ action: "status" }).then(
-      (r) => setReady(!!r.ready),
-      () => setReady(null),
-    );
-  }, []);
   useEffect(() => {
     if (info) setLimit(String(info.limit));
   }, [info]);
@@ -405,7 +417,7 @@ export function VoiceAiPanel() {
         </dl>
         <p className="meta">
           This counts transcriptions made in this app ({info.month.tokens.toLocaleString("en")}{" "}
-          tokens this month). Google sets its own limits, which can change:{" "}
+          tokens this month). About Google's own limits:{" "}
           <Ext href={LIMITS_LINK}>Google's limits</Ext>
         </p>
         <p className="meta">
@@ -413,6 +425,7 @@ export function VoiceAiPanel() {
           Google processes it on its own servers, and doesn't promise which country they are in.
         </p>
       </section>
+      <ModelLimits tried={service.data?.models ?? []} canEdit={isSuper} />
       <section className="card-surface space-y-3 p-4">
         <h2 className="text-[15px] font-semibold">Free and paid</h2>
         <div className="overflow-x-auto">

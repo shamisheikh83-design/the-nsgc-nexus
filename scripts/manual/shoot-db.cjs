@@ -425,6 +425,10 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["**Record** a message (up to 5 minutes)", R.btn("Record", { exact: true })],
       ["Plan and use of transcription", R.btn("Transcription plan and usage")],
       ["Who has heard it", T("Who has heard it")],
+      [
+        "The Gemini model, and how close the team is to Google's limits",
+        R.css('[aria-label="Gemini limits"]'),
+      ],
       ["**Transcribe** writes the message down", R.btn("Transcribe")],
       ["**Send to more** sends the same recording to other people", R.btn("Send to more")],
       ["**Converted to Task**, with the task's number", T(/^Converted to Task/)],
@@ -488,11 +492,16 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
     ],
   });
   db("m-db-voice-ai", "Settings, Voice & AI", {
-    vp: [1440, 1200],
+    vp: [1440, 1560],
     prep: settingsTab("Voice & AI", (p) => p.getByText("Team, this month").waitFor()),
     callouts: [
       ["The plan, and whether the service is ready", T("Gemini Free")],
       ["Use today and this month", T("Team, today")],
+      [
+        "Each Gemini model: what was used, and Google's limits",
+        R.css('[aria-label="Gemini models and limits"]'),
+      ],
+      ["**Set limits** (Super Users)", R.btn("Set limits for Gemini 3.8 Flash")],
       ["What differs between Free and Paid", T("Free and paid")],
       [
         "Switch on only after Google shows billing as active",

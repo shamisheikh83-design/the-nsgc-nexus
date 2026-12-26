@@ -24,6 +24,7 @@ export function usePms<T = Row[]>(
   key: readonly unknown[],
   build: (sb: SupabaseClient) => PromiseLike<Res>,
   enabled = true,
+  every?: number,
 ) {
   const { scope, mode } = useSession();
   return useQuery({
@@ -31,6 +32,7 @@ export function usePms<T = Row[]>(
     queryFn: async () => must<T>(build(await pmsClient())),
     enabled: enabled && !!scope && mode === "supabase",
     placeholderData: keepPreviousData,
+    refetchInterval: every,
   });
 }
 

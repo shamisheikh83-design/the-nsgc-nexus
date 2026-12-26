@@ -96,6 +96,7 @@ describe("what the manual covers", () => {
     "management reviews",
     "my checklists",
     "transcribe",
+    "requests per minute (rpm)",
     "fed thru voice",
     "converted to task",
     "device alerts",

@@ -1754,14 +1754,18 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 4,
-        label: "**Transcribe** writes the message down",
+        label: "The Gemini model, and how close the team is to Google's limits",
       },
       {
         n: 5,
-        label: "**Send to more** sends the same recording to other people",
+        label: "**Transcribe** writes the message down",
       },
       {
         n: 6,
+        label: "**Send to more** sends the same recording to other people",
+      },
+      {
+        n: 7,
         label: "**Converted to Task**, with the task's number",
       },
     ],
@@ -1846,7 +1850,7 @@ export const FIGURES: Record<string, Figure> = {
     file: "m-db-voice-ai.jpg",
     alt: "Settings, Voice & AI",
     w: 1440,
-    h: 1200,
+    h: 1560,
     callouts: [
       {
         n: 1,
@@ -1858,18 +1862,26 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 3,
-        label: "What differs between Free and Paid",
+        label: "Each Gemini model: what was used, and Google's limits",
       },
       {
         n: 4,
-        label: "Switch on only after Google shows billing as active",
+        label: "**Set limits** (Super Users)",
       },
       {
         n: 5,
-        label: "How many each person may transcribe a day",
+        label: "What differs between Free and Paid",
       },
       {
         n: 6,
+        label: "Switch on only after Google shows billing as active",
+      },
+      {
+        n: 7,
+        label: "How many each person may transcribe a day",
+      },
+      {
+        n: 8,
         label: "Use by person (administrators)",
       },
     ],
