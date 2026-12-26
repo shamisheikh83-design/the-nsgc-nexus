@@ -31,6 +31,7 @@ import {
   CategoryIcon,
   DateField,
   FlagBadge,
+  VoiceTag,
   PriorityBadge,
   StatusPill,
   EmptyState,
@@ -216,8 +217,9 @@ function Cell({ col, t }: { col: string; t: TaskView }) {
           <span className={cn("line-clamp-2 font-medium", muted && "text-muted-foreground")}>
             {t.title}
           </span>
-          {(t.project_name || t.subtask_total > 0) && (
+          {(t.project_name || t.subtask_total > 0 || t.source === "voice") && (
             <span className="meta mt-0.5 flex flex-wrap items-center gap-x-2">
+              {t.source === "voice" && <VoiceTag />}
               {t.project_name && <span title="Project">▸ {t.project_name}</span>}
               {t.subtask_total > 0 && (
                 <span title="Subtasks done">
@@ -327,6 +329,7 @@ export function TaskCard({ t, selection }: { t: TaskView; selection?: Selection 
         <StatusMenu task={t} />
         <PriorityMenu task={t} />
         <FlagBadge flag={t.flag} />
+        {t.source === "voice" && <VoiceTag />}
       </div>
       <div className="mt-2.5 flex items-center justify-between text-[12px] text-slate">
         <span className="flex items-center gap-1.5">

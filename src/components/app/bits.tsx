@@ -85,6 +85,8 @@ export const StatusPill = ({
 export const PriorityBadge = ({ name, color }: { name: string; color: string }) => (
   <Pill color={color}>{name}</Pill>
 );
+/** Task made from a voice message */
+export const VoiceTag = () => <Pill color="#7a5bc7">Fed thru Voice</Pill>;
 export const FlagBadge = ({ flag }: { flag: Flag }) => <Pill color={FLAG_COLOR[flag]}>{flag}</Pill>;
 
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {

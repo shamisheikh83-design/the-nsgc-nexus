@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "2.3.0";
+export const APP_VERSION = "2.4.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,16 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "2.4.0",
+    date: "2026-12-27",
+    notes: [
+      "Voice: send one recording to several people or the whole team, now or later, and see who has heard it",
+      "Voice: transcribe in Mix, Roman Urdu or English, correct the text and turn it into a task",
+      "Tags: Converted to Task on voice messages and Fed thru Voice on their tasks",
+      "Settings, Voice & AI: plan, usage and daily limit, ready for Gemini Paid",
+    ],
+  },
   {
     version: "2.3.0",
     date: "2026-12-24",

@@ -56,7 +56,7 @@ import { useLookups, useSession } from "@/lib/session";
 import { canCreateTasks, type TaskView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useActions } from "./actions";
-import { Combobox, DateField, Field, FlagBadge, PriorityBadge, StatusPill } from "./bits";
+import { VoiceTag, Combobox, DateField, Field, FlagBadge, PriorityBadge, StatusPill } from "./bits";
 import { PriorityMenu, StatusMenu } from "./TaskTable";
 import { SubtasksPanel } from "./Subtasks";
 import { TaskFiles } from "@/components/pms/TaskFiles";
@@ -380,6 +380,11 @@ function Body({ task }: { task: TaskView }) {
             {task.source === "imported" && (
               <span className="ml-2 rounded bg-light-grey px-1.5 py-0.5 text-[10px] font-medium uppercase text-slate">
                 Imported
+              </span>
+            )}
+            {task.source === "voice" && (
+              <span className="ml-2">
+                <VoiceTag />
               </span>
             )}
           </span>

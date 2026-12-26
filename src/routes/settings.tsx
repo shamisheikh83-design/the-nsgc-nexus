@@ -29,6 +29,8 @@ import {
 import { AppearancePanel } from "@/components/app/Appearance";
 import { AppLockPanel } from "@/components/pms/AppLock";
 import { PasswordPanel } from "@/components/pms/Login";
+import { VoiceAiPanel } from "@/components/pms/VoiceAI";
+import { useHiddenModules } from "@/lib/pms";
 import { ImportWizard } from "@/components/app/ImportWizard";
 import { PageBody, PageHeader } from "@/components/app/Page";
 import { fmtDateTime } from "@/lib/dates";
@@ -727,6 +729,10 @@ function SettingsPage() {
   const { scope } = useSession();
   const isAdmin = scope?.role === "admin";
   // Appearance and Version & Build are open to everyone; the rest is for Admins and Super Users.
+  const voice = !useHiddenModules().has("voice") && scope?.role !== "guest";
+  const [tab, setTab] = useState(() =>
+    window.location.hash === "#voice" ? "voice" : "appearance",
+  );
   const tabs: [string, string][] = [
     ["appearance", "Appearance"],
     ...(isAdmin
@@ -737,6 +743,7 @@ function SettingsPage() {
           ["audit", "Audit Log"],
         ] as [string, string][])
       : []),
+    ...(voice ? ([["voice", "Voice & AI"]] as [string, string][]) : []),
     ["version", "Version & Build"],
     ["manual", "User Manual"],
     ["tutorial", "Tutorial"],
@@ -745,7 +752,7 @@ function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       <PageBody>
-        <Tabs defaultValue="appearance">
+        <Tabs value={tab} onValueChange={setTab}>
           <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
             <TabsList className="h-auto w-max flex-nowrap bg-light-grey">
               {tabs.map(([v, l]) => (
@@ -777,6 +784,11 @@ function SettingsPage() {
                 <AuditTab />
               </TabsContent>
             </>
+          )}
+          {voice && (
+            <TabsContent value="voice" className="mt-4">
+              <VoiceAiPanel />
+            </TabsContent>
           )}
           <TabsContent value="version" className="mt-4">
             <VersionPanel />

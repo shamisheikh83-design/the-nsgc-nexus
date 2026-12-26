@@ -116,7 +116,7 @@ export const effectiveTier = (
       : roleTier(role);
 export type Flag = "Closed" | "Set Due Date" | "Overdue" | "Due This Week" | "On Track";
 export type BandKey = "0-7" | "8-30" | "31-60" | "61-90" | "90+";
-export type Source = "app" | "imported";
+export type Source = "app" | "imported" | "voice";
 
 export const FLAGS: Flag[] = ["Overdue", "Due This Week", "On Track", "Set Due Date", "Closed"];
 export const BANDS: { key: BandKey; label: string }[] = [

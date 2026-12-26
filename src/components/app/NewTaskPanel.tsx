@@ -13,7 +13,7 @@ import { uid } from "@/lib/store";
 import { todayPK } from "@/lib/dates";
 import { useQueryClient } from "@tanstack/react-query";
 import { defaultCompanyId } from "@/lib/types";
-import { Combobox, DateField, Field } from "./bits";
+import { Combobox, DateField, Field, VoiceTag } from "./bits";
 import { FloatingWindow } from "./FloatingWindow";
 import type { NewTaskDefaults } from "./actions";
 
@@ -64,6 +64,8 @@ export function NewTaskPanel({
   const [saving, setSaving] = useState(false);
   const lock = useRef(false);
   const idemKey = useRef(uid());
+  /** the tag and the link back belong to the first task only, not to "add another" */
+  const [first, setFirst] = useState(true);
 
   const initial = useMemo<Values>(() => {
     const prefs = loadPrefs(member?.id);
@@ -120,6 +122,7 @@ export function NewTaskPanel({
     if (open) {
       reset(initial);
       idemKey.current = uid();
+      setFirst(true);
       lock.current = false;
       setTimeout(() => setFocus("title"), 80);
     }
@@ -159,13 +162,15 @@ export function NewTaskPanel({
             latest_update: v.latest_update,
             next_step: v.next_step,
             mjt_job_id: v.mjt_job_id,
+            source: first ? defaults.source : undefined,
           },
           { idempotencyKey: idemKey.current },
         );
         rememberUse(member?.id, { category: v.category_id, assignee: v.assigned_to_id });
         invalidateData(qc);
         toast.success(`${t.task_code} created`);
-        defaults.onCreated?.(t.task_code);
+        if (first) defaults.onCreated?.(t.task_code);
+        setFirst(false);
         if (another) {
           const keep = getValues();
           reset({
@@ -248,6 +253,7 @@ export function NewTaskPanel({
         }}
         className="flex-1 space-y-4 overflow-y-auto px-5 py-4"
       >
+        {first && defaults.source === "voice" && <VoiceTag />}
         <Field label="Task Title" required error={errors.title?.message} htmlFor="nt-title">
           <Input
             id="nt-title"

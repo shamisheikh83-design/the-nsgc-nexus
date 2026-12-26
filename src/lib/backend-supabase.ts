@@ -505,6 +505,7 @@ export const supabaseBackend: Backend = {
       next_step: nz(input.next_step),
       mjt_job_id: nz(input.mjt_job_id),
       legacy_s_no: nz(input.legacy_s_no),
+      ...(input.source ? { source: input.source } : {}),
     });
     if (ins.error && !(ins.error.code === "23505" && /tasks_pkey/.test(ins.error.message)))
       throw new RuleError(friendly(ins.error));

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useActions } from "@/components/app/actions";
-import { EmptyState, FlagBadge } from "@/components/app/bits";
+import { EmptyState, FlagBadge, VoiceTag } from "@/components/app/bits";
 import { PageBody, PageHeader } from "@/components/app/Page";
 import { QuickAddRow } from "@/components/app/QuickAdd";
 import { StatusMenu } from "@/components/app/TaskTable";
@@ -57,6 +57,7 @@ function Row({ t }: { t: TaskView }) {
           {t.due_date ? fmtDate(t.due_date) : "No due date"}
         </span>
         <FlagBadge flag={t.flag} />
+        {t.source === "voice" && <VoiceTag />}
         {canAct ? (
           <StatusMenu task={t} />
         ) : (

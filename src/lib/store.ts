@@ -443,6 +443,8 @@ export interface NewTaskInput {
   next_step?: string | null;
   mjt_job_id?: string | null;
   legacy_s_no?: string | null;
+  /** "voice" marks a task made from a voice message */
+  source?: Source;
 }
 const clean = (s?: string | null) => {
   const v = (s ?? "").trim();
@@ -539,7 +541,7 @@ export function createTask(
     created_at: now,
     updated_at: now,
     is_deleted: false,
-    source: "app",
+    source: input.source ?? "app",
   };
   d.tasks.push(t);
   if (opts.idempotencyKey) idemKeys.set(opts.idempotencyKey, t.id);
