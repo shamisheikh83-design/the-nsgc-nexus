@@ -1,0 +1,566 @@
+/**
+ * Pictures of the modules that need the database (Projects, Team, Voice and so on).
+ *
+ * Normally it REPLAYS the answers saved in db-answers.json, so no database is needed and none is contacted.
+ * To save new answers after a change in the app or in seed-db.sql, start a TEST copy of the database API with
+ * seed-db.sql loaded, then:  RECORD=http://127.0.0.1:55321 node scripts/manual/shoot.cjs m-db
+ */
+const fs = require("node:fs");
+const path = require("node:path");
+const FILE = path.resolve(__dirname, "db-answers.json");
+const RECORD = process.env.RECORD;
+const saved = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : { answers: {} };
+if (RECORD) saved.now = new Date().toISOString();
+const missing = new Set();
+const named = (t) =>
+  t
+    .replaceAll("admin@test.local", "aisha@northwind.example")
+    .replaceAll("user@test.local", "ravi@northwind.example");
+const cors = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "*, authorization",
+  "access-control-allow-methods": "*",
+  "access-control-expose-headers": "content-range",
+};
+
+/** Every database request of the page is answered here; nothing leaves this computer in replay. */
+async function answer(ctx, who) {
+  await ctx.route(/\/(rest|auth|storage|functions)\/v1\//, async (route) => {
+    const q = route.request();
+    if (q.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    const u = new URL(q.url());
+    const body = u.pathname.includes("/auth/") ? "" : (q.postData() ?? "");
+    const prefer = q.headers().prefer ?? "";
+    const single = (q.headers().accept ?? "").includes("pgrst.object") ? "1" : "";
+    const range = q.headers().range ?? "";
+    const key = [who, q.method(), u.pathname + u.search, body, prefer, single, range].join("|");
+    if (RECORD) {
+      const r = await fetch(RECORD + u.pathname + u.search, {
+        method: q.method(),
+        headers: Object.fromEntries(
+          Object.entries(await q.allHeaders()).filter(
+            ([k]) => !/^(host|connection|content-length|accept-encoding|origin|referer|:)/.test(k),
+          ),
+        ),
+        body: q.postData() ?? undefined,
+      });
+      const text = await r.text();
+      saved.answers[key] = {
+        s: r.status,
+        r: r.headers.get("content-range") ?? undefined,
+        // the sign-in tokens belong to the test copy; their signature is dropped before saving
+        b: named(text).replace(/(eyJ[\w-]+\.eyJ[\w-]+)\.[\w-]+/g, "$1.x"),
+      };
+      return route.fulfill({
+        status: r.status,
+        headers: {
+          ...cors,
+          "content-type": "application/json",
+          ...(r.headers.get("content-range")
+            ? { "content-range": r.headers.get("content-range") }
+            : {}),
+        },
+        body: named(text),
+      });
+    }
+    const a = saved.answers[key];
+    if (!a) {
+      // the Dashboard may load for a moment before the page we picture; its answer does not matter
+      if (!u.pathname.endsWith("/dashboard_data")) missing.add(key.slice(0, 160));
+      return route.fulfill({
+        status: 200,
+        headers: cors,
+        contentType: "application/json",
+        body: "[]",
+      });
+    }
+    return route.fulfill({
+      status: a.s,
+      headers: {
+        ...cors,
+        "content-type": "application/json",
+        ...(a.r ? { "content-range": a.r } : {}),
+      },
+      body: a.s === 204 ? "" : a.b,
+    });
+  });
+}
+
+const states = {};
+/** A page signed in as admin (Aisha), manager (Maya) or user (Ravi); `false` = not signed in. */
+async function dbPage(browser, f, base) {
+  const make = async (state) => {
+    const ctx = await browser.newContext({
+      viewport: { width: f.vp[0], height: f.vp[1] },
+      isMobile: !!f.mobile,
+      hasTouch: !!f.mobile,
+      deviceScaleFactor: 1,
+      storageState: state,
+      permissions: ["microphone"],
+      serviceWorkers: "block",
+      timezoneId: "Asia/Karachi",
+    });
+    await ctx.clock.setFixedTime(new Date(saved.now));
+    await answer(ctx, f.db || "out");
+    return ctx;
+  };
+  if (f.db)
+    states[f.db] ??= (async () => {
+      const ctx = await make();
+      const p = await ctx.newPage();
+      await p.goto(base + "/", { waitUntil: "networkidle" });
+      await p.fill("#si-email", f.db + "@test.local");
+      await p.fill("#si-pw", "secret1");
+      await p.click("button[type=submit]");
+      await p.waitForSelector("#si-email", { state: "detached" });
+      await p.waitForTimeout(1000);
+      const state = await ctx.storageState();
+      await ctx.close();
+      return state;
+    })();
+  return make(f.db ? await states[f.db] : undefined);
+}
+function finish() {
+  if (RECORD) fs.writeFileSync(FILE, JSON.stringify(saved));
+  return [...missing].map((m) => "no saved answer: " + m);
+}
+
+/* ---------------------------------------------------------------- figures */
+module.exports = { dbPage, finish, figures };
+function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
+  const db = (id, alt, o) => fig(id, alt, { db: "admin", vp: [1440, 720], ...o });
+  const click = (find) => async (p) => {
+    await find(p).click();
+    await settle(p, 600);
+  };
+  const T =
+    (t, exact = true) =>
+    (p) =>
+      p.getByText(t, { exact }).first();
+  const dlg = (p) => p.getByRole("dialog").last();
+  const inDlg = (name) => (p) => dlg(p).getByRole("button", { name }).first();
+  const lab = (t) => (p) =>
+    dlg(p)
+      .getByText(new RegExp(`^${t}`))
+      .first();
+  const reg = (name) => (p) => p.getByRole("region", { name });
+  const card = (t) => (p) => p.locator("li").filter({ hasText: t }).first();
+  const page = (route, text) => go(route, (p) => p.getByText(text).first().waitFor());
+  const task = (title) => async (p) => {
+    await p.goto(p.__base + "/tasks?state=all", { waitUntil: "networkidle" });
+    await p.getByText(title, { exact: true }).first().click();
+    await p.getByRole("region", { name: "Planning" }).waitFor();
+    await settle(p);
+  };
+
+  db("m-db-signin", "Signing in with email and password", {
+    db: false,
+    prep: go("/", (p) => p.locator("#si-email").waitFor()),
+    callouts: [
+      ["The **email** a Super User used for your login", R.css("#si-email")],
+      ["Your **password** (a temporary one the first time)", R.css("#si-pw")],
+      ["**Sign in**", R.css("button[type=submit]")],
+    ],
+  });
+  db("m-db-projects", "Projects: one card per project", {
+    prep: page("/projects", "Website Relaunch"),
+    callouts: [
+      ["**New project** (administrators)", R.btn("New project")],
+      ["Filter by status and company", R.css('[aria-label="Status"]')],
+      ["Edit or delete the project", R.btn("Edit Website Relaunch")],
+      ["Status, priority and overdue tasks", T("active", false)],
+      ["Progress: closed tasks out of all tasks", T(/tasks closed/)],
+      [
+        "Money: **Spent** turns red when it passes the budget",
+        (p) => card("Annual Audit")(p).getByText("Spent"),
+      ],
+      [
+        "**Tasks** opens the project's task list",
+        (p) => card("Website Relaunch")(p).getByRole("link", { name: "Tasks" }),
+      ],
+    ],
+  });
+  db("m-db-project-form", "The project form", {
+    vp: [1440, 1000],
+    prep: chain(page("/projects", "Website Relaunch"), click(R.btn("Edit Website Relaunch"))),
+    callouts: [
+      ["The project belongs to one **company**", lab("Company")],
+      ["Who runs it and who oversees it", lab("Project manager")],
+      [
+        "**Work out progress from tasks**: switch off to type a percentage",
+        lab("Work out progress from tasks"),
+      ],
+      ["Tick the **project team**", lab("Project team")],
+    ],
+  });
+  db("m-db-repeating", "Repeating tasks", {
+    prep: page("/repeating", "Send weekly sales report"),
+    callouts: [
+      [
+        "Add a **Repeating task**",
+        (p) => p.getByRole("button", { name: "Repeating task", exact: true }),
+      ],
+      ["How often it repeats", T("Repeats")],
+      ["**Next due**: the task appears by itself for this date", T("Next due")],
+      ["Switch it off to pause it", (p) => p.getByRole("switch", { name: /Send weekly/ })],
+      ["Change or delete it", R.btn("Edit Send weekly sales report")],
+    ],
+  });
+  db("m-db-repeat-form", "The repeating task form", {
+    vp: [1440, 1000],
+    prep: chain(
+      page("/repeating", "Send weekly sales report"),
+      click(R.btn("Edit Send weekly sales report")),
+    ),
+    callouts: [
+      ["Daily, weekly or monthly, and every how many", lab("Repeats")],
+      ["For weekly tasks, the days", lab("On")],
+      ["The first due date, and when to stop", lab("First due date")],
+      ["Make the task a few days before it is due", lab("Create the task this many days early")],
+    ],
+  });
+  db("m-db-planning", "Planning and Files in the task details", {
+    vp: [1440, 1560],
+    clip: { x: 860, y: 990, width: 580, height: 560 },
+    prep: task("Redesign homepage"),
+    callouts: [
+      [
+        "**Planning**: Log time, Edit, Repeat and (administrators) Quarantine",
+        (p) => reg("Planning")(p).getByRole("button", { name: "Log time" }),
+      ],
+      [
+        "Progress, start date, hours logged and mark",
+        (p) => reg("Planning")(p).getByText("Start date"),
+      ],
+      ["Tags", (p) => reg("Planning")(p).getByText("launch")],
+      ["Hours and mark of each subtask", (p) => reg("Planning")(p).getByText("Wireframes")],
+      [
+        "**Files**: add photos, PDFs, Excel and more",
+        (p) => reg("Files")(p).getByRole("button", { name: "Add files" }),
+      ],
+      ["Click a file to open it", (p) => reg("Files")(p).getByText("Homepage sketch.pdf")],
+    ],
+  });
+  db("m-db-people", "Team, People", {
+    vp: [1440, 1000],
+    prep: page("/people", "Marketing manager"),
+    callouts: [
+      ["People, Companies, Departments and My groups", (p) => p.getByText("My groups")],
+      ["Edit the profile (administrators)", R.btn("Edit Maya Chen")],
+      ["**Permissions** (Super Users)", R.btn("Permissions for Maya Chen")],
+      ["**Create login** for someone who has none", R.btn("Create login")],
+      ["**Reset password** for someone who forgot it", R.btn("Reset password")],
+    ],
+  });
+  db("m-db-login", "Create login", {
+    vp: [1440, 900],
+    clip: { x: 420, y: 250, width: 600, height: 400 },
+    prep: chain(page("/people", "Marketing manager"), async (p) => {
+      await card("Daniel Ortiz")(p).getByRole("button", { name: "Create login" }).click();
+      await p.fill("#login-email", "daniel@northwind.example");
+      await settle(p, 500);
+    }),
+    callouts: [
+      ["The **email** this person will sign in with", R.css("#login-email")],
+      ["**Create login** shows a temporary password, once", inDlg("Create login")],
+    ],
+  });
+  db("m-db-permissions", "Permissions for one person", {
+    vp: [1440, 1000],
+    prep: chain(page("/people", "Marketing manager"), click(R.btn("Permissions for Ravi Patel"))),
+    callouts: [
+      [
+        "Untick a module to **hide** it from this person",
+        (p) => dlg(p).getByText("Written reports", { exact: true }),
+      ],
+      ["Extra **delete rights**", (p) => dlg(p).getByText("Can delete projects")],
+      [
+        "Tick projects to **limit** the person to them; none ticked means all",
+        (p) => dlg(p).getByText("Projects this person can see"),
+      ],
+    ],
+  });
+  db("m-db-time", "Time", {
+    prep: page("/time", "Second layout"),
+    callouts: [
+      ["**Log time**", R.btn("Log time")],
+      ["Dates, and (managers) one person or everyone", R.css('[aria-label="Person"]')],
+      ["Totals for these dates", T("Total", false)],
+      ["Click a task to open it", (p) => p.locator("td a").first()],
+      ["Change or delete an entry", R.btn("Edit time entry")],
+      ["**Excel** saves the list", R.btn("Excel")],
+    ],
+  });
+  db("m-db-attendance", "Attendance for one day", {
+    prep: page("/attendance", "Maya Chen"),
+    callouts: [
+      ["**Day** or **Month**", (p) => p.getByText("Month", { exact: true })],
+      ["Choose the date", R.css('[aria-label="Date"]')],
+      ["Show only one of your groups", R.css('[aria-label="Group"]')],
+      ["Mark a person", R.css('[aria-label="Attendance for Daniel Ortiz"]')],
+      [
+        "**Mark the rest present** fills in everyone not marked yet",
+        R.btn("Mark the rest present"),
+      ],
+    ],
+  });
+  db("m-db-attendance-month", "Attendance for a month", {
+    prep: chain(
+      page("/attendance", "Maya Chen"),
+      click((p) => p.getByText("Month", { exact: true })),
+    ),
+    callouts: [
+      ["Days of each kind per person", T("Present")],
+      ["**Excel** saves the month", R.btn("Excel")],
+    ],
+  });
+  db("m-db-evaluations", "Evaluations", {
+    prep: page("/evaluations", "Ravi Patel"),
+    callouts: [
+      ["**New evaluation**", R.btn("New evaluation")],
+      [
+        "**Templates**: what is rated and how much it counts (administrators)",
+        (p) => p.getByText("Templates", { exact: true }),
+      ],
+      ["Click a name to open the evaluation", R.btn("Maya Chen")],
+      ["Score out of 100 and grade", T("Score")],
+      ["Draft, submitted or acknowledged", T("Status")],
+    ],
+  });
+  db("m-db-evaluation", "One evaluation, being filled in", {
+    vp: [1440, 1390],
+    clip: { x: 850, y: 0, width: 590, height: 1390 },
+    prep: chain(page("/evaluations", "Ravi Patel"), click(R.btn("Maya Chen"))),
+    callouts: [
+      ["Ratings score, task score, final score and grade", lab("Ratings")],
+      ["How the final score is worked out", (p) => dlg(p).getByText(/^Final = /)],
+      [
+        "Rate each criterion **1 to 5**; it saves as you click",
+        (p) => dlg(p).getByRole("group").first(),
+      ],
+      [
+        "Your words: strengths, areas to improve, action plan",
+        (p) => dlg(p).getByText("Strengths"),
+      ],
+      ["**Submit to employee** when every criterion is rated", inDlg("Submit to employee")],
+    ],
+  });
+  db("m-db-templates", "Evaluation templates", {
+    prep: chain(
+      page("/evaluations", "Ravi Patel"),
+      click((p) => p.getByText("Templates", { exact: true })),
+    ),
+    callouts: [
+      ["**New template**", R.btn("New template")],
+      ["The weights should add up to 100%", T(/Weights add up/)],
+      ["Add a **Criterion**", R.btn("Criterion")],
+    ],
+  });
+  db("m-db-reports", "Written reports", {
+    prep: page("/report-desk", "Website relaunch: week 51"),
+    callouts: [
+      ["**New report**", R.btn("New report")],
+      ["**To review** counts the reports waiting for you", T(/^To review/)],
+      ["Click a title to read the report", R.btn("Website relaunch: week 51")],
+      ["Who has it now", T("With")],
+      ["Draft, submitted, approved or reverted", T("Status")],
+    ],
+  });
+  db("m-db-report", "Reviewing a written report", {
+    clip: { x: 850, y: 0, width: 590, height: 660 },
+    prep: chain(
+      page("/report-desk", "Website relaunch: week 51"),
+      click(R.btn("Website relaunch: week 51")),
+    ),
+    callouts: [
+      ["Summary, key findings and recommendations", (p) => dlg(p).getByText("Summary")],
+      [
+        "Choose a person to forward or reroute it to",
+        (p) => dlg(p).getByRole("combobox", { name: "Send to" }),
+      ],
+      ["A note; needed to send it back", (p) => dlg(p).getByRole("textbox", { name: "Note" })],
+      ["**Approve**, **Forward**, **Reroute** or **Send back**", inDlg("Approve")],
+      ["**History**: who did what, and when", (p) => dlg(p).getByText("History")],
+    ],
+  });
+  db("m-db-reviews", "Management reviews", {
+    prep: page("/reviews", "Relaunch checkpoint"),
+    callouts: [
+      ["**New review**", R.btn("New review")],
+      ["Status and score out of 100", (p) => card("Audit readiness")(p).getByText("61/100")],
+      [
+        "Objectives, findings and action items",
+        (p) => card("Audit readiness")(p).getByText("Objectives"),
+      ],
+      ["The date of the next review", (p) => card("Audit readiness")(p).getByText(/^Next review/)],
+    ],
+  });
+  db("m-db-checklists", "My checklists", {
+    prep: page("/checklists", "Morning start"),
+    callouts: [
+      ["**New list**", R.btn("New list")],
+      [
+        "How often it repeats, and how much is done",
+        (p) => card("Morning start")(p).getByText(/of 3 done/),
+      ],
+      ["Tick an item", (p) => card("Morning start")(p).getByRole("checkbox").first()],
+      ["Type an item and press **Enter**", (p) => card("Morning start")(p).getByRole("textbox")],
+      [
+        "Clear the ticks yourself",
+        (p) => card("Morning start")(p).getByRole("button", { name: "Clear ticks" }),
+      ],
+    ],
+  });
+  const record = async (p) => {
+    await p.getByRole("button", { name: "Record", exact: true }).click();
+    await p.waitForTimeout(3300);
+    await p.getByRole("button", { name: "Stop" }).click();
+    await p.getByRole("combobox", { name: "Send to" }).waitFor();
+    await settle(p, 500);
+  };
+  db("m-db-voice", "Voice", {
+    vp: [1440, 1100],
+    prep: page("/voice", "Audit papers"),
+    callouts: [
+      ["**Record** a message (up to 5 minutes)", R.btn("Record", { exact: true })],
+      ["Plan and use of transcription", R.btn("Transcription plan and usage")],
+      ["Who has heard it", T("Who has heard it")],
+      ["**Transcribe** writes the message down", R.btn("Transcribe")],
+      ["**Send to more** sends the same recording to other people", R.btn("Send to more")],
+      ["**Converted to Task**, with the task's number", T(/^Converted to Task/)],
+    ],
+  });
+  db("m-db-voice-send", "Choosing who gets a voice message", {
+    vp: [1440, 900],
+    prep: chain(page("/voice", "Audit papers"), record, async (p) => {
+      await p.getByRole("combobox", { name: "Send to" }).click();
+      for (const n of ["Maya Chen", "Daniel Ortiz"])
+        await p.getByRole("option", { name: n }).click();
+      await settle(p, 400);
+    }),
+    callouts: [
+      ["Listen before you send", R.css("section audio")],
+      [
+        "Tick people one by one, or **All team**",
+        (p) => p.getByRole("option", { name: /All team/ }),
+      ],
+      ["What it is about", R.css('[aria-label="What is it about?"]')],
+      ["The button shows how many people will get it", R.btn(/^Send to \d/)],
+    ],
+  });
+  db("m-db-voice-style", "Transcribe: choosing how the text is written", {
+    vp: [1440, 900],
+    clip: { x: 420, y: 170, width: 600, height: 560 },
+    prep: chain(page("/voice", "Audit papers"), click(R.btn("Transcribe"))),
+    callouts: [
+      ["**Mix**, **Roman Urdu** or **English**", (p) => dlg(p).getByRole("radiogroup")],
+      [
+        "What happens to the recording, and how many you have left today",
+        (p) => dlg(p).getByText(/^The recording is sent/),
+      ],
+      ["**Transcribe**", inDlg("Transcribe")],
+    ],
+  });
+  db("m-db-voice-text", "The transcribed text and the suggested tasks", {
+    vp: [1440, 1000],
+    prep: chain(page("/voice", "Audit papers"), async (p) => {
+      const li = card("Audit papers")(p);
+      await li.getByText("English", { exact: true }).click();
+      await li.scrollIntoViewIfNeeded();
+      await settle(p, 400);
+    }),
+    callouts: [
+      [
+        "Switch between the three styles",
+        (p) => card("Audit papers")(p).getByText("Roman Urdu", { exact: true }),
+      ],
+      ["Correct the text here", R.css('[aria-label="Transcribed text"]')],
+      [
+        "Make one task from the whole text",
+        (p) => card("Audit papers")(p).getByRole("button", { name: "Make another task" }),
+      ],
+      ["Tasks heard in the message, with person and date", R.css('[aria-label="Suggested tasks"]')],
+      [
+        "Make a task from one of them",
+        (p) =>
+          p.locator('[aria-label="Suggested tasks"]').getByRole("button", { name: "Make task" }),
+      ],
+    ],
+  });
+  db("m-db-voice-ai", "Settings, Voice & AI", {
+    vp: [1440, 1200],
+    prep: settingsTab("Voice & AI", (p) => p.getByText("Team, this month").waitFor()),
+    callouts: [
+      ["The plan, and whether the service is ready", T("Gemini Free")],
+      ["Use today and this month", T("Team, today")],
+      ["What differs between Free and Paid", T("Free and paid")],
+      [
+        "Switch on only after Google shows billing as active",
+        R.css('[aria-label="Paid plan is active"]'),
+      ],
+      ["How many each person may transcribe a day", (p) => p.getByRole("spinbutton")],
+      ["Use by person (administrators)", T("By person, this month")],
+    ],
+  });
+  db("m-db-bell", "Notifications", {
+    clip: { x: 860, y: 0, width: 580, height: 430 },
+    prep: chain(page("/projects", "Website Relaunch"), click(R.btn(/^Notifications/))),
+    callouts: [
+      ["The bell, with the number of unread notifications", R.btn(/^Notifications/)],
+      ["**Mark all read**", R.btn("Mark all read")],
+      ["Click a notification to open what it is about", T("Report submitted")],
+    ],
+  });
+  db("m-db-events", "Events above the calendar", {
+    vp: [1440, 1060],
+    prep: page("/calendar", "Relaunch review meeting"),
+    callouts: [
+      [
+        "Add an **Event**",
+        (p) => reg("Events")(p).getByRole("button", { name: "Event", exact: true }),
+      ],
+      [
+        "Date, type, place and project",
+        (p) => reg("Events")(p).getByText("Relaunch review meeting"),
+      ],
+      ["Edit or delete your own events", R.btn("Edit Relaunch review meeting")],
+    ],
+  });
+  db("m-db-event-form", "The event form", {
+    vp: [1440, 1000],
+    prep: chain(
+      page("/calendar", "Relaunch review meeting"),
+      click(R.btn("Edit Relaunch review meeting")),
+    ),
+    callouts: [
+      ["The day, and a last day if it is longer", lab("Date")],
+      ["Meeting, deadline, milestone, review, training or other", lab("Type")],
+      ["**Who can see it**", lab("Who can see it")],
+      ["**Invite** people; each gets a notification", lab("Invite")],
+    ],
+  });
+  db("m-db-quarantine", "Quarantine", {
+    prep: page("/quarantine", "Vendor contract review"),
+    callouts: [
+      ["The frozen task", (p) => p.locator("td a").first()],
+      ["Why, by whom and since when", T("Reason")],
+      ["**Restore** unfreezes it", R.btn("Restore")],
+    ],
+  });
+  db("m-db-credentials", "Settings, Setup, Credentials", {
+    db: "user",
+    prep: openSetup("credentials"),
+    callouts: [
+      [
+        "**Setup** is there for everyone; a Member sees only Credentials",
+        (p) => p.getByRole("tab", { name: "Setup" }),
+      ],
+      [
+        "Click to open or fold **Credentials**",
+        (p) => p.locator('[data-section="setup-credentials"] button').first(),
+      ],
+      ["**Change password**", (p) => p.getByRole("button", { name: "Change password" })],
+      ["**App lock**: a PIN for this device", (p) => p.getByText(/^App lock/).first()],
+    ],
+  });
+}

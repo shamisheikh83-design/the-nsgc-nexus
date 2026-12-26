@@ -1,3 +1,4 @@
+import { MODULE_TUTORIALS } from "./module-tutorials";
 import type { Chapter } from "./types";
 
 /**
@@ -14,7 +15,7 @@ export const TUTORIAL: Chapter[] = [
         k: "flow",
         cap: "Your first ten minutes",
         steps: [
-          { t: "Sign in", d: "Email and password, or pick your profile.", tone: "start" },
+          { t: "Sign in", d: "With the email and password you were given.", tone: "start" },
           { t: "Look around", d: "Dashboard, All Tasks, My Projects / Tasks." },
           { t: "Find your work", d: "Open My Projects / Tasks." },
           { t: "Make it yours", d: "Theme, dark mode, panel position." },
@@ -26,8 +27,13 @@ export const TUTORIAL: Chapter[] = [
         items: [
           {
             t: "Sign in",
-            d: "Use the email an administrator put on your profile. First time? A Super User gives you a temporary password.",
-            fig: "m-signin",
+            d: "Use the email and temporary password a Super User gave you.",
+            fig: "m-db-signin",
+          },
+          {
+            t: "Change your password",
+            d: "Go to **Settings, Setup, Credentials** and choose your own. You can also set a PIN for this device there.",
+            fig: "m-db-credentials",
           },
           {
             t: "Meet the screen",
@@ -38,6 +44,11 @@ export const TUTORIAL: Chapter[] = [
             t: "Open My Projects / Tasks",
             d: "Everything assigned to you is here: projects, tasks and subtasks.",
             fig: "m-my",
+          },
+          {
+            t: "Look at the bell",
+            d: "New tasks, reminders and voice messages show there. Press **Turn on device alerts** to see them like other apps' alerts.",
+            fig: "m-db-bell",
           },
           {
             t: "Choose a theme",
@@ -396,6 +407,7 @@ export const TUTORIAL: Chapter[] = [
       },
     ],
   },
+  ...MODULE_TUTORIALS,
   {
     id: "personalize",
     title: "Make Nexus yours",
@@ -406,7 +418,7 @@ export const TUTORIAL: Chapter[] = [
         items: [
           {
             t: "Pick a theme",
-            d: "**Settings, Appearance, Themes**. Light, deep colour (dark panel) and dark themes.",
+            d: "**Settings, Appearance, Themes**. Light, white, deep colour (dark panel) and dark themes. **White Raised** has white cards that stand out a little; **White Burgundy** also has burgundy text.",
             fig: "t-personalize-1",
           },
           {
@@ -458,7 +470,7 @@ export const TUTORIAL: Chapter[] = [
           },
           {
             t: "Everything else",
-            d: "**More** in the bottom bar opens categories, Calendar, Reports, Settings, dark mode and Sign out.",
+            d: "**More** in the bottom bar opens categories, Projects, Team, Time, Attendance, Voice and the other pages, Calendar, Reports, Settings, dark mode and Sign out.",
             fig: "m-mobile-more",
           },
         ],
@@ -477,7 +489,7 @@ export const TUTORIAL: Chapter[] = [
         rows: [
           [
             "Settings has only a few tabs",
-            "Setup, Access Control, Data Import and Audit Log are for Admins and Super Users.",
+            "Access Control, Data Import, Audit Log and most of Setup are for Admins and Super Users. Others see only Credentials in Setup.",
             "Ask an administrator, or ask them to change your App Control role.",
           ],
           [
@@ -509,6 +521,31 @@ export const TUTORIAL: Chapter[] = [
             '"Open" on a member card is smaller than their open tasks',
             "In Progress is counted on its own.",
             "Open + In Progress = all their open tasks.",
+          ],
+          [
+            "A page such as Time or Voice is missing from the menu",
+            "A Super User has hidden it for you, or it is for managers or administrators.",
+            "Ask a Super User to check your permissions (Team, key).",
+          ],
+          [
+            "A task says it is in quarantine",
+            "An administrator has frozen it.",
+            "Ask an administrator to restore it.",
+          ],
+          [
+            "Nothing records on the Voice page",
+            "The browser may not use the microphone.",
+            "Allow the microphone for this site in the browser's settings, then try again.",
+          ],
+          [
+            "Transcribe says you have used today's transcriptions",
+            "Each person has a daily limit (10 unless changed).",
+            "Try again tomorrow, or ask a Super User to raise it in Settings, Voice & AI.",
+          ],
+          [
+            "No alerts on my phone",
+            "Device alerts are off, or Nexus is completely closed.",
+            "Open the bell and press **Turn on device alerts**. Keep Nexus open in the background.",
           ],
           [
             "Theme, icons or panel position went back to normal",

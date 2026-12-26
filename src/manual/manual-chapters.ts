@@ -1,3 +1,4 @@
+import { MODULE_CHAPTERS, VOICE_AI_CHAPTER } from "./module-chapters";
 import type { Chapter } from "./types";
 
 /**
@@ -12,7 +13,7 @@ export const MANUAL: Chapter[] = [
     blocks: [
       {
         k: "p",
-        t: "**Nexus** is one place for the tasks, follow-ups and pending matters of a team and its management. Every task has a number (a **Task ID** such as `T-014`), an owner, a due date and a history. Tasks can belong to a **company** and a **project**, can be split into **subtasks**, and can be seen on a **dashboard**, a **calendar** and in **reports**.",
+        t: "**Nexus** is one place for the tasks, follow-ups and pending matters of a team and its management. Every task has a number (a **Task ID** such as `T-014`), an owner, a due date and a history. Tasks can belong to a **company** and a **project**, can be split into **subtasks**, and can be seen on a **dashboard**, a **calendar** and in **reports**. Nexus also keeps your **team**, **time**, **attendance**, **evaluations**, **written reports** and **voice messages** together with that work.",
       },
       {
         k: "facts",
@@ -26,9 +27,13 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Signing in" },
       {
         k: "p",
-        t: "When Nexus is connected to its database you sign in with your **email and password**. A Super User creates your login with **Create login** on the **Team** page and gives you a temporary password. Change it in **Settings, Appearance** after you sign in. If you forget it, a Super User can press **Reset password** there. If the screen says your login is not linked to a team member, ask an administrator to check that email.",
+        t: "When Nexus is connected to its database you sign in with your **email and password**. A Super User creates your login with **Create login** on the **Team** page and gives you a temporary password. Change it in **Settings, Setup, Credentials** after you sign in. If you forget it, a Super User can press **Reset password** on the **Team** page. If the screen says your login is not linked to a team member, ask an administrator to check that email.",
       },
-      { k: "fig", id: "m-signin" },
+      { k: "fig", id: "m-db-signin" },
+      {
+        k: "note",
+        t: "*Create an account* on this screen works only if your organisation has opened sign-up. Normally it is closed, and a Super User creates your login.",
+      },
       {
         k: "note",
         t: "Without the database (local mode) Nexus keeps its data in this browser only, and the sign-in screen is a list of profiles to pick from. It is meant for trying the app out.",
@@ -80,10 +85,33 @@ export const MANUAL: Chapter[] = [
             "Everything that happened",
             "Filter by date, task, person and event.",
           ],
-          ["Calendar", "Tasks on their due dates", "Month, week and day views."],
+          ["Projects", "A card per project", "Progress, budget, dates and team."],
+          ["Repeating tasks", "Tasks that create themselves", "Managers and administrators."],
+          [
+            "Team",
+            "People, companies, departments, groups",
+            "Super Users also create logins here.",
+          ],
+          ["Time", "Hours worked", "Your own; managers see everyone's."],
+          ["Attendance", "Who was present", "Administrators mark it."],
+          ["Evaluations", "Ratings of people's work", "You see your own once it is submitted."],
+          [
+            "Written reports",
+            "Reports sent for approval",
+            "Not the charts: those are under Reports.",
+          ],
+          ["Management reviews", "Review meetings", "Managers and administrators."],
+          ["My checklists", "Your private lists", "Only you see them."],
+          ["Voice", "Voice notes and messages", "Text and tasks from speech."],
+          ["Quarantine", "Frozen tasks", "Administrators."],
+          ["Calendar", "Tasks on their due dates, and events", "Month, week and day views."],
           ["Reports", "Charts and tables", "Export to Excel or PDF."],
           ["Settings", "Appearance, Setup and more", "What you see depends on your role."],
         ],
+      },
+      {
+        k: "note",
+        t: "You may see fewer items: a Super User can hide modules for a person. When the panel is docked at the top or bottom, the pages from Projects to Quarantine are behind one **Manage** button.",
       },
       { k: "h", t: "Moving the panel to any side" },
       {
@@ -103,7 +131,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "On a phone" },
       {
         k: "p",
-        t: "On a phone the panel is replaced by a **bottom bar**: **Dashboard**, **Tasks**, a round **+** for a new task (managers and admins), **My Work** (My Projects / Tasks) and **More**. The panel position setting does not apply on a phone.",
+        t: "On a phone the panel is replaced by a **bottom bar**: **Dashboard**, **Tasks**, a round **+** for a new task (managers and admins), **My Work** (My Projects / Tasks) and **More**, which holds every other page. The panel position setting does not apply on a phone.",
       },
       { k: "fig", id: "m-mobile-dash" },
       { k: "fig", id: "m-mobile-more" },
@@ -245,6 +273,11 @@ export const MANUAL: Chapter[] = [
         k: "p",
         t: "A task can be split into any number of **subtasks**, each with its own assignee. Tick the box when a subtask is finished. The panel also says who may close the task. The rules are in the chapter *Subtasks and who closes a task* below.",
       },
+      { k: "h", t: "Planning and Files" },
+      {
+        k: "p",
+        t: "**Planning** holds the start date, progress, tags, hours and marks, and the buttons **Log time**, **Repeat** and **Quarantine**. **Files** holds documents and photos, up to 20 MB each. Both are explained in *Repeating tasks, planning and files*. A task made from a voice message has a **Fed thru Voice** tag.",
+      },
       { k: "h", t: "Timeline" },
       {
         k: "p",
@@ -382,7 +415,7 @@ export const MANUAL: Chapter[] = [
   {
     id: "calendar",
     title: "Calendar",
-    summary: "Tasks laid out on their due dates.",
+    summary: "Tasks on their due dates, and events such as meetings.",
     blocks: [
       { k: "fig", id: "m-calendar" },
       {
@@ -392,6 +425,21 @@ export const MANUAL: Chapter[] = [
           "A task sits on its **due date**. Overdue tasks are in red and also listed in an **Overdue** panel above the calendar.",
           "Filter by **person** and **category**. **Show closed** adds finished tasks.",
           "Click a day to list its tasks; click a task to open it.",
+        ],
+      },
+      { k: "h", t: "Events and invitations" },
+      {
+        k: "p",
+        t: "**Events** are meetings, deadlines, milestones, reviews and training. They are listed above the calendar for the dates you are looking at. Everyone except guests can add one.",
+      },
+      { k: "fig", id: "m-db-events" },
+      { k: "fig", id: "m-db-event-form" },
+      {
+        k: "ul",
+        items: [
+          "**Who can see it**: everyone (guests too), the team, or only the people invited.",
+          "Everyone you **invite** gets a notification, and a reminder shortly before the day.",
+          "You can change or delete events you made; administrators can change any event.",
         ],
       },
     ],
@@ -425,6 +473,7 @@ export const MANUAL: Chapter[] = [
       },
     ],
   },
+  ...MODULE_CHAPTERS,
   {
     id: "settings-overview",
     title: "Settings: an overview",
@@ -448,6 +497,11 @@ export const MANUAL: Chapter[] = [
           ["Access Control", "Each person's App Control role", "Admins and Super Users"],
           ["Data Import", "Bring tasks in from Excel", "Admins and Super Users"],
           ["Audit Log", "Who changed what in Settings", "Admins and Super Users"],
+          [
+            "Voice & AI",
+            "Transcription plan, use and daily limit",
+            "Everyone; Super Users change it",
+          ],
           ["Version & Build", "Version, build, update check, release notes", "Everyone"],
           ["User Manual", "This manual", "Everyone"],
           ["Tutorial", "Step-by-step guides", "Everyone"],
@@ -511,11 +565,19 @@ export const MANUAL: Chapter[] = [
     id: "setup",
     title: "Settings: Setup",
     summary: "Companies, projects, people and the lists that tasks use.",
-    audience: "Admins and Super Users",
     blocks: [
       {
         k: "p",
-        t: "Setup starts with **Credentials**, which everyone sees: change your password, or set an app lock PIN for this device. It stays folded until you open it. Below it are eight sections for Admins and Super Users, in this order. Each section folds open and closed and Nexus remembers which.",
+        t: "Setup starts with **Credentials**, which everyone sees: change your password, or set an app lock PIN for this device. It stays folded until you open it (see *Credentials* below). After it are eight sections for Admins and Super Users, in this order. Each section folds open and closed and Nexus remembers which.",
+      },
+      { k: "h", t: "Credentials (everyone)" },
+      { k: "fig", id: "m-db-credentials" },
+      {
+        k: "ul",
+        items: [
+          "**Change password**: type the current password, then the new one twice. At least 8 characters.",
+          "**App lock**: a PIN of 4 to 6 digits for this device. Nexus asks for it when it opens and after five minutes away. After five wrong tries, or with **Forgot PIN**, you sign in again and the PIN is removed. The PIN never leaves the device.",
+        ],
       },
       { k: "h", t: "1. Companies" },
       {
@@ -539,7 +601,7 @@ export const MANUAL: Chapter[] = [
         items: [
           "**Functional role** is the job: CEO, COO, Managing Director, Director, Manager, Executive, Assistant Manager, Intern or User. It decides what a *Member* can do (see Roles and permissions).",
           "**Responsible To** is the person this one reports to. Its dropdown lists every other team member with their name and functional role. The Dashboard's ageing table is grouped by it.",
-          "The **email** links a login to the profile; it must match the email the person signs up with.",
+          "The **email** links a login to the profile; a Super User makes the login with **Create login** on the Team page.",
           "What a person may do in the app is set separately, in **Access Control**.",
         ],
       },
@@ -601,6 +663,11 @@ export const MANUAL: Chapter[] = [
         k: "p",
         t: "An Admin can set people to **Member** or **Guest**. Only a Super User can make someone an Admin or Super User, or change one.",
       },
+      { k: "h", t: "Fine-tuning one person" },
+      {
+        k: "p",
+        t: "A Super User can go further on the **Team** page: the key on a person's card hides modules, gives delete rights and limits the person to certain projects. See *Team, companies and logins*.",
+      },
     ],
   },
   {
@@ -647,6 +714,7 @@ export const MANUAL: Chapter[] = [
       },
     ],
   },
+  VOICE_AI_CHAPTER,
   {
     id: "audit-version",
     title: "Audit Log, Version & Build, and this Manual",
@@ -700,7 +768,7 @@ export const MANUAL: Chapter[] = [
       {
         k: "diagram",
         id: "permissions",
-        cap: 'What each level can do. "own only" means only tasks assigned to that person (or on which they have a subtask).',
+        cap: 'What each level can do. "own only" means only tasks assigned to that person (or on which they have a subtask); for evaluations, only the people they evaluate.',
       },
       {
         k: "note",
@@ -775,6 +843,10 @@ export const MANUAL: Chapter[] = [
           ["Project lead", "The team member a project is assigned to."],
           ["MJT Job ID", "A reference number needed when a task is shifted to MJT."],
           ["Old S No", "The serial number from an older spreadsheet, kept for reference."],
+          ["Quarantine", "A task frozen by an administrator until it is restored."],
+          ["Repeating task", "A pattern that makes a new task for each due date."],
+          ["Module", "A page such as Time or Voice that can be hidden for one person."],
+          ["Transcribe", "Turn a voice message into text."],
           ["Default company", "The one company new tasks and imports start with."],
           [
             "Soft delete",

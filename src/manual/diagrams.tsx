@@ -138,6 +138,23 @@ function AppMap() {
       color: C.blue,
       items: ["Dashboard", "All Tasks", "My Projects / Tasks", "Categories"],
     },
+    {
+      title: "Projects and team",
+      color: C.green,
+      items: [
+        "Projects",
+        "Repeating tasks",
+        "Team",
+        "Time",
+        "Attendance",
+        "Evaluations",
+        "Written reports",
+        "Management reviews",
+        "My checklists",
+        "Voice",
+        "Quarantine",
+      ],
+    },
     { title: "Follow up", color: C.teal, items: ["Activity History", "Calendar", "Reports"] },
     {
       title: "Settings",
@@ -148,6 +165,7 @@ function AppMap() {
         "Access Control",
         "Data Import",
         "Audit Log",
+        "Voice & AI",
         "Version & Build",
         "User Manual",
         "Tutorial",
@@ -499,7 +517,7 @@ function TierMap() {
   return (
     <div className="overflow-x-auto">
       <table
-        className="w-full min-w-[760px] border-collapse text-[12.5px]"
+        className="w-full min-w-[760px] border-collapse text-[12.5px] print:min-w-0 print:text-[10px]"
         aria-label="Permission level by role"
       >
         <thead>
@@ -508,7 +526,10 @@ function TierMap() {
               App Control role ↓ / Functional role →
             </th>
             {funcs.map((f) => (
-              <th key={f} className="p-1.5 text-center text-[11.5px] font-semibold text-slate">
+              <th
+                key={f}
+                className="p-1.5 text-center text-[11.5px] font-semibold text-slate print:p-0.5 print:text-[9px]"
+              >
                 {f}
               </th>
             ))}
@@ -523,9 +544,9 @@ function TierMap() {
               {funcs.map((f) => {
                 const t = tierOf(a, f);
                 return (
-                  <td key={f} className="p-1 text-center">
+                  <td key={f} className="p-1 text-center print:p-0.5">
                     <span
-                      className="inline-block min-w-[64px] rounded-full px-2 py-1 text-[11.5px] font-semibold"
+                      className="inline-block min-w-[64px] rounded-full px-2 py-1 text-[11.5px] font-semibold print:min-w-0 print:px-1 print:text-[9px]"
                       style={{
                         background: TIER_COL[t] + "26",
                         color: "var(--navy)",
@@ -556,8 +577,12 @@ function Permissions() {
     ["Close a task that has subtasks", ["yes", "own", "own", "no"]],
     ["Delete tasks, bulk delete", ["yes", "no", "no", "no"]],
     ["Move tasks to a category in bulk", ["yes", "yes", "no", "no"]],
+    ["Send voice messages, log time, write reports", ["yes", "yes", "yes", "no"]],
+    ["Make tasks from voice, repeating tasks", ["yes", "yes", "no", "no"]],
+    ["Mark attendance, quarantine a task", ["yes", "no", "no", "no"]],
+    ["Evaluate people", ["yes", "own", "no", "no"]],
     ["Settings: rest of Setup, Access, Import, Audit", ["yes", "no", "no", "no"]],
-    ["Appearance, Credentials, Version & Build", ["yes", "yes", "yes", "yes"]],
+    ["Appearance, Credentials, Voice & AI (view), Version", ["yes", "yes", "yes", "yes"]],
   ];
   const mark = (v: string) =>
     v === "yes" ? (
