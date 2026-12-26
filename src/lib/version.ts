@@ -18,6 +18,7 @@ export const RELEASES: Release[] = [
     notes: [
       "Settings, Setup, Credentials: change password and app lock together, open to everyone",
       "Three white themes: Pure White, White Raised and White Burgundy",
+      "User Manual and Tutorial rewritten for every module, with new pictures and PDFs",
     ],
   },
   {

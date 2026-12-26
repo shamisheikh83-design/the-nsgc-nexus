@@ -50,11 +50,9 @@ async function render(page, url, file) {
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await (
-    await browser.newContext({ viewport: { width: 1000, height: 1200 } })
-  ).newPage();
-  let total = 0,
-    n = 0;
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 1200 } });
+  const page = await ctx.newPage();
+  const jobs = [];
   for (const [kind, full] of [
     ["manual", "nexus-user-manual.pdf"],
     ["tutorial", "nexus-tutorial.pdf"],
@@ -67,18 +65,25 @@ async function render(page, url, file) {
         no: Number(e.dataset.chapterNo),
       })),
     );
-    const size = await render(page, `/manual-print/${kind}/all`, full);
-    console.log(`${full}  ${(size / 1e6).toFixed(1)} MB`);
-    total += size;
-    n++;
-    for (const c of chapters) {
-      const file = `${kind}-${two(c.no)}-${c.id}.pdf`;
-      const s = await render(page, `/manual-print/${kind}/${c.id}`, file);
-      total += s;
-      n++;
-      console.log(`  ${file}  ${(s / 1e6).toFixed(2)} MB`);
-    }
+    jobs.push([`/manual-print/${kind}/all`, full]);
+    for (const c of chapters)
+      jobs.push([`/manual-print/${kind}/${c.id}`, `${kind}-${two(c.no)}-${c.id}.pdf`]);
   }
+  let total = 0;
+  const n = jobs.length;
+  const worker = async () => {
+    const p = await ctx.newPage();
+    while (jobs.length) {
+      const [url, file] = jobs.shift();
+      const size = await render(p, url, file);
+      total += size;
+      console.log(`${file}  ${(size / 1e6).toFixed(2)} MB`);
+    }
+  };
+  await Promise.all(Array.from({ length: Number(process.env.JOBS || 4) }, worker));
   await browser.close();
   console.log(`\n${n} PDFs, ${(total / 1e6).toFixed(1)} MB`);
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

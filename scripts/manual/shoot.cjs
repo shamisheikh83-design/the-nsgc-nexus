@@ -6,8 +6,10 @@
  *   bun run manual:shots   # in another
  *
  * It runs the app in local mode with a made-up company ("Northwind Trading"), so no real data appears.
+ * Pages that need the database are answered from saved, made-up data: see shoot-db.cjs.
  */
 const { chromium } = require("playwright");
+const shootDb = require("./shoot-db.cjs");
 const XLSX = require("xlsx");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -320,26 +322,29 @@ function seedDemo() {
 }
 
 /* ---------------------------------------------------------------- overlay */
-async function overlay(page, boxes) {
-  await page.evaluate((boxes) => {
-    document.getElementById("__callouts")?.remove();
-    const root = document.createElement("div");
-    root.id = "__callouts";
-    root.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483647";
-    const vw = window.innerWidth;
-    for (const b of boxes) {
-      const r = document.createElement("div");
-      r.style.cssText = `position:absolute;left:${b.x - 3}px;top:${b.y - 3}px;width:${b.w + 6}px;height:${b.h + 6}px;border:2px solid #8a1c4a;border-radius:8px;background:rgba(138,28,74,.07)`;
-      const n = document.createElement("div");
-      const bx = Math.min(Math.max(b.x - 14, 2), vw - 28);
-      const by = Math.max(b.y - 14, 2);
-      n.textContent = String(b.n);
-      n.style.cssText = `position:absolute;left:${bx - (b.x - 3)}px;top:${by - (b.y - 3)}px;width:24px;height:24px;border-radius:50%;background:#8a1c4a;color:#fff;font:700 13px/24px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff`;
-      r.appendChild(n);
-      root.appendChild(r);
-    }
-    document.body.appendChild(root);
-  }, boxes);
+async function overlay(page, boxes, out = 14) {
+  await page.evaluate(
+    ([boxes, out]) => {
+      document.getElementById("__callouts")?.remove();
+      const root = document.createElement("div");
+      root.id = "__callouts";
+      root.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483647";
+      const vw = window.innerWidth;
+      for (const b of boxes) {
+        const r = document.createElement("div");
+        r.style.cssText = `position:absolute;left:${b.x - 3}px;top:${b.y - 3}px;width:${b.w + 6}px;height:${b.h + 6}px;border:2px solid #8a1c4a;border-radius:8px;background:rgba(138,28,74,.07)`;
+        const n = document.createElement("div");
+        const bx = Math.min(Math.max(b.x - out, 2), vw - 28);
+        const by = Math.max(b.y - 14, 2);
+        n.textContent = String(b.n);
+        n.style.cssText = `position:absolute;left:${bx - (b.x - 3)}px;top:${by - (b.y - 3)}px;width:24px;height:24px;border-radius:50%;background:#8a1c4a;color:#fff;font:700 13px/24px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff`;
+        r.appendChild(n);
+        root.appendChild(r);
+      }
+      document.body.appendChild(root);
+    },
+    [boxes, out],
+  );
 }
 const clearOverlay = (page) => page.evaluate(() => document.getElementById("__callouts")?.remove());
 
@@ -428,22 +433,6 @@ const chain =
 /* ---------------------------------------------------------------- figure list */
 // -- signing in and the layout
 fig(
-  "m-signin",
-  "The sign-in screen (local mode shows a profile picker; with the database you sign in with email and password)",
-  {
-    as: null,
-    clip: { x: 440, y: 150, width: 560, height: 560 },
-    prep: go("/"),
-    callouts: [
-      ["Nexus logo and the name of the app", R.css('main [class*="rounded"] svg, main img')],
-      [
-        "Choose your profile (local mode). With the database connected this is an email and password form",
-        R.role("button", /Aisha/),
-      ],
-    ],
-  },
-);
-fig(
   "m-layout",
   "The Nexus screen: navigation panel on the left, page header on top, page content in the middle",
   {
@@ -479,7 +468,10 @@ fig("m-panel", "The navigation panel", {
       R.nav(/My Projects/),
     ],
     ["**Categories**: click to expand; numbers are open tasks", R.btn("Categories")],
-    ["**Activity History, Calendar, Reports, Settings**", R.nav("Reports")],
+    [
+      "**Projects, Team, Voice** and the other team pages. Scroll the panel to see all",
+      R.nav("Projects"),
+    ],
     [
       "Your name, your functional role and App Control role",
       R.css('aside[aria-label="Primary"] .meta'),
@@ -527,8 +519,10 @@ fig("m-mobile-more", "The More sheet on a phone", {
   }),
   callouts: [
     ["Categories", (p) => p.getByRole("dialog").getByText("Categories", { exact: true }).first()],
-    ["Activity History, Calendar, Reports, Settings", R.btn(/Reports/)],
-    ["Dark mode, Install, Sign out", R.btn(/Sign out/)],
+    [
+      "Every other page, from Projects to Settings. Scroll down for these, **dark mode** and **Sign out**",
+      R.btn("Projects", { exact: true }),
+    ],
   ],
 });
 
@@ -846,6 +840,7 @@ fig("m-settings-tabs", "Settings: the tabs (administrators see all of them)", {
   ],
 });
 fig("m-appearance", "Settings, Appearance", {
+  full: true,
   prep: settingsTab("Appearance"),
   callouts: [
     [
@@ -889,12 +884,13 @@ fig("m-appearance-bg", "Appearance: background colours", {
     ],
   ],
 });
-fig("m-appearance-login", "Appearance: the five login screens", {
+fig("m-appearance-login", "Appearance: the ten login screens", {
+  full: true,
   prep: chain(openAppearance("ap-login")),
   callouts: [
     [
-      "Five sign-in designs; **Preview full size** shows one before you choose",
-      R.role("radiogroup", "Login screen"),
+      "Ten sign-in designs; **Preview full size** shows one before you choose",
+      R.css('[role="radiogroup"][aria-label="Login screen"]'),
     ],
   ],
 });
@@ -1168,6 +1164,7 @@ fig("t-subtasks-2", "Step: the person with a subtask sees it in My Projects / Ta
   ],
 });
 fig("t-subtasks-3", "Step: tick a subtask done", {
+  full: true,
   as: "LF",
   prep: go("/my-tasks", (p) => p.getByText("Subtasks assigned to me").waitFor()),
   callouts: [
@@ -1298,6 +1295,7 @@ fig("t-import-4", "Step: preview and import", {
   ],
 });
 fig("t-personalize-1", "Step: choose a theme", {
+  full: true,
   prep: chain(settingsTab("Appearance"), async (p) => {
     await p.getByRole("radio", { name: /^Ink Navy/ }).click();
     await settle(p, 500);
@@ -1420,10 +1418,14 @@ function IMPORT_XLSX() {
   return XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
 }
 
+shootDb.figures({ fig, R, go, settle, settingsTab, openSetup, chain });
+
 /* ---------------------------------------------------------------- run */
 (async () => {
   const only = process.argv[2];
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
+  });
   // seed once, reuse the browser storage for every figure
   const seedCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const sp = await seedCtx.newPage();
@@ -1440,27 +1442,30 @@ function IMPORT_XLSX() {
 
   const meta = [];
   const problems = [];
-  for (const f of FIG) {
-    if (only && !f.id.startsWith(only)) continue;
+  const take = async (f) => {
     const [w, h] = f.vp;
-    const ctx = await browser.newContext({
-      viewport: { width: w, height: h },
-      storageState: state,
-      isMobile: !!f.mobile,
-      hasTouch: !!f.mobile,
-      deviceScaleFactor: 1,
-    });
+    const db = f.db !== undefined;
+    const ctx = db
+      ? await shootDb.dbPage(browser, f, BASE)
+      : await browser.newContext({
+          viewport: { width: w, height: h },
+          storageState: state,
+          isMobile: !!f.mobile,
+          hasTouch: !!f.mobile,
+          deviceScaleFactor: 1,
+        });
     const page = await ctx.newPage();
+    page.__base = BASE;
     const errs = [];
     page.on("pageerror", (e) => errs.push(e.message));
-    await page.addInitScript((who) => {
-      localStorage.setItem("ops.backend", "local");
-    }, null);
+    if (!db) await page.addInitScript(() => localStorage.setItem("ops.backend", "local"));
     if (f.as === null) await page.addInitScript(() => localStorage.removeItem("ops.session"));
     else if (f.as)
       await page.addInitScript((id) => localStorage.setItem("ops.session", id), info.ids[f.as]);
     try {
       await f.prep(page, info);
+      // a whole-page picture is taken from the top, or the side panel ends up halfway down
+      if (f.full) await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       const boxes = [];
       let n = 0;
       for (const [label, find] of f.callouts) {
@@ -1477,9 +1482,12 @@ function IMPORT_XLSX() {
           problems.push(`${f.id}: callout ${n} "${label.slice(0, 40)}" not found`);
           continue;
         }
+        const c = f.clip ?? { x: 0, y: 0, width: w, height: f.full ? Infinity : h };
+        if (box.y < c.y - 1 || box.y >= c.y + c.height || box.x < c.x - 1 || box.x >= c.x + c.width)
+          problems.push(`${f.id}: callout ${n} "${label.slice(0, 40)}" is outside the picture`);
         boxes.push({ n, x: box.x, y: box.y, w: box.width, h: box.height });
       }
-      await overlay(page, boxes);
+      await overlay(page, boxes, db ? 25 : 14);
       const file = f.id + ".jpg";
       const shot = { path: path.join(OUT, file), type: "jpeg", quality: 78 };
       if (f.clip) shot.clip = f.clip;
@@ -1509,8 +1517,16 @@ function IMPORT_XLSX() {
       process.stdout.write(`ERR ${f.id}\n`);
     }
     await ctx.close();
-  }
+  };
+  // a few pictures at a time; the first one alone, so the server is warm
+  const todo = FIG.filter((f) => !only || f.id.startsWith(only));
+  if (todo.length) await take(todo.shift());
+  const worker = async () => {
+    while (todo.length) await take(todo.shift());
+  };
+  await Promise.all(Array.from({ length: Number(process.env.JOBS || 4) }, worker));
   await browser.close();
+  problems.push(...shootDb.finish());
   // merge with what an earlier run produced, so a partial run (node shoot.cjs m-panel) keeps the other figures
   const JSONF = path.resolve(__dirname, "figures.json");
   const known = fs.existsSync(JSONF) ? JSON.parse(fs.readFileSync(JSONF, "utf8")) : {};
@@ -1524,4 +1540,5 @@ function IMPORT_XLSX() {
   );
   console.log(`\n${meta.length} screenshots, ${problems.length} problems`);
   problems.forEach((p) => console.log(" - " + p));
+  if (problems.length) process.exitCode = 1;
 })();

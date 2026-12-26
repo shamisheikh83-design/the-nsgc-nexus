@@ -17,7 +17,7 @@ const validTree = (n: TreeNode): boolean =>
 describe.each(kinds)("%s content", (kind) => {
   const doc = DOCS[kind];
   it("has chapters with unique ids, titles and summaries", () => {
-    expect(doc.chapters.length).toBeGreaterThanOrEqual(kind === "manual" ? 18 : 12);
+    expect(doc.chapters.length).toBeGreaterThanOrEqual(kind === "manual" ? 28 : 19);
     expect(new Set(doc.chapters.map((c) => c.id)).size).toBe(doc.chapters.length);
     for (const c of doc.chapters) {
       expect(c.title.length, c.id).toBeGreaterThan(3);
@@ -85,6 +85,24 @@ describe("what the manual covers", () => {
     "icon packs",
     "keyboard shortcuts",
     "glossary",
+    "repeating task",
+    "create login",
+    "reset password",
+    "credentials",
+    "app lock",
+    "attendance",
+    "evaluation",
+    "written reports",
+    "management reviews",
+    "my checklists",
+    "transcribe",
+    "fed thru voice",
+    "converted to task",
+    "device alerts",
+    "quarantine",
+    "voice & ai",
+    "20 mb",
+    "white burgundy",
   ])("mentions %s", (term) => expect(text).toContain(term));
   it("has diagrams for the app map, data model, task lifecycle, subtask closing rule and permissions", () => {
     const ids = new Set(
