@@ -205,7 +205,7 @@
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.07);
+  box-shadow: var(--shadow-dash, 0 1px 2px rgb(0 0 0 / 0.07));
   color: var(--cs-fg);
   transition:
     box-shadow 150ms ease,

@@ -17,6 +17,8 @@ export interface ThemeDef {
   s: number;
   /** light page with a deep-coloured navigation panel and bolder accents */
   deep?: boolean;
+  /** white page, panel and cards: flat, or with cards raised on a soft shadow */
+  white?: "flat" | "raised";
 }
 
 export const DEFAULT_LIGHT = "nexus";
@@ -47,6 +49,10 @@ export const THEMES: ThemeDef[] = [
   { id: "lagoon", label: "Lagoon Teal", mode: "light", h: 194, s: 50, deep: true },
   { id: "amethyst", label: "Amethyst", mode: "light", h: 275, s: 36, deep: true },
   { id: "cocoa", label: "Cocoa Brown", mode: "light", h: 24, s: 34, deep: true },
+  // 3 white themes: everything white, in the default text colours or burgundy
+  { id: "white", label: "Pure White", mode: "light", h: 214, s: 30, white: "flat" },
+  { id: "white-raised", label: "White Raised", mode: "light", h: 214, s: 30, white: "raised" },
+  { id: "white-burgundy", label: "White Burgundy", mode: "light", h: 345, s: 60, white: "raised" },
   // 5 dark
   { id: "midnight", label: "Midnight Slate", mode: "dark", h: 222, s: 38 },
   { id: "deepteal", label: "Deep Teal", mode: "dark", h: 180, s: 44 },
@@ -54,7 +60,8 @@ export const THEMES: ThemeDef[] = [
   { id: "forest", label: "Forest Dusk", mode: "dark", h: 146, s: 32 },
   { id: "espresso", label: "Espresso", mode: "dark", h: 24, s: 28 },
 ];
-export const LIGHT_THEMES = THEMES.filter((t) => t.mode === "light" && !t.deep);
+export const LIGHT_THEMES = THEMES.filter((t) => t.mode === "light" && !t.deep && !t.white);
+export const WHITE_THEMES = THEMES.filter((t) => t.white);
 export const DEEP_THEMES = THEMES.filter((t) => t.deep);
 export const DARK_THEMES = THEMES.filter((t) => t.mode === "dark");
 export const themeById = (id: string | undefined) => THEMES.find((t) => t.id === id);
@@ -143,8 +150,28 @@ const NEXUS: Palette = {
   sideBtnFg: "#ffffff",
 };
 
+/** White themes keep the Nexus text colours; the burgundy one swaps every text and button colour. */
+const WHITE: Palette = { ...NEXUS, bg: "#ffffff", side: "#ffffff" };
+const WHITE_BURGUNDY: Palette = {
+  ...WHITE,
+  border: "#ecdfe3",
+  lightGrey: "#faf3f5",
+  softBlue: "#f8e9ed",
+  navy: "#800020",
+  slate: "#8c3a50",
+  primary: "#800020",
+  ring: "#b23a55",
+  sideAccent: "#f3dbe1",
+  sideFg: "#800020",
+  sideMuted: "#8c3a50",
+  sideBtn: "#800020",
+};
+/** The soft shadow that lifts cards off a white page. */
+export const RAISED = "0 1px 2px rgb(15 23 42 / 0.06), 0 6px 16px -4px rgb(15 23 42 / 0.16)";
+
 export function palette(t: ThemeDef): Palette {
   if (t.id === DEFAULT_LIGHT) return NEXUS;
+  if (t.white) return t.id === "white-burgundy" ? WHITE_BURGUNDY : WHITE;
   const { h, s } = t;
   if (t.mode === "light") {
     const bg = hsl(h, s * 0.55 + 8, 94);
@@ -260,6 +287,10 @@ export function themeVars(t: ThemeDef): Record<string, string> {
     "--soft-blue": p.softBlue,
     "--light-grey": p.lightGrey,
     "--surface": p.surface,
+    ...(t.white && {
+      "--shadow-card": t.white === "raised" ? RAISED : "none",
+      "--shadow-dash": t.white === "raised" ? RAISED : "none",
+    }),
   };
 }
 
@@ -330,6 +361,9 @@ export function themeCss(): string {
       .map(([k, v]) => `  ${k}: ${v};`)
       .join("\n");
     let css = `html[data-theme="${t.id}"] {\n${body}\n}`;
+    // links are text too
+    if (t.id === "white-burgundy")
+      css += `\n\nhtml[data-theme="${t.id}"] .text-st-blue {\n  color: var(--navy);\n}`;
     if (t.deep) css += `\n\n${sideScopeCss(t)}`;
     return css;
   });

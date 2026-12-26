@@ -556,8 +556,8 @@ function Permissions() {
     ["Close a task that has subtasks", ["yes", "own", "own", "no"]],
     ["Delete tasks, bulk delete", ["yes", "no", "no", "no"]],
     ["Move tasks to a category in bulk", ["yes", "yes", "no", "no"]],
-    ["Settings: Setup, Access, Import, Audit", ["yes", "no", "no", "no"]],
-    ["Appearance and Version & Build", ["yes", "yes", "yes", "yes"]],
+    ["Settings: rest of Setup, Access, Import, Audit", ["yes", "no", "no", "no"]],
+    ["Appearance, Credentials, Version & Build", ["yes", "yes", "yes", "yes"]],
   ];
   const mark = (v: string) =>
     v === "yes" ? (

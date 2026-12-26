@@ -707,10 +707,22 @@ const SETUP: { id: string; title: string; hint: string; render: () => React.Reac
 ];
 export const SETUP_SECTION_ORDER = SETUP.map((x) => x.id);
 
-function SetupTab() {
+/** Everyone opens Setup for their own Credentials; the company-wide sections are for Admins and Super Users. */
+function SetupTab({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="space-y-4">
-      {SETUP.map((x, i) => (
+      <CollapsibleSection
+        id="setup-credentials"
+        title="Credentials"
+        hint="Your password, and a PIN lock for this device"
+        defaultOpen={false}
+      >
+        <div className="space-y-4">
+          <PasswordPanel />
+          <AppLockPanel />
+        </div>
+      </CollapsibleSection>
+      {(isAdmin ? SETUP : []).map((x, i) => (
         <CollapsibleSection
           key={x.id}
           id={`setup-${x.id}`}
@@ -728,16 +740,16 @@ function SetupTab() {
 function SettingsPage() {
   const { scope } = useSession();
   const isAdmin = scope?.role === "admin";
-  // Appearance and Version & Build are open to everyone; the rest is for Admins and Super Users.
+  // Appearance, Setup (Credentials only) and Version & Build are open to everyone; the rest is for Admins and Super Users.
   const voice = !useHiddenModules().has("voice") && scope?.role !== "guest";
   const [tab, setTab] = useState(() =>
     window.location.hash === "#voice" ? "voice" : "appearance",
   );
   const tabs: [string, string][] = [
     ["appearance", "Appearance"],
+    ["setup", "Setup"],
     ...(isAdmin
       ? ([
-          ["setup", "Setup"],
           ["access", "Access Control"],
           ["import", "Data Import"],
           ["audit", "Audit Log"],
@@ -763,17 +775,13 @@ function SettingsPage() {
             </TabsList>
           </div>
           <TabsContent value="appearance" className="mt-4">
-            <div className="space-y-4">
-              <PasswordPanel />
-              <AppLockPanel />
-              <AppearancePanel />
-            </div>
+            <AppearancePanel />
+          </TabsContent>
+          <TabsContent value="setup" className="mt-4">
+            <SetupTab isAdmin={isAdmin} />
           </TabsContent>
           {isAdmin && (
             <>
-              <TabsContent value="setup" className="mt-4">
-                <SetupTab />
-              </TabsContent>
               <TabsContent value="access" className="mt-4">
                 <AccessPanel />
               </TabsContent>

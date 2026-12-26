@@ -449,7 +449,7 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
   return (
     <span
       className="inline-flex shrink-0 items-center justify-center rounded-full bg-soft-blue text-[11px] font-semibold"
-      style={{ width: size, height: size, color: "#17243a" }}
+      style={{ width: size, height: size, color: "var(--navy)" }}
       aria-hidden
     >
       {initials(name)}

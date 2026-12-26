@@ -37,6 +37,8 @@ import {
   DARK_THEMES,
   DEEP_THEMES,
   LIGHT_THEMES,
+  RAISED,
+  WHITE_THEMES,
   backgroundColor,
   palette,
   type ThemeDef,
@@ -124,7 +126,11 @@ function ThemePreview({ t }: { t: ThemeDef }) {
         </div>
         <div
           className="rounded-sm p-1"
-          style={{ background: p.surface, border: `1px solid ${p.border}` }}
+          style={{
+            background: p.surface,
+            border: `1px solid ${p.border}`,
+            boxShadow: t.white === "raised" ? RAISED : undefined,
+          }}
         >
           <div className="h-1 w-2/3 rounded-sm" style={{ background: p.navy }} />
           <div className="mt-1 h-1 w-1/2 rounded-sm" style={{ background: p.slate }} />
@@ -603,7 +609,7 @@ export function AppearancePanel() {
         <CollapsibleSection
           id="ap-themes"
           title="Themes and dark mode"
-          hint="Light, deep colour and dark themes. Opening one section closes the others."
+          hint="Light, white, deep colour and dark themes. Opening one section closes the others."
         >
           <div className="space-y-5">
             <div>
@@ -618,6 +624,13 @@ export function AppearancePanel() {
               title="Light themes"
               hint="Soft mid-tone colours. The Nexus default is the original look."
               themes={LIGHT_THEMES}
+              selected={a.light}
+              current={current}
+            />
+            <ThemeGrid
+              title="White themes"
+              hint="White page, panel and cards: flat, slightly raised, or raised with burgundy text."
+              themes={WHITE_THEMES}
               selected={a.light}
               current={current}
             />

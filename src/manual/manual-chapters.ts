@@ -20,7 +20,7 @@ export const MANUAL: Chapter[] = [
           { n: "9", l: "functional roles from CEO to User" },
           { n: "4", l: "App Control roles" },
           { n: "8", l: "task statuses" },
-          { n: "27", l: "colour themes" },
+          { n: "30", l: "colour themes" },
         ],
       },
       { k: "h", t: "Signing in" },
@@ -442,8 +442,8 @@ export const MANUAL: Chapter[] = [
           ],
           [
             "Setup",
-            "Companies, Projects, Team Members, Categories, Priorities, Statuses, Task ID, Dashboard Rules",
-            "Admins and Super Users",
+            "Credentials, Companies, Projects, Team Members, Categories, Priorities, Statuses, Task ID, Dashboard Rules",
+            "Admins and Super Users; everyone sees Credentials",
           ],
           ["Access Control", "Each person's App Control role", "Admins and Super Users"],
           ["Data Import", "Bring tasks in from Excel", "Admins and Super Users"],
@@ -472,7 +472,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Themes and dark mode" },
       {
         k: "p",
-        t: "There are **27 themes**: the original **Nexus** look and 15 soft **light** themes, six **deep colour** themes (a light page with a dark-coloured navigation panel: Ink Navy, Pine Forest, Claret Wine, Lagoon Teal, Amethyst, Cocoa Brown) and five **dark** themes. The navigation panel takes its colours from the theme.",
+        t: "There are **30 themes**: the original **Nexus** look and 15 soft **light** themes, three **white** themes (Pure White, White Raised with slightly lifted cards, and White Burgundy with burgundy text), six **deep colour** themes (a light page with a dark-coloured navigation panel: Ink Navy, Pine Forest, Claret Wine, Lagoon Teal, Amethyst, Cocoa Brown) and five **dark** themes. The navigation panel takes its colours from the theme.",
       },
       { k: "fig", id: "m-appearance-themes" },
       { k: "h", t: "Background colours" },
@@ -515,7 +515,7 @@ export const MANUAL: Chapter[] = [
     blocks: [
       {
         k: "p",
-        t: "Setup is one tab with eight sections, in this order. Each section folds open and closed and Nexus remembers which.",
+        t: "Setup starts with **Credentials**, which everyone sees: change your password, or set an app lock PIN for this device. It stays folded until you open it. Below it are eight sections for Admins and Super Users, in this order. Each section folds open and closed and Nexus remembers which.",
       },
       { k: "h", t: "1. Companies" },
       {

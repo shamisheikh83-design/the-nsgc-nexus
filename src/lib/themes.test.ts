@@ -5,21 +5,25 @@ import {
   DARK_THEMES,
   DEEP_THEMES,
   LIGHT_THEMES,
+  RAISED,
   THEMES,
+  WHITE_THEMES,
   backgroundColor,
   contrast,
   palette,
   themeCss,
+  themeVars,
 } from "./themes";
 
 describe("themes", () => {
-  it("has the default, 15 soft light, 6 deep-colour light and 5 dark themes, all with unique ids and names", () => {
+  it("has the default, 15 soft light, 6 deep-colour light, 3 white and 5 dark themes, all with unique ids and names", () => {
     expect(LIGHT_THEMES).toHaveLength(16); // 15 soft + the default Nexus theme
     expect(DEEP_THEMES).toHaveLength(6);
+    expect(WHITE_THEMES).toHaveLength(3);
     expect(DARK_THEMES).toHaveLength(5);
-    expect(THEMES).toHaveLength(27);
-    expect(new Set(THEMES.map((t) => t.id)).size).toBe(27);
-    expect(new Set(THEMES.map((t) => t.label)).size).toBe(27);
+    expect(THEMES).toHaveLength(30);
+    expect(new Set(THEMES.map((t) => t.id)).size).toBe(30);
+    expect(new Set(THEMES.map((t) => t.label)).size).toBe(30);
     for (const t of DEEP_THEMES) expect(t.mode).toBe("light");
   });
 
@@ -75,7 +79,7 @@ describe("themes", () => {
       );
       expect(contrast(p.sideBtnFg, p.sideBtn), "panel button label").toBeGreaterThanOrEqual(4.5);
       expect(contrast(p.sideBtn, p.side), "panel button against panel").toBeGreaterThanOrEqual(3);
-      expect(p.side).not.toBe(p.bg);
+      if (!t.white) expect(p.side).not.toBe(p.bg);
       expect(contrast(p.sideAccent, p.side), "selected item visible").toBeGreaterThan(1.12);
     });
     it("stays readable on every page background palette for its mode", () => {
@@ -89,7 +93,8 @@ describe("themes", () => {
       }
     });
     it("keeps surfaces distinguishable from the page", () => {
-      expect(p.bg).not.toBe(p.surface);
+      // white themes are white on white by design: the border (and shadow) marks the card
+      if (!t.white) expect(p.bg).not.toBe(p.surface);
       expect(contrast(p.border, p.surface)).toBeGreaterThan(1.05);
     });
   });
@@ -103,5 +108,22 @@ describe("deep-colour light themes", () => {
       expect(contrast(p.side, "#ffffff"), `${t.id}: panel is dark`).toBeGreaterThanOrEqual(8);
       expect(themeCss()).toContain(`html[data-theme="${t.id}"] .side-scope`);
     }
+  });
+});
+
+describe("white themes", () => {
+  it("are white everywhere, raised only where asked, with the default or burgundy text", () => {
+    const [flat, raised, burgundy] = WHITE_THEMES;
+    for (const t of WHITE_THEMES) {
+      const p = palette(t);
+      expect([p.bg, p.surface, p.side]).toEqual(["#ffffff", "#ffffff", "#ffffff"]);
+    }
+    expect(themeVars(flat!)["--shadow-card"]).toBe("none");
+    expect(themeVars(raised!)["--shadow-card"]).toBe(RAISED);
+    expect(themeVars(burgundy!)["--shadow-card"]).toBe(RAISED);
+    const usual = palette(THEMES[0]!);
+    expect(palette(flat!).navy).toBe(usual.navy);
+    expect(palette(raised!).slate).toBe(usual.slate);
+    expect(palette(burgundy!).navy).toBe("#800020");
   });
 });

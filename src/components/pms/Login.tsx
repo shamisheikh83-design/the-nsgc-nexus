@@ -53,7 +53,7 @@ export function LoginDialog({ m, onClose }: { m: Row; onClose: () => void }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(
-        `The NSGC Nexus\n${link}\nEmail: ${made!.email}\nPassword: ${made!.password}\nPlease change the password in Settings, Appearance after you sign in.`,
+        `The NSGC Nexus\n${link}\nEmail: ${made!.email}\nPassword: ${made!.password}\nPlease change the password in Settings, Setup, Credentials after you sign in.`,
       );
       toast.success("Copied");
     } catch {
@@ -155,58 +155,52 @@ export function PasswordPanel() {
     const r = await auth.updateUser({ password: next });
     return r.error?.message ?? null;
   };
-  const field = (
-    id: string,
-    label: string,
-    v: string,
-    set: (s: string) => void,
-    fresh: boolean,
-  ) => (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-slate">
-        {label}
-      </label>
-      <Input
-        id={id}
-        type="password"
-        required
-        minLength={fresh ? 8 : undefined}
-        autoComplete={fresh ? "new-password" : "current-password"}
-        value={v}
-        onChange={(e) => set(e.target.value)}
-        className="max-md:min-h-11"
-      />
-    </div>
+  const field = (label: string, v: string, set: (s: string) => void, fresh: boolean) => (
+    <Input
+      type="password"
+      required
+      minLength={fresh ? 8 : undefined}
+      autoComplete={fresh ? "new-password" : "current-password"}
+      aria-label={label}
+      placeholder={label}
+      value={v}
+      onChange={(e) => set(e.target.value)}
+      className="w-full sm:w-52 max-md:min-h-11"
+    />
   );
   return (
-    <form
-      className="card-surface max-w-md space-y-3 p-4"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        const said = await change().catch(() => "Could not change it. Please try again.");
-        setErr(said);
-        setBusy(false);
-        if (said) return;
-        setNow("");
-        setNext("");
-        setAgain("");
-        toast.success("Password changed");
-      }}
-    >
-      <h2 className="text-[15px] font-semibold">Change password</h2>
-      <p className="meta">For {authEmail}. At least 8 characters.</p>
-      {field("pw-now", "Current password", now, setNow, false)}
-      {field("pw-new", "New password", next, setNext, true)}
-      {field("pw-again", "New password again", again, setAgain, true)}
+    <section aria-label="Change password" className="card-surface space-y-3 p-4">
+      <div>
+        <h2 className="section-title">Change password</h2>
+        <p className="meta">For {authEmail}. At least 8 characters.</p>
+      </div>
+      <form
+        className="flex flex-wrap gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          const said = await change().catch(() => "Could not change it. Please try again.");
+          setErr(said);
+          setBusy(false);
+          if (said) return;
+          setNow("");
+          setNext("");
+          setAgain("");
+          toast.success("Password changed");
+        }}
+      >
+        {field("Current password", now, setNow, false)}
+        {field("New password", next, setNext, true)}
+        {field("Repeat new password", again, setAgain, true)}
+        <Button type="submit" variant="outline" disabled={busy}>
+          {busy ? "Please wait…" : "Change password"}
+        </Button>
+      </form>
       {err && (
         <p role="alert" className="text-[13px] text-st-red">
           {err}
         </p>
       )}
-      <Button type="submit" disabled={busy}>
-        {busy ? "Please wait…" : "Change password"}
-      </Button>
-    </form>
+    </section>
   );
 }

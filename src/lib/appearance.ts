@@ -159,7 +159,11 @@ export function setAppearance(patch: Partial<Appearance>) {
 export function chooseTheme(id: string) {
   const t = THEMES.find((x) => x.id === id);
   if (!t) return;
-  setAppearance(t.mode === "dark" ? { mode: "dark", dark: id } : { mode: "light", light: id });
+  setAppearance({
+    ...(t.mode === "dark" ? { mode: "dark", dark: id } : { mode: "light", light: id }),
+    // a white theme means a white page, so a background colour picked earlier is dropped
+    ...(t.white && { bg: "theme" }),
+  });
 }
 export const toggleDarkMode = (on: boolean) => setAppearance({ mode: on ? "dark" : "light" });
 
