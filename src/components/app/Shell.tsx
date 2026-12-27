@@ -674,9 +674,9 @@ function Sidebar({
           </Button>
         </div>
         {!collapsed && (
-          <div className="mt-2.5 border-t border-sidebar-border pt-1.5">
-            <DarkModeSwitch />
-            <FullscreenSwitch />
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-sidebar-border pt-1">
+            <DarkModeSwitch small />
+            <FullscreenSwitch small />
           </div>
         )}
       </div>
@@ -818,8 +818,10 @@ function MobileBar() {
                 Screen&rdquo;.
               </p>
             )}
-            <DarkModeSwitch className="px-1" />
-            <FullscreenSwitch className="px-1" />
+            <div className="flex flex-wrap items-center justify-between gap-x-4 px-1">
+              <DarkModeSwitch />
+              <FullscreenSwitch />
+            </div>
             <button
               type="button"
               onClick={signOut}

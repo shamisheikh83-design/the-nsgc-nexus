@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
+export const SMALL_SWITCH = "h-4 w-7 [&>span]:size-3 [&>span]:data-[state=checked]:translate-x-3";
+
 function useFullscreen() {
   const [on, setOn] = useState(false);
   const [can, setCan] = useState(false);
@@ -29,9 +31,12 @@ function useFullscreen() {
 /** Full screen on/off, shown beside the dark mode switch. Hidden where the browser has no full screen (e.g. iPhone Safari). */
 export function FullscreenSwitch({
   compact,
+  small,
   className,
 }: {
   compact?: boolean;
+  /** just the name and a small switch, to share the narrow side panel with Dark mode */
+  small?: boolean;
   className?: string;
 }) {
   const { on, can, toggle } = useFullscreen();
@@ -55,15 +60,21 @@ export function FullscreenSwitch({
     <label
       className={cn(
         "flex min-h-8 cursor-pointer items-center justify-between gap-2.5 text-[13px] font-medium text-slate max-md:min-h-11",
+        small && "gap-1.5 whitespace-nowrap text-[12px]",
         className,
       )}
     >
       <span className="flex items-center gap-2">
-        {on ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+        {!small && (on ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />)}
         Full screen
-        <span className="meta">{on ? "On" : "Off"}</span>
+        {!small && <span className="meta max-md:hidden">{on ? "On" : "Off"}</span>}
       </span>
-      <Switch checked={on} onCheckedChange={(v) => toggle(v)} aria-label="Full screen" />
+      <Switch
+        checked={on}
+        onCheckedChange={(v) => toggle(v)}
+        aria-label="Full screen"
+        className={cn(small && SMALL_SWITCH)}
+      />
     </label>
   );
 }

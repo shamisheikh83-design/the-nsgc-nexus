@@ -54,11 +54,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { FullscreenSwitch } from "./Fullscreen";
+import { FullscreenSwitch, SMALL_SWITCH } from "./Fullscreen";
 import { CardStylePicker } from "./DashboardGrid";
 
 /** Dark mode on/off. `compact` is an icon-only button for the collapsed sidebar. */
-export function DarkModeSwitch({ compact, className }: { compact?: boolean; className?: string }) {
+export function DarkModeSwitch({
+  compact,
+  small,
+  className,
+}: {
+  compact?: boolean;
+  small?: boolean;
+  className?: string;
+}) {
   const a = useAppearance();
   const dark = a.mode === "dark";
   if (compact)
@@ -80,15 +88,21 @@ export function DarkModeSwitch({ compact, className }: { compact?: boolean; clas
     <label
       className={cn(
         "flex min-h-8 cursor-pointer items-center justify-between gap-2.5 text-[13px] font-medium text-slate max-md:min-h-11",
+        small && "gap-1.5 whitespace-nowrap text-[12px]",
         className,
       )}
     >
       <span className="flex items-center gap-2">
-        {dark ? <Moon className="size-4" /> : <Sun className="size-4" />}
+        {!small && (dark ? <Moon className="size-4" /> : <Sun className="size-4" />)}
         Dark mode
-        <span className="meta">{dark ? "On" : "Off"}</span>
+        {!small && <span className="meta max-md:hidden">{dark ? "On" : "Off"}</span>}
       </span>
-      <Switch checked={dark} onCheckedChange={toggleDarkMode} aria-label="Dark mode" />
+      <Switch
+        checked={dark}
+        onCheckedChange={toggleDarkMode}
+        aria-label="Dark mode"
+        className={cn(small && SMALL_SWITCH)}
+      />
     </label>
   );
 }
@@ -499,7 +513,7 @@ function AppearancePreview() {
   const nav: [typeof LayoutDashboard, string][] = [
     [LayoutDashboard, "Dashboard"],
     [ListChecks, "All Tasks"],
-    [CalendarDays, "Calendar"],
+    [CalendarDays, "Planner & Checks"],
     [BarChart3, "Reports"],
   ];
   return (
@@ -529,14 +543,14 @@ function AppearancePreview() {
         >
           <span
             className={cn(
-              "flex items-center gap-1.5 px-1 text-[12px] font-semibold",
+              "flex items-center gap-1 px-1 text-[11.5px] font-semibold",
               !row && "mb-1",
             )}
           >
             <span className="grid size-5 place-items-center rounded bg-primary text-[10px] text-primary-foreground">
               N
             </span>
-            {!row && "The NSGC Nexus"}
+            <span className={cn("whitespace-nowrap", row && "max-sm:hidden")}>The NSGC Nexus</span>
           </span>
           {nav.map(([Icon, label], i) => (
             <span
@@ -613,8 +627,10 @@ export function AppearancePanel() {
         >
           <div className="space-y-5">
             <div>
-              <DarkModeSwitch className="text-[14px]" />
-              <FullscreenSwitch className="text-[14px]" />
+              <div className="flex flex-wrap items-center gap-x-10 max-md:justify-between max-md:gap-x-2">
+                <DarkModeSwitch className="text-[14px] [&_svg]:max-sm:hidden" />
+                <FullscreenSwitch className="text-[14px] [&_svg]:max-sm:hidden" />
+              </div>
               <p className="meta mt-1">
                 Dark mode uses your chosen dark theme; switching it off returns to your chosen light
                 theme. You can also flip it from the navigation panel, next to your name.
