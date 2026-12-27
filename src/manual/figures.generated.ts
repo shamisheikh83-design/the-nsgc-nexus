@@ -623,7 +623,7 @@ export const FIGURES: Record<string, Figure> = {
     file: "m-appearance.jpg",
     alt: "Settings, Appearance",
     w: 1440,
-    h: 2161,
+    h: 2129,
     callouts: [
       {
         n: 1,
@@ -644,7 +644,7 @@ export const FIGURES: Record<string, Figure> = {
     file: "m-appearance-themes.jpg",
     alt: "Appearance: themes",
     w: 1440,
-    h: 2161,
+    h: 2129,
     callouts: [
       {
         n: 1,
@@ -1187,7 +1187,7 @@ export const FIGURES: Record<string, Figure> = {
     file: "t-personalize-1.jpg",
     alt: "Step: choose a theme",
     w: 1440,
-    h: 2161,
+    h: 2129,
     callouts: [
       {
         n: 1,
