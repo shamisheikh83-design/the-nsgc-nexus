@@ -395,6 +395,20 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["The date of the next review", (p) => card("Audit readiness")(p).getByText(/^Next review/)],
     ],
   });
+  db("m-db-planner", "The Planner: a small calendar beside your checklists", {
+    vp: [1440, 800],
+    prep: page("/planner", "Morning start"),
+    callouts: [
+      [
+        "**Planner**, **Calendar** and **Checklists** tabs",
+        (p) => p.getByRole("link", { name: "Planner", exact: true }),
+      ],
+      ["**Month**, **Week** or **Day**", R.role("tab", "Month")],
+      ["Tasks on their due dates", (p) => p.locator('a[title^="T-"]').first()],
+      ["**New list**", R.btn("New list")],
+      ["Tick items here too", (p) => p.getByRole("checkbox").first()],
+    ],
+  });
   db("m-db-checklists", "My checklists", {
     prep: page("/checklists", "Morning start"),
     callouts: [

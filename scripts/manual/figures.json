@@ -125,7 +125,7 @@
     "file": "m-dashboard.jpg",
     "alt": "The Dashboard",
     "w": 1440,
-    "h": 2030,
+    "h": 2410,
     "callouts": [
       {
         "n": 1,
@@ -137,19 +137,48 @@
       },
       {
         "n": 3,
-        "label": "**Team member cards**: tasks, Open, In Progress, Closed, projects led and open subtasks"
+        "label": "**Company cards**, then **project cards**: open, in progress, closed and overdue tasks"
       },
       {
         "n": 4,
-        "label": "**Category cards**: open and closed tasks in each category"
+        "label": "**Team member cards**: tasks, Open, In Progress, Closed, projects led and open subtasks"
       },
       {
         "n": 5,
-        "label": "**Task ageing analysis**: open tasks by days since raised, per person others are responsible to"
+        "label": "**Category cards**: open and closed tasks in each category"
       },
       {
         "n": 6,
+        "label": "**Task ageing analysis**: open tasks by days since raised, per person others are responsible to"
+      },
+      {
+        "n": 7,
         "label": "**Attention lists**: overdue, due soon, high priority, no due date, quiet, long open"
+      }
+    ]
+  },
+  "m-dash-companies": {
+    "id": "m-dash-companies",
+    "file": "m-dash-companies.jpg",
+    "alt": "Company cards and project cards",
+    "w": 1200,
+    "h": 382,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "A **company**; the big number is all its tasks"
+      },
+      {
+        "n": 2,
+        "label": "Its open tasks; click any number to see them"
+      },
+      {
+        "n": 3,
+        "label": "A **project** and its company"
+      },
+      {
+        "n": 4,
+        "label": "How much of the project's work is closed"
       }
     ]
   },
@@ -1679,6 +1708,35 @@
       {
         "n": 4,
         "label": "The date of the next review"
+      }
+    ]
+  },
+  "m-db-planner": {
+    "id": "m-db-planner",
+    "file": "m-db-planner.jpg",
+    "alt": "The Planner: a small calendar beside your checklists",
+    "w": 1440,
+    "h": 800,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Planner**, **Calendar** and **Checklists** tabs"
+      },
+      {
+        "n": 2,
+        "label": "**Month**, **Week** or **Day**"
+      },
+      {
+        "n": 3,
+        "label": "Tasks on their due dates"
+      },
+      {
+        "n": 4,
+        "label": "**New list**"
+      },
+      {
+        "n": 5,
+        "label": "Tick items here too"
       }
     ]
   },

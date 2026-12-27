@@ -470,7 +470,7 @@ fig("m-panel", "The navigation panel", {
     ["**Categories**: click to expand; numbers are open tasks", R.btn("Categories")],
     [
       "**Projects, Team, Voice** and the other team pages. Scroll the panel to see all",
-      R.nav("Projects"),
+      R.css('aside[aria-label="Primary"] a[aria-label="Projects"]'),
     ],
     [
       "Your name, your functional role and App Control role",
@@ -540,6 +540,10 @@ fig("m-dashboard", "The Dashboard", {
       R.css('[data-card="kpi:open"]'),
     ],
     [
+      "**Company cards**, then **project cards**: open, in progress, closed and overdue tasks",
+      R.css('[data-card^="co:"]'),
+    ],
+    [
       "**Team member cards**: tasks, Open, In Progress, Closed, projects led and open subtasks",
       R.css('[data-card^="mem:"]'),
     ],
@@ -554,18 +558,32 @@ fig("m-dashboard", "The Dashboard", {
     ],
   ],
 });
+fig("m-dash-companies", "Company cards and project cards", {
+  clip: { x: 240, y: 290, width: 1200, height: 382 },
+  prep: go("/", (p) => p.locator('[data-card^="proj:"]').first().waitFor()),
+  callouts: [
+    ["A **company**; the big number is all its tasks", R.css('[data-card^="co:"] a')],
+    [
+      "Its open tasks; click any number to see them",
+      R.css('[data-card^="co:"] a[aria-label*="Open:"]'),
+    ],
+    ["A **project** and its company", R.css('[data-card^="proj:"] .meta >> nth=0')],
+    ["How much of the project's work is closed", R.css('[data-card^="proj:"] [role="img"]')],
+  ],
+});
 fig("m-dash-members", "A team member card", {
   clip: { x: 240, y: 180, width: 1200, height: 300 },
-  prep: go("/", (p) => p.locator('[data-card^="mem:"]').first().waitFor()),
+  prep: go("/", async (p) => {
+    const card = p.locator('[data-card^="mem:"]').first();
+    await card.waitFor();
+    await card.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top - 220));
+  }),
   callouts: [
     [
       "Name and functional role; the big number is all the member's tasks",
       R.css('[data-card^="mem:"] a'),
     ],
-    [
-      "Projects they lead and subtasks still open for them",
-      R.css('[data-card^="mem:"] .meta >> nth=1'),
-    ],
+    ["Projects they lead and subtasks still open for them", R.css('[data-card^="mem:"] p.meta')],
     [
       "**Open** (not started, pending, waiting, on hold)",
       R.css('[data-card^="mem:"] a[aria-label*="Open:"]'),

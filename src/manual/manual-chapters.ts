@@ -174,6 +174,7 @@ export const MANUAL: Chapter[] = [
         k: "p",
         t: "There is one card for every active company and one for every running project. The big number is all its tasks; **Open**, **In Progress** and **Closed** are counted as on the team member cards, and **overdue** shows in red when there are any. A company card also says how many of its projects are running; a project card shows how much of its work is closed. Choose a company in the filters to see only its cards.",
       },
+      { k: "fig", id: "m-dash-companies" },
       { k: "h", t: "Team member cards" },
       {
         k: "p",
@@ -426,6 +427,7 @@ export const MANUAL: Chapter[] = [
         k: "p",
         t: "**Planner & Checks** in the menu has three tabs. **Planner** fits a small calendar and your checklists on one screen. **Calendar** is the full-size calendar. **Checklists** shows only your lists (see *Checklists and quarantine*).",
       },
+      { k: "fig", id: "m-db-planner" },
       { k: "fig", id: "m-calendar" },
       {
         k: "ul",
