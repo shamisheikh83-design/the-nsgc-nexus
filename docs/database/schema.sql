@@ -622,6 +622,18 @@ returns jsonb language sql stable security invoker set search_path = public as $
         'projects', (select count(*) from public.projects pj where pj.assigned_to_id = m.id and pj.is_active),
         'subtasks', (select count(*) from public.subtasks sb where sb.assigned_to_id = m.id and not sb.is_done))), '[]')
       from public.team_members m where m.is_active),
+    'companies', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id,
+        'open', (select count(*) from d where d.company_id = c.id and d.state = 'Open' and d.status_key is distinct from 'in_progress'),
+        'inProgress', (select count(*) from d where d.company_id = c.id and d.state = 'Open' and d.status_key = 'in_progress'),
+        'closed', (select count(*) from d where d.company_id = c.id and d.state = 'Closed'),
+        'overdue', (select count(*) from d where d.company_id = c.id and d.flag = 'Overdue'))), '[]')
+      from public.companies c where c.is_active),
+    'projects', (select coalesce(jsonb_agg(jsonb_build_object('id', j.id,
+        'open', (select count(*) from d where d.project_id = j.id and d.state = 'Open' and d.status_key is distinct from 'in_progress'),
+        'inProgress', (select count(*) from d where d.project_id = j.id and d.state = 'Open' and d.status_key = 'in_progress'),
+        'closed', (select count(*) from d where d.project_id = j.id and d.state = 'Closed'),
+        'overdue', (select count(*) from d where d.project_id = j.id and d.flag = 'Overdue'))), '[]')
+      from public.projects j where j.is_active),
     'categories', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name,
         'open', (select count(*) from d where d.category_id = c.id and d.state = 'Open'),
         'closed', (select count(*) from d where d.category_id = c.id and d.state = 'Closed')) order by c.sort_order), '[]')

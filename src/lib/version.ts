@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "2.6.0";
+export const APP_VERSION = "2.7.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,17 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "2.7.0",
+    date: "2026-12-27",
+    notes: [
+      "Dashboard: a card for every company and every running project, with open, in progress, closed and overdue tasks",
+      "Planner & Checks: a small calendar and your checklists on one screen, or each on its own tab",
+      "Team: people, attendance and evaluations under one menu item",
+      "Menu: tighter spacing, and the full name on one line wherever the panel is docked",
+      "Time has left the menu. Log time stays inside each task, and the hours open from a project's card",
+    ],
+  },
   {
     version: "2.6.0",
     date: "2026-12-27",

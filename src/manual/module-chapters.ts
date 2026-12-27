@@ -17,7 +17,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
         items: [
           "**Status**: planning, active, on hold, completed or cancelled. Completed and cancelled projects can no longer be chosen for new tasks.",
           "**Progress** is the share of the project's tasks that are closed. To type a percentage yourself, switch off **Work out progress from tasks**.",
-          "**Hours logged** adds up the time people logged on the project (see *Time*).",
+          "**Hours logged** adds up the time people logged on the project. Click it to see the entries (see *Time and attendance*).",
           "**Spent** is typed in by an administrator. It turns red when it is more than the **Budget**.",
           "**Tasks** at the bottom of a card opens All Tasks for that project.",
         ],
@@ -105,7 +105,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
     blocks: [
       {
         k: "p",
-        t: "The **Team** page has four tabs: **People**, **Companies**, **Departments** and **My groups**.",
+        t: "**Team** in the menu has three tabs: **People & groups**, **Attendance** and **Evaluations**. This chapter is about the first, which has four parts: **People**, **Companies**, **Departments** and **My groups**.",
       },
       { k: "fig", id: "m-db-people" },
       { k: "h", t: "People" },
@@ -135,7 +135,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
         rows: [
           [
             "Modules",
-            "An unticked module disappears from that person's menu: Time tracking, Attendance, Evaluations, Management reviews, Written reports, Calendar events, Checklists or Voice notes.",
+            "An unticked module disappears for that person: Time tracking, Attendance, Evaluations, Management reviews, Written reports, Calendar events, Checklists or Voice notes.",
           ],
           [
             "Delete rights",
@@ -168,6 +168,10 @@ export const MODULE_CHAPTERS: Chapter[] = [
         k: "p",
         t: "**Log time** records a date, hours and notes for a task, or for a project when there is no task. You see your own hours; managers and administrators see everyone's. Administrators can also log and correct time for other people.",
       },
+      {
+        k: "p",
+        t: "Time is not in the menu. Press **Log time** inside a task, in its Planning section. To see, correct or export the entries, click the **Hours logged** number on a card in **Projects**.",
+      },
       { k: "fig", id: "m-db-time" },
       {
         k: "note",
@@ -176,7 +180,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
       { k: "h", t: "Attendance" },
       {
         k: "p",
-        t: "Administrators mark each day: **Present, WFH** (working from home)**, Half day, Leave, Annual leave, Sick** or **Off**. Managers can read everyone's attendance; other people see only their own.",
+        t: "Open **Team, Attendance**. Administrators mark each day: **Present, WFH** (working from home)**, Half day, Leave, Annual leave, Sick** or **Off**. Managers can read everyone's attendance; other people see only their own.",
       },
       { k: "fig", id: "m-db-attendance" },
       {
@@ -207,7 +211,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
       },
       {
         k: "p",
-        t: "Administrators can evaluate anyone but themselves. Managers can evaluate the people whose **evaluator** they are, or who are **responsible to** them. A person sees their own evaluation only after it is submitted.",
+        t: "Open **Team, Evaluations**. Administrators can evaluate anyone but themselves. Managers can evaluate the people whose **evaluator** they are, or who are **responsible to** them. A person sees their own evaluation only after it is submitted.",
       },
       { k: "fig", id: "m-db-evaluations" },
       { k: "fig", id: "m-db-evaluation" },
@@ -385,7 +389,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
       { k: "h", t: "My checklists" },
       {
         k: "p",
-        t: "Lists that **only you** can see, for the things you do again and again. **Daily**, **weekly** and **monthly** lists clear their ticks by themselves when a new period starts; **personal** and **routine** lists keep them until you clear them.",
+        t: "Open **Planner & Checks**. These are lists that **only you** can see, for the things you do again and again. **Daily**, **weekly** and **monthly** lists clear their ticks by themselves when a new period starts; **personal** and **routine** lists keep them until you clear them.",
       },
       { k: "fig", id: "m-db-checklists" },
       { k: "h", t: "Quarantine (administrators)" },

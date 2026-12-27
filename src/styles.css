@@ -360,6 +360,9 @@ html.dark [data-card-style="glass"].dash-grid {
   html[data-dock="top"] {
     --dock-t: 3.5rem;
   }
+  html[data-dock="bottom"] {
+    --dock-b: 3.5rem;
+  }
 }
 
 /* filter controls: a slightly bolder border, the same on every page */

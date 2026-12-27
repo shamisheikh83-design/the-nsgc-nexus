@@ -13,20 +13,27 @@ export interface DashLayout {
   sizes: Record<string, CardSize>;
 }
 
-export type CardKind = "kpi" | "member" | "category" | "ageing" | "attention";
+export type CardKind =
+  "kpi" | "company" | "project" | "member" | "category" | "ageing" | "attention";
 export const kindOf = (id: string): CardKind =>
   id.startsWith("kpi:")
     ? "kpi"
-    : id.startsWith("mem:")
-      ? "member"
-      : id.startsWith("cat:")
-        ? "category"
-        : id === "ageing"
-          ? "ageing"
-          : "attention";
+    : id.startsWith("co:")
+      ? "company"
+      : id.startsWith("proj:")
+        ? "project"
+        : id.startsWith("mem:")
+          ? "member"
+          : id.startsWith("cat:")
+            ? "category"
+            : id === "ageing"
+              ? "ageing"
+              : "attention";
 
 export const DEFAULT_WIDTH: Record<CardKind, number> = {
   kpi: 3,
+  company: 8,
+  project: 8,
   member: 8,
   category: 6,
   ageing: 24,
@@ -34,6 +41,8 @@ export const DEFAULT_WIDTH: Record<CardKind, number> = {
 };
 export const MIN_WIDTH: Record<CardKind, number> = {
   kpi: 3,
+  company: 4,
+  project: 4,
   member: 4,
   category: 4,
   ageing: 8,
@@ -44,14 +53,24 @@ export const HEIGHT_STEP = 8;
 
 export const defaultSize = (id: string): CardSize => ({ w: DEFAULT_WIDTH[kindOf(id)], h: null });
 
-/** Default card order: KPIs, team members, categories, ageing, attention lists. */
+/** Default card order: KPIs, companies, projects, team members, categories, ageing, attention lists. */
 export function defaultOrder(ids: {
   kpis: string[];
+  companies?: string[];
+  projects?: string[];
   members?: string[];
   categories: string[];
   attention: string[];
 }) {
-  return [...ids.kpis, ...(ids.members ?? []), ...ids.categories, "ageing", ...ids.attention];
+  return [
+    ...ids.kpis,
+    ...(ids.companies ?? []),
+    ...(ids.projects ?? []),
+    ...(ids.members ?? []),
+    ...ids.categories,
+    "ageing",
+    ...ids.attention,
+  ];
 }
 
 const clampW = (id: string, w: number) =>
@@ -66,7 +85,7 @@ const clampH = (h: number | null | undefined) =>
 
 /**
  * Combine a saved layout with the cards that exist today: cards that no longer exist are dropped,
- * new cards (e.g. a category added later) are appended with their default size, sizes are kept valid.
+ * new cards (e.g. a category added later) go after the card they normally follow, sizes are kept valid.
  */
 export function mergeLayout(
   saved: Partial<DashLayout> | undefined,
@@ -77,7 +96,12 @@ export function mergeLayout(
   const order: string[] = [];
   for (const id of saved?.order ?? [])
     if (known.has(id) && !seen.has(id)) (seen.add(id), order.push(id));
-  for (const id of currentIds) if (!seen.has(id)) (seen.add(id), order.push(id));
+  currentIds.forEach((id, i) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    // the default neighbour is always placed by now, because we go through the default order
+    order.splice(i ? order.indexOf(currentIds[i - 1]!) + 1 : 0, 0, id);
+  });
   const sizes: Record<string, CardSize> = {};
   for (const id of order) {
     const s = saved?.sizes?.[id];

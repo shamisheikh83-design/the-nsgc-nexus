@@ -60,7 +60,7 @@ function Evaluations() {
   const today = todayPK();
   return (
     <ModulePage
-      title="Evaluations"
+      title="Team"
       module="evaluations"
       actions={
         tab === "list" &&

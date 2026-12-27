@@ -163,12 +163,12 @@ export const MODULE_TUTORIALS: Chapter[] = [
         items: [
           {
             t: "Log your time",
-            d: "Open **Time**, press **Log time** and give the date, hours and task. You can also press **Log time** inside a task.",
+            d: "Open the task and press **Log time** in its Planning section. Give the date and the hours. Clicking the **Hours logged** number on a card in **Projects** opens all entries.",
             fig: "m-db-time",
           },
           {
             t: "Mark attendance (administrators)",
-            d: "Open **Attendance**. Mark the people who are away first, then press **Mark the rest present**.",
+            d: "Open **Team, Attendance**. Mark the people who are away first, then press **Mark the rest present**.",
             fig: "m-db-attendance",
           },
           {
@@ -244,7 +244,7 @@ export const MODULE_TUTORIALS: Chapter[] = [
         items: [
           {
             t: "Start",
-            d: "Open **Evaluations** and press **New evaluation**. Choose the person, template and period.",
+            d: "Open **Team, Evaluations** and press **New evaluation**. Choose the person, template and period.",
             fig: "m-db-evaluations",
           },
           {

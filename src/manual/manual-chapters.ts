@@ -67,7 +67,7 @@ export const MANUAL: Chapter[] = [
           [
             "Dashboard",
             "The overview",
-            "KPI cards, team member cards, categories, ageing and attention lists.",
+            "KPI, company, project and team member cards, categories, ageing and attention lists.",
           ],
           ["All Tasks", "The master task list", "Every task you are allowed to see."],
           [
@@ -89,29 +89,29 @@ export const MANUAL: Chapter[] = [
           ["Repeating tasks", "Tasks that create themselves", "Managers and administrators."],
           [
             "Team",
-            "People, companies, departments, groups",
+            "Tabs for people and groups, attendance, and evaluations",
             "Super Users also create logins here.",
           ],
-          ["Time", "Hours worked", "Your own; managers see everyone's."],
-          ["Attendance", "Who was present", "Administrators mark it."],
-          ["Evaluations", "Ratings of people's work", "You see your own once it is submitted."],
           [
             "Written reports",
             "Reports sent for approval",
             "Not the charts: those are under Reports.",
           ],
           ["Management reviews", "Review meetings", "Managers and administrators."],
-          ["My checklists", "Your private lists", "Only you see them."],
           ["Voice", "Voice notes and messages", "Text and tasks from speech."],
           ["Quarantine", "Frozen tasks", "Administrators."],
-          ["Calendar", "Tasks on their due dates, and events", "Month, week and day views."],
+          [
+            "Planner & Checks",
+            "Tabs for the planner, the calendar and your checklists",
+            "The planner shows a small calendar and your lists on one screen.",
+          ],
           ["Reports", "Charts and tables", "Export to Excel or PDF."],
           ["Settings", "Appearance, Setup and more", "What you see depends on your role."],
         ],
       },
       {
         k: "note",
-        t: "You may see fewer items: a Super User can hide modules for a person. When the panel is docked at the top or bottom, the pages from Projects to Quarantine are behind one **Manage** button.",
+        t: "You may see fewer items: a Super User can hide modules for a person. When the panel is docked at the top or bottom, the pages from Projects to Quarantine, and Activity History, are behind one **Manage** button.",
       },
       { k: "h", t: "Moving the panel to any side" },
       {
@@ -141,7 +141,7 @@ export const MANUAL: Chapter[] = [
     id: "dashboard",
     title: "Dashboard",
     summary:
-      "The overview: filters, KPI cards, team member cards, categories, ageing and attention lists.",
+      "The overview: filters, KPI, company, project and team member cards, categories, ageing and attention lists.",
     blocks: [
       {
         k: "p",
@@ -168,6 +168,11 @@ export const MANUAL: Chapter[] = [
           ["Closed in Last 30 Days", "Tasks closed in the last 30 days."],
           ["Closed All Time", "Every closed task."],
         ],
+      },
+      { k: "h", t: "Company and project cards" },
+      {
+        k: "p",
+        t: "There is one card for every active company and one for every running project. The big number is all its tasks; **Open**, **In Progress** and **Closed** are counted as on the team member cards, and **overdue** shows in red when there are any. A company card also says how many of its projects are running; a project card shows how much of its work is closed. Choose a company in the filters to see only its cards.",
       },
       { k: "h", t: "Team member cards" },
       {
@@ -414,9 +419,13 @@ export const MANUAL: Chapter[] = [
   },
   {
     id: "calendar",
-    title: "Calendar",
-    summary: "Tasks on their due dates, and events such as meetings.",
+    title: "Planner and calendar",
+    summary: "Tasks on their due dates, events such as meetings, and your checklists beside them.",
     blocks: [
+      {
+        k: "p",
+        t: "**Planner & Checks** in the menu has three tabs. **Planner** fits a small calendar and your checklists on one screen. **Calendar** is the full-size calendar. **Checklists** shows only your lists (see *Checklists and quarantine*).",
+      },
       { k: "fig", id: "m-calendar" },
       {
         k: "ul",
@@ -430,7 +439,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Events and invitations" },
       {
         k: "p",
-        t: "**Events** are meetings, deadlines, milestones, reviews and training. They are listed above the calendar for the dates you are looking at. Everyone except guests can add one.",
+        t: "**Events** are meetings, deadlines, milestones, reviews and training. They are listed above the calendar (below it in the Planner) for the dates you are looking at. Everyone except guests can add one.",
       },
       { k: "fig", id: "m-db-events" },
       { k: "fig", id: "m-db-event-form" },
@@ -845,7 +854,7 @@ export const MANUAL: Chapter[] = [
           ["Old S No", "The serial number from an older spreadsheet, kept for reference."],
           ["Quarantine", "A task frozen by an administrator until it is restored."],
           ["Repeating task", "A pattern that makes a new task for each due date."],
-          ["Module", "A page such as Time or Voice that can be hidden for one person."],
+          ["Module", "A page such as Attendance or Voice that can be hidden for one person."],
           ["Transcribe", "Turn a voice message into text."],
           ["Default company", "The one company new tasks and imports start with."],
           [

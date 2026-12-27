@@ -1,14 +1,10 @@
 import {
   AlertTriangle,
-  CheckCircle2,
-  CheckSquare,
   FileText,
-  History,
   LayoutGrid,
   Megaphone,
   RotateCcw,
   ShieldCheck,
-  TrendingUp,
   Users,
   type IconComponent,
 } from "@/lib/icons";
@@ -27,9 +23,6 @@ const ENTRIES: Entry[] = [
   { to: "/projects", label: "Projects", icon: LayoutGrid },
   { to: "/repeating", label: "Repeating tasks", icon: RotateCcw, tiers: ["admin", "manager"] },
   { to: "/people", label: "Team", icon: Users },
-  { to: "/time", label: "Time", icon: History, module: "time" },
-  { to: "/attendance", label: "Attendance", icon: CheckCircle2, module: "attendance" },
-  { to: "/evaluations", label: "Evaluations", icon: TrendingUp, module: "evaluations" },
   { to: "/report-desk", label: "Written reports", icon: FileText, module: "reports" },
   {
     to: "/reviews",
@@ -38,10 +31,34 @@ const ENTRIES: Entry[] = [
     module: "reviews",
     tiers: ["admin", "manager"],
   },
-  { to: "/checklists", label: "My checklists", icon: CheckSquare, module: "checklists" },
   { to: "/voice", label: "Voice", icon: Megaphone, module: "voice" },
   { to: "/quarantine", label: "Quarantine", icon: AlertTriangle, tiers: ["admin"] },
 ];
+/** Pages that share one menu item: each is a tab, and the menu opens the first. */
+export const PAGE_GROUPS: {
+  label: string;
+  tabs: { to: string; label: string; module?: ModuleKey }[];
+}[] = [
+  {
+    label: "Team",
+    tabs: [
+      { to: "/people", label: "People & groups" },
+      { to: "/attendance", label: "Attendance", module: "attendance" },
+      { to: "/evaluations", label: "Evaluations", module: "evaluations" },
+    ],
+  },
+  {
+    label: "Planner & Checks",
+    tabs: [
+      { to: "/planner", label: "Planner" },
+      { to: "/calendar", label: "Calendar" },
+      { to: "/checklists", label: "Checklists", module: "checklists" },
+    ],
+  },
+];
+export const groupOf = (path: string) =>
+  PAGE_GROUPS.find((g) => g.tabs.some((t) => t.to === path.replace(/(.)\/$/, "$1")));
+
 /** The PMS pages this person can open. */
 export function usePmsNav(): Entry[] {
   const { scope } = useSession();

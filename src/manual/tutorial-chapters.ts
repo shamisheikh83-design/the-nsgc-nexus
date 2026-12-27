@@ -470,7 +470,7 @@ export const TUTORIAL: Chapter[] = [
           },
           {
             t: "Everything else",
-            d: "**More** in the bottom bar opens categories, Projects, Team, Time, Attendance, Voice and the other pages, Calendar, Reports, Settings, dark mode and Sign out.",
+            d: "**More** in the bottom bar opens categories, Projects, Team, Voice and the other pages, Planner & Checks, Reports, Settings, dark mode and Sign out.",
             fig: "m-mobile-more",
           },
         ],
@@ -523,7 +523,7 @@ export const TUTORIAL: Chapter[] = [
             "Open + In Progress = all their open tasks.",
           ],
           [
-            "A page such as Time or Voice is missing from the menu",
+            "A page such as Attendance or Voice is missing from the menu",
             "A Super User has hidden it for you, or it is for managers or administrators.",
             "Ask a Super User to check your permissions (Team, key).",
           ],

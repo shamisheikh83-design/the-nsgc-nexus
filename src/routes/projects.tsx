@@ -223,7 +223,11 @@ function Projects() {
                   </div>
                   <div>
                     <dt className="meta">Hours logged</dt>
-                    <dd className="tnum">{Number(s?.hours ?? 0)}</dd>
+                    <dd className="tnum">
+                      <Link to="/time" className="text-st-blue hover:underline">
+                        {Number(s?.hours ?? 0)}
+                      </Link>
+                    </dd>
                   </div>
                   <div>
                     <dt className="meta">Budget</dt>

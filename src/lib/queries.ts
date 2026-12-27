@@ -110,6 +110,28 @@ export interface AttentionGroup {
   items: TaskView[];
   figure: (t: TaskView) => string;
 }
+/** Tasks of one company or project. `open` leaves out In Progress, as on the team member cards. */
+export interface GroupCount {
+  id: string;
+  open: number;
+  inProgress: number;
+  closed: number;
+  overdue: number;
+  total: number;
+}
+export function groupCount(id: string, x?: Partial<Omit<GroupCount, "id" | "total">>): GroupCount {
+  const open = Number(x?.open ?? 0),
+    inProgress = Number(x?.inProgress ?? 0),
+    closed = Number(x?.closed ?? 0);
+  return {
+    id,
+    open,
+    inProgress,
+    closed,
+    overdue: Number(x?.overdue ?? 0),
+    total: open + inProgress + closed,
+  };
+}
 export function dashboard(ctx: Ctx, f: DashFilters) {
   const { d, today } = ctx;
   const base = ctx.views.filter((t) => matchesFilters(t, dashToTaskFilters(f), today));
@@ -150,6 +172,32 @@ export function dashboard(ctx: Ctx, f: DashFilters) {
         ).length,
       };
     });
+  // the same counts for each company and each running project
+  const count = (id: string, rows: TaskView[]): GroupCount => {
+    const n = (keep: (t: TaskView) => boolean) => rows.filter(keep).length;
+    return groupCount(id, {
+      open: n((t) => t.state === "Open" && t.status_key !== "in_progress"),
+      inProgress: n((t) => t.state === "Open" && t.status_key === "in_progress"),
+      closed: n((t) => t.state === "Closed"),
+      overdue: n((t) => t.flag === "Overdue"),
+    });
+  };
+  const companies = d.companies
+    .filter((c) => c.is_active)
+    .map((c) =>
+      count(
+        c.id,
+        base.filter((t) => t.company_id === c.id),
+      ),
+    );
+  const projects = (d.projects ?? [])
+    .filter((p) => p.is_active)
+    .map((p) =>
+      count(
+        p.id,
+        base.filter((t) => t.project_id === p.id),
+      ),
+    );
   const categories = d.categories
     .filter((c) => c.is_active)
     .sort((a, b) => a.sort_order - b.sort_order)
@@ -225,7 +273,7 @@ export function dashboard(ctx: Ctx, f: DashFilters) {
       (t) => `${t.days_open}d open`,
     ),
   ];
-  return { kpis, members, categories, ageing, attention, today };
+  return { kpis, members, companies, projects, categories, ageing, attention, today };
 }
 
 export type DashboardData = ReturnType<typeof dashboard>;

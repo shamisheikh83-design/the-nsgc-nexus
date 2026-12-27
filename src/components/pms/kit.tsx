@@ -30,6 +30,7 @@ import { Trash2 } from "@/lib/icons";
 import { titleCase, useHiddenModules, WEEKDAYS, type ModuleKey } from "@/lib/pms";
 import { useLookups, useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { GroupTabs } from "./GroupTabs";
 
 const TONES: Record<string, string> = {
   green: "#26966f",
@@ -90,6 +91,7 @@ export function ModulePage({
     <>
       <PageHeader title={title} actions={blocked ? undefined : actions} />
       <PageBody>
+        <GroupTabs />
         {blocked ? (
           <div className="card-surface">
             <EmptyState text={blocked} />

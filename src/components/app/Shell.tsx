@@ -56,7 +56,7 @@ import { DarkModeSwitch } from "./Appearance";
 import { FullscreenSwitch } from "./Fullscreen";
 import { LoginLayout } from "./LoginScreens";
 import { LockGate } from "@/components/pms/AppLock";
-import { usePmsNav } from "@/components/pms/nav";
+import { groupOf, usePmsNav } from "@/components/pms/nav";
 
 const DOCK_LABEL: Record<Dock, string> = {
   left: "Left",
@@ -67,12 +67,14 @@ const DOCK_LABEL: Record<Dock, string> = {
 
 const COLLAPSE_KEY = "ops.sidebar.collapsed";
 
-function Logo({ small }: { small?: boolean }) {
+function Logo({ small, size = 32 }: { small?: boolean; size?: number }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <NexusMark size={32} />
+    <div className="flex shrink-0 items-center gap-2">
+      <NexusMark size={size} />
       {!small && (
-        <span className="text-[15px] font-semibold tracking-tight text-navy">The NSGC Nexus</span>
+        <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-navy">
+          The NSGC Nexus
+        </span>
       )}
     </div>
   );
@@ -273,8 +275,13 @@ function NavItem({
   search?: Record<string, unknown>;
 }) {
   const loc = useLocation();
+  const group = groupOf(to);
   const active =
-    to === "/" ? loc.pathname === "/" : loc.pathname === to || loc.pathname.startsWith(to + "/");
+    to === "/"
+      ? loc.pathname === "/"
+      : group
+        ? groupOf(loc.pathname) === group
+        : loc.pathname === to || loc.pathname.startsWith(to + "/");
   return (
     <Link
       to={to}
@@ -282,10 +289,11 @@ function NavItem({
       title={collapsed ? label : undefined}
       aria-label={label}
       className={cn(
-        "flex h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
+        "flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
+        row ? "h-9" : "h-[30px] pointer-coarse:h-9",
         active && "bg-sidebar-accent text-sidebar-foreground",
         collapsed && !row && "justify-center px-0",
-        row && "gap-2 px-3",
+        row && "gap-1.5 px-2",
       )}
     >
       <I className="nav-icon size-[18px] shrink-0" strokeWidth={1.75} />
@@ -334,7 +342,7 @@ function CategoryLinks({ onPick }: { onPick?: () => void }) {
   const counts = useCategoryCounts();
   const loc = useLocation();
   return (
-    <ul className="space-y-0.5">
+    <ul>
       {lk.categories.map((c) => {
         const active = loc.pathname === `/categories/${c.id}`;
         return (
@@ -344,11 +352,11 @@ function CategoryLinks({ onPick }: { onPick?: () => void }) {
               params={{ id: c.id }}
               onClick={onPick}
               className={cn(
-                "flex h-8 items-center gap-2 rounded-lg pl-3 pr-2.5 text-[13px] text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
+                "flex h-[27px] items-center gap-2 rounded-lg pl-3 pr-2.5 text-[13px] text-sidebar-foreground/80 hover:bg-sidebar-accent/60 pointer-coarse:h-9",
                 active && "bg-sidebar-accent font-medium text-sidebar-foreground",
               )}
             >
-              <CategoryIcon name={c.icon} color={c.color} size={20} />
+              <CategoryIcon name={c.icon} color={c.color} size={18} />
               <span className="flex-1 truncate">{c.name}</span>
               <span className="tnum text-xs text-muted-foreground">{counts.data?.[c.id] ?? 0}</span>
             </Link>
@@ -362,7 +370,7 @@ function CategoryLinks({ onPick }: { onPick?: () => void }) {
 function PmsLinks({ collapsed }: { collapsed: boolean }) {
   const items = usePmsNav();
   return (
-    <div className="my-1 space-y-0.5 border-y border-sidebar-border py-1">
+    <div className="my-0.5 border-y border-sidebar-border py-0.5">
       {items.map((e) => (
         <NavItem key={e.to} to={e.to} icon={e.icon} label={e.label} collapsed={collapsed} />
       ))}
@@ -378,7 +386,7 @@ function PmsMenu({ side }: { side: "top" | "bottom" }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
         >
           <LayoutGrid className="nav-icon size-[18px]" strokeWidth={1.75} />
           Manage
@@ -392,6 +400,7 @@ function PmsMenu({ side }: { side: "top" | "bottom" }) {
         onClick={() => setOpen(false)}
       >
         <PmsLinks collapsed={false} />
+        <NavItem to="/activity" icon={History} label="Activity History" collapsed={false} />
       </PopoverContent>
     </Popover>
   );
@@ -417,18 +426,15 @@ function Sidebar({
     return (
       <aside
         className={cn(
-          "side-scope fixed inset-x-0 z-30 hidden h-14 items-center gap-1 bg-sidebar px-3 text-sidebar-foreground md:flex",
+          "side-scope fixed inset-x-0 z-30 hidden h-14 items-center gap-0.5 bg-sidebar px-2.5 text-sidebar-foreground md:flex",
           dock === "top"
             ? "top-0 border-b border-sidebar-border"
             : "bottom-0 border-t border-sidebar-border",
         )}
         aria-label="Primary"
       >
-        <Logo small />
-        <nav
-          className="mx-2 flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto"
-          aria-label="Main"
-        >
+        <Logo size={28} />
+        <nav className="mx-1 flex min-w-0 flex-1 items-center overflow-x-auto" aria-label="Main">
           <NavItem to="/" icon={LayoutDashboard} label="Dashboard" collapsed={false} row />
           <NavItem to="/tasks" icon={ListChecks} label="All Tasks" collapsed={false} row />
           <NavItem
@@ -443,7 +449,7 @@ function Sidebar({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+                className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
               >
                 <FolderKanban className="nav-icon size-[18px]" strokeWidth={1.75} />
                 Categories
@@ -459,15 +465,25 @@ function Sidebar({
             </PopoverContent>
           </Popover>
           <PmsMenu side={dock === "top" ? "bottom" : "top"} />
-          <NavItem to="/activity" icon={History} label="Activity" collapsed={false} row />
-          <NavItem to="/calendar" icon={CalendarDays} label="Calendar" collapsed={false} row />
+          <NavItem
+            to="/planner"
+            icon={CalendarDays}
+            label="Planner & Checks"
+            collapsed={false}
+            row
+          />
           <NavItem to="/reports" icon={BarChart3} label="Reports" collapsed={false} row />
           <NavItem to="/settings" icon={SettingsIcon} label="Settings" collapsed={false} row />
         </nav>
         {canCreate && (
-          <Button onClick={() => act.newTask()} className="shrink-0">
+          <Button
+            onClick={() => act.newTask()}
+            aria-label="New Task"
+            title="New Task"
+            className="shrink-0 max-2xl:size-9 max-2xl:px-0"
+          >
             <Plus />
-            New Task
+            <span className="max-2xl:hidden">New Task</span>
           </Button>
         )}
         {canInstall && (
@@ -490,7 +506,7 @@ function Sidebar({
             title={`${member.full_name} · ${roleLabel(member.role)}`}
           >
             <Avatar name={member.full_name} size={30} />
-            <span className="hidden max-w-28 truncate text-[13px] font-medium xl:block">
+            <span className="hidden max-w-28 truncate text-[13px] font-medium 2xl:block">
               {member.full_name}
             </span>
           </span>
@@ -521,20 +537,20 @@ function Sidebar({
     >
       <div
         className={cn(
-          "flex h-14 items-center",
-          collapsed ? "justify-center" : "justify-between px-4",
+          "flex h-12 shrink-0 items-center",
+          collapsed ? "justify-center" : "justify-between pl-3 pr-1.5",
         )}
       >
-        <Logo small={collapsed} />
+        <Logo small={collapsed} size={28} />
         {!collapsed && (
           <span className="flex items-center">
-            <DockMenu />
+            <DockMenu className="size-7" />
             <Button
               variant="ghost"
               size="icon"
               aria-label="Collapse sidebar"
               onClick={() => setCollapsed(true)}
-              className="size-8"
+              className="size-7"
             >
               <PanelLeftClose />
             </Button>
@@ -573,7 +589,7 @@ function Sidebar({
             </Button>
           ))}
       </div>
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-3" aria-label="Main">
+      <nav className="flex-1 overflow-y-auto px-3 pb-2" aria-label="Main">
         <NavItem to="/" icon={LayoutDashboard} label="Dashboard" collapsed={collapsed} />
         <NavItem to="/tasks" icon={ListChecks} label="All Tasks" collapsed={collapsed} />
         <NavItem
@@ -591,7 +607,7 @@ function Sidebar({
               type="button"
               onClick={() => setCatsOpen((o) => !o)}
               aria-expanded={catsOpen}
-              className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+              className="flex h-[30px] w-full items-center gap-2.5 pointer-coarse:h-9 rounded-lg px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
             >
               <FolderKanban className="nav-icon size-[18px]" strokeWidth={1.75} />
               <span className="flex-1 text-left">Categories</span>
@@ -599,16 +615,12 @@ function Sidebar({
                 className={cn("size-4 transition-transform", !catsOpen && "-rotate-90")}
               />
             </button>
-            {catsOpen && (
-              <div className="mt-0.5">
-                <CategoryLinks />
-              </div>
-            )}
+            {catsOpen && <CategoryLinks />}
           </div>
         )}
         <PmsLinks collapsed={collapsed} />
         <NavItem to="/activity" icon={History} label="Activity History" collapsed={collapsed} />
-        <NavItem to="/calendar" icon={CalendarDays} label="Calendar" collapsed={collapsed} />
+        <NavItem to="/planner" icon={CalendarDays} label="Planner & Checks" collapsed={collapsed} />
         <NavItem to="/reports" icon={BarChart3} label="Reports" collapsed={collapsed} />
         <NavItem to="/settings" icon={SettingsIcon} label="Settings" collapsed={collapsed} />
       </nav>
@@ -758,7 +770,7 @@ function MobileBar() {
             {[
               ...pms.map((e) => [e.to, e.icon, e.label]),
               ["/activity", History, "Activity History"],
-              ["/calendar", CalendarDays, "Calendar"],
+              ["/planner", CalendarDays, "Planner & Checks"],
               ["/reports", BarChart3, "Reports"],
               ["/settings", SettingsIcon, "Settings"],
             ].map(([to, I, label]) => {

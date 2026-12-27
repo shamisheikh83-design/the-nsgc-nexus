@@ -3,7 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Backend, BulkResult, LookupTable, Lookups } from "./backend";
 import { checkMemberChange } from "./access";
 import { addDays, todayPK } from "./dates";
-import type { AttentionGroup, DashboardData, DashFilters } from "./queries";
+import {
+  groupCount,
+  type AttentionGroup,
+  type DashboardData,
+  type DashFilters,
+  type GroupCount,
+} from "./queries";
 import { BANDS, defaultCompanyId, type Member, type Subtask } from "./types";
 import { buildSummary, type ImportPlan } from "./importer";
 import { RuleError, type DB, type FeedItem } from "./store";
@@ -266,6 +272,8 @@ export const supabaseBackend: Backend = {
         projects?: number;
         subtasks?: number;
       }[];
+      companies?: GroupCount[];
+      projects?: GroupCount[];
       categories: { id: string; open: number; closed: number }[];
       ageing: Record<string, number | string>[];
       attention: Record<
@@ -346,6 +354,22 @@ export const supabaseBackend: Backend = {
             subtasks: Number(x?.subtasks ?? 0),
           };
         }),
+      companies: lk.companies
+        .filter((c) => c.is_active)
+        .map((c) =>
+          groupCount(
+            c.id,
+            d.companies?.find((x) => x.id === c.id),
+          ),
+        ),
+      projects: lk.projects
+        .filter((p) => p.is_active)
+        .map((p) =>
+          groupCount(
+            p.id,
+            d.projects?.find((x) => x.id === p.id),
+          ),
+        ),
       categories,
       ageing: [...rows, total] as DashboardData["ageing"],
       attention: [

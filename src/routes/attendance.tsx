@@ -55,7 +55,7 @@ function Attendance() {
   const unmarked = members.filter((m) => !on(m.id)).map((m) => m.id);
   return (
     <ModulePage
-      title="Attendance"
+      title="Team"
       module="attendance"
       actions={
         view === "month" ? (

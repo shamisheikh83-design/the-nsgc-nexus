@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, ChevronsUpDown } from "@/lib/icons";
+import { ArrowRight, ChevronsUpDown, FolderKanban } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -310,29 +310,156 @@ function Dashboard() {
         ),
       });
     }
-    // one card per team member (managers see everyone, others only themselves)
     const openIds = lk.statuses
       .filter((x) => !x.is_closed && x.system_key !== "in_progress")
       .map((x) => x.id);
     const progressId = lk.statuses.find((x) => x.system_key === "in_progress")?.id;
+    const stats = (
+      name: string,
+      row: { open: number; inProgress: number; closed: number } | undefined,
+      who: Parameters<typeof dashLink>[1],
+    ) => (
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {(
+          [
+            ["Open", row?.open, { state: "open", statusIds: openIds }],
+            [
+              "In Progress",
+              row?.inProgress,
+              { state: "open", statusIds: progressId ? [progressId] : [] },
+            ],
+            ["Closed", row?.closed, { state: "closed" }],
+          ] as [string, number | undefined, Parameters<typeof dashLink>[1]][]
+        ).map(([label, value, extra]) => (
+          <Link
+            key={label}
+            to="/tasks"
+            search={L({ ...who, ...extra }) as never}
+            aria-label={`${name}, ${label}: ${value ?? "…"}`}
+            className="block min-w-0 rounded-md border bg-background/60 px-2 py-1.5 text-center hover:bg-foreground/[.05] max-md:min-h-11"
+          >
+            <span className="block text-[17px] font-semibold leading-none tnum">
+              {value ?? "…"}
+            </span>
+            <span className="meta mt-1 block truncate">{label}</span>
+          </Link>
+        ))}
+      </div>
+    );
+    const total = (
+      name: string,
+      value: number | undefined,
+      who: Parameters<typeof dashLink>[1],
+    ) => (
+      <Link
+        to="/tasks"
+        search={L({ ...who, state: "all" }) as never}
+        aria-label={`${name}, all tasks: ${value ?? "…"}`}
+        className="min-h-11 min-w-11 rounded-md px-1.5 py-1 text-right hover:bg-foreground/[.05]"
+      >
+        <b className="block text-[20px] font-semibold leading-none tnum">{value ?? "…"}</b>
+        <span className="meta">{value === 1 ? "task" : "tasks"}</span>
+      </Link>
+    );
+    const late = (name: string, value: number | undefined, who: Parameters<typeof dashLink>[1]) =>
+      value ? (
+        <Link
+          to="/tasks"
+          search={L({ ...who, state: "open", flag: "Overdue" }) as never}
+          aria-label={`${name}, overdue: ${value}`}
+          className="font-medium text-st-red hover:underline"
+        >
+          {value} overdue
+        </Link>
+      ) : null;
+    // one card per company, then one per running project (only the chosen company's, when filtered)
+    const runs = lk.projects.filter((p) => !s.co || p.company_id === s.co);
+    for (const c of lk.companies) {
+      if (s.co && c.id !== s.co) continue;
+      const row = d?.companies.find((x) => x.id === c.id);
+      const n = runs.filter((p) => p.company_id === c.id).length;
+      const who = { companyId: c.id };
+      const color = (c as { color?: string | null }).color || "#344b68";
+      out.push({
+        id: `co:${c.id}`,
+        title: c.name,
+        accent: color,
+        content: (
+          <div className="h-full p-3.5">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden
+                className="flex size-[30px] shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold text-white"
+                style={{ backgroundColor: color }}
+              >
+                {(c.short_code || c.name).slice(0, 3).toUpperCase()}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-medium">{c.name}</span>
+                <span className="meta block truncate">Company</span>
+              </span>
+              {total(c.name, row?.total, who)}
+            </div>
+            <p className="meta mt-2.5 flex justify-between gap-2">
+              <span>
+                Projects <b className="tnum text-navy">{n}</b> running
+              </span>
+              {late(c.name, row?.overdue, who)}
+            </p>
+            {stats(c.name, row, who)}
+          </div>
+        ),
+      });
+    }
+    for (const p of runs) {
+      const row = d?.projects.find((x) => x.id === p.id);
+      const who = { projectId: p.id };
+      const color = (p as { color?: string | null }).color || "#4388d6";
+      const pct = row?.total ? Math.round((row.closed / row.total) * 100) : 0;
+      const co = lk.allCompanies.find((c) => c.id === p.company_id)?.name;
+      out.push({
+        id: `proj:${p.id}`,
+        title: p.name,
+        accent: color,
+        content: (
+          <div className="h-full p-3.5">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden
+                className="flex size-[30px] shrink-0 items-center justify-center rounded-lg text-white"
+                style={{ backgroundColor: color }}
+              >
+                <FolderKanban className="size-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-medium">{p.name}</span>
+                <span className="meta block truncate">{co ? `Project · ${co}` : "Project"}</span>
+              </span>
+              {total(p.name, row?.total, who)}
+            </div>
+            <p className="meta mt-2.5 flex justify-between gap-2">
+              <span>
+                <b className="tnum text-navy">{pct}%</b> of tasks closed
+              </span>
+              {late(p.name, row?.overdue, who)}
+            </p>
+            <div
+              className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-light-grey"
+              role="img"
+              aria-label={`${pct}% of tasks closed`}
+            >
+              <span className="block h-full bg-st-green/70" style={{ width: `${pct}%` }} />
+            </div>
+            {stats(p.name, row, who)}
+          </div>
+        ),
+      });
+    }
+    // one card per team member (managers see everyone, others only themselves)
     for (const m of lk.members) {
       if (!canCreateTasks(scope) && m.id !== member?.id) continue;
       const row = d?.members.find((x) => x.id === m.id);
-      const stat = (
-        label: string,
-        value: number | undefined,
-        extra: Parameters<typeof dashLink>[1],
-      ) => (
-        <Link
-          to="/tasks"
-          search={L({ assigneeId: m.id, ...extra }) as never}
-          aria-label={`${m.full_name}, ${label}: ${value ?? "…"}`}
-          className="block min-w-0 rounded-md border bg-background/60 px-2 py-1.5 text-center hover:bg-foreground/[.05] max-md:min-h-11"
-        >
-          <span className="block text-[17px] font-semibold leading-none tnum">{value ?? "…"}</span>
-          <span className="meta mt-1 block truncate">{label}</span>
-        </Link>
-      );
+      const who = { assigneeId: m.id };
       out.push({
         id: `mem:${m.id}`,
         title: m.full_name,
@@ -345,30 +472,13 @@ function Dashboard() {
                 <span className="block truncate text-[14px] font-medium">{m.full_name}</span>
                 <span className="meta block truncate">{roleLabel(m.role)}</span>
               </span>
-              <Link
-                to="/tasks"
-                search={L({ assigneeId: m.id, state: "all" }) as never}
-                aria-label={`${m.full_name}, all tasks: ${row?.total ?? "…"}`}
-                className="min-h-11 min-w-11 rounded-md px-1.5 py-1 text-right hover:bg-foreground/[.05]"
-              >
-                <b className="block text-[20px] font-semibold leading-none tnum">
-                  {row?.total ?? "…"}
-                </b>
-                <span className="meta">{row?.total === 1 ? "task" : "tasks"}</span>
-              </Link>
+              {total(m.full_name, row?.total, who)}
             </div>
             <p className="meta mt-2.5">
               Projects <b className="tnum text-navy">{row?.projects ?? "…"}</b> · Subtasks{" "}
               <b className="tnum text-navy">{row?.subtasks ?? "…"}</b> open
             </p>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {stat("Open", row?.open, { state: "open", statusIds: openIds })}
-              {stat("In Progress", row?.inProgress, {
-                state: "open",
-                statusIds: progressId ? [progressId] : [],
-              })}
-              {stat("Closed", row?.closed, { state: "closed" })}
-            </div>
+            {stats(m.full_name, row, who)}
           </div>
         ),
       });
@@ -571,6 +681,9 @@ function Dashboard() {
   }, [
     d,
     lk.categories,
+    lk.companies,
+    lk.allCompanies,
+    lk.projects,
     lk.members,
     lk.statuses,
     scope,
@@ -593,6 +706,8 @@ function Dashboard() {
         prefs.dashLayout,
         defaultOrder({
           kpis: ids.filter((i) => i.startsWith("kpi:")),
+          companies: ids.filter((i) => i.startsWith("co:")),
+          projects: ids.filter((i) => i.startsWith("proj:")),
           members: ids.filter((i) => i.startsWith("mem:")),
           categories: ids.filter((i) => i.startsWith("cat:")),
           attention: ids.filter((i) => i.startsWith("att:")),

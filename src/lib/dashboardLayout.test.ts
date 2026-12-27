@@ -33,11 +33,26 @@ describe("dashboard layout", () => {
     expect(defaultSize("ageing").w).toBe(GRID_COLS);
   });
 
-  it("keeps a saved order, drops cards that no longer exist and appends new ones", () => {
+  it("keeps a saved order, drops cards that no longer exist and puts new ones next to their neighbours", () => {
     const saved = { order: ["cat:b", "gone", "kpi:open", "cat:b"], sizes: {} };
     const l = mergeLayout(saved, ids);
-    expect(l.order).toEqual(["cat:b", "kpi:open", "kpi:overdue", "cat:a", "ageing", "att:overdue"]);
-    expect(Object.keys(l.sizes).sort()).toEqual([...ids].sort());
+    expect(l.order).toEqual(["cat:b", "ageing", "att:overdue", "kpi:open", "kpi:overdue", "cat:a"]);
+  });
+
+  it("puts company and project cards after the KPIs of a layout saved before they existed", () => {
+    const now = defaultOrder({
+      kpis: ["kpi:open", "kpi:overdue"],
+      companies: ["co:1", "co:2"],
+      projects: ["proj:1"],
+      categories: ["cat:a", "cat:b"],
+      attention: ["att:overdue"],
+    });
+    const l = mergeLayout({ order: ids, sizes: {} }, now);
+    expect(l.order).toEqual(now);
+    expect(kindOf("co:1")).toBe("company");
+    expect(kindOf("proj:1")).toBe("project");
+    expect(l.sizes["proj:1"]).toEqual({ w: 8, h: null });
+    expect(Object.keys(l.sizes).sort()).toEqual([...now].sort());
   });
 
   it("clamps saved sizes to what the card allows", () => {
