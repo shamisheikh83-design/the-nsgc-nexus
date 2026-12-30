@@ -131,6 +131,7 @@ function People() {
           { value: "departments", label: "Departments" },
           { value: "groups", label: "My groups" },
         ]}
+        className="whitespace-nowrap max-md:flex max-md:[&>button]:flex-auto max-md:[&>button]:px-1"
       />
       {tab === "team" && (
         <Listing q={team} empty="No team members yet. Add them in Settings.">

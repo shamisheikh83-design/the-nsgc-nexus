@@ -267,42 +267,45 @@ function Item({ v, group }: { v: Row; group: Row[] }) {
           Play
         </Button>
       )}
-      {v.english === null && scope?.role !== "guest" && <TranscribeButton v={v} />}
-      {mine && scope?.role !== "guest" && (
-        <Button variant="ghost" size="sm" onClick={() => setAdding([])}>
-          <Send />
-          {sent.length ? "Send to more" : "Send"}
-        </Button>
-      )}
-      {canCreateTasks(scope) && v.english === null && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() =>
-            act.newTask({
-              source: "voice",
-              onCreated: (code) =>
-                void run((sb) =>
-                  sb.rpc("voice_task_made", { p_id: v.id, p_draft: null, p_code: code }),
-                ),
-            })
+      {/* on a phone the actions keep one line of their own, with delete at its end */}
+      <div className="flex items-center gap-3 max-md:w-full max-md:flex-wrap max-md:gap-0.5 max-md:[&>button]:px-2 max-[380px]:[&>button]:gap-1 max-[380px]:[&>button]:px-1.5 max-[380px]:gap-0 max-[380px]:[&>button+button]:px-1 max-md:[&>button:last-child]:ml-auto">
+        {v.english === null && scope?.role !== "guest" && <TranscribeButton v={v} />}
+        {mine && scope?.role !== "guest" && (
+          <Button variant="ghost" size="sm" onClick={() => setAdding([])}>
+            <Send />
+            {sent.length ? "Send to more" : "Send"}
+          </Button>
+        )}
+        {canCreateTasks(scope) && v.english === null && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() =>
+              act.newTask({
+                source: "voice",
+                onCreated: (code) =>
+                  void run((sb) =>
+                    sb.rpc("voice_task_made", { p_id: v.id, p_draft: null, p_code: code }),
+                  ),
+              })
+            }
+          >
+            <Plus />
+            Task
+          </Button>
+        )}
+        <ConfirmDelete
+          what="this message from your list"
+          onConfirm={() =>
+            void run(async (sb) => {
+              const all = await Promise.all(
+                group.map((g) => sb.rpc("voice_action", { p_id: g.id, p_action: "remove" })),
+              );
+              return all.find((x) => x.error) ?? all[0]!;
+            }, "Removed")
           }
-        >
-          <Plus />
-          Task
-        </Button>
-      )}
-      <ConfirmDelete
-        what="this message from your list"
-        onConfirm={() =>
-          void run(async (sb) => {
-            const all = await Promise.all(
-              group.map((g) => sb.rpc("voice_action", { p_id: g.id, p_action: "remove" })),
-            );
-            return all.find((x) => x.error) ?? all[0]!;
-          }, "Removed")
-        }
-      />
+        />
+      </div>
       {v.english !== null && <VoiceText v={v} />}
       <Dialog open={adding !== null} onOpenChange={(o) => !o && setAdding(null)}>
         <DialogContent>
