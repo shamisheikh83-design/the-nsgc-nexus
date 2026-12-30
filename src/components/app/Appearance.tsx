@@ -633,7 +633,7 @@ export function AppearancePanel() {
               </div>
               <p className="meta mt-1">
                 Dark mode uses your chosen dark theme; switching it off returns to your chosen light
-                theme. You can also flip it from the navigation panel, next to your name.
+                theme. You can also flip it from the menu under the app name.
               </p>
             </div>
             <ThemeGrid

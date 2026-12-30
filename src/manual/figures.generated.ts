@@ -18,7 +18,7 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 3,
-        label: "**Move panel**: dock the panel left, right, top or bottom",
+        label: "**App menu**: your name, move tool bar, dark mode, full screen and Sign out",
       },
       {
         n: 4,
@@ -27,10 +27,6 @@ export const FIGURES: Record<string, Figure> = {
       {
         n: 5,
         label: "**Quick Add** puts a one-line task in the list",
-      },
-      {
-        n: 6,
-        label: "**Dark mode** switch, your name and role, and Sign out",
       },
     ],
   },
@@ -67,7 +63,36 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 7,
-        label: "Your name, your functional role and App Control role",
+        label: "Click the icon and name for the **app menu**",
+      },
+    ],
+  },
+  "m-app-menu": {
+    id: "m-app-menu",
+    file: "m-app-menu.jpg",
+    alt: "The app menu under the app icon and name",
+    w: 520,
+    h: 330,
+    callouts: [
+      {
+        n: 1,
+        label: "Click the **app icon and name**",
+      },
+      {
+        n: 2,
+        label: "Your functional role and App Control role",
+      },
+      {
+        n: 3,
+        label: "**Move tool bar**: left, right, top or bottom",
+      },
+      {
+        n: 4,
+        label: "**Dark mode** and **Full screen**",
+      },
+      {
+        n: 5,
+        label: "**Sign out**",
       },
     ],
   },
@@ -80,7 +105,8 @@ export const FIGURES: Record<string, Figure> = {
     callouts: [
       {
         n: 1,
-        label: "The panel as a bar: pages, categories menu, New Task, dark mode, move, your name",
+        label:
+          "The panel as a bar: pages, categories menu, New Task. Click the app name for its menu",
       },
     ],
   },
@@ -118,8 +144,7 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 2,
-        label:
-          "Every other page, from Projects to Settings. Scroll down for these, **dark mode** and **Sign out**",
+        label: "Every other page, from Projects to Settings. Scroll down to see all",
       },
     ],
   },
@@ -1222,7 +1247,7 @@ export const FIGURES: Record<string, Figure> = {
       {
         n: 1,
         label:
-          "The dark mode switch is under your name; Settings, Appearance picks which dark theme",
+          "The dark mode switch is in the app menu; Settings, Appearance picks which dark theme",
       },
     ],
   },

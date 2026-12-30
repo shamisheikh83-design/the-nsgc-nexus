@@ -431,7 +431,11 @@ export const TUTORIAL: Chapter[] = [
             d: "Here: Lagoon Teal theme, Fedora icons, panel on the right.",
             fig: "t-personalize-2",
           },
-          { t: "Switch to dark mode", d: "Use the switch under your name.", fig: "t-dark" },
+          {
+            t: "Switch to dark mode",
+            d: "Click the app icon and name, then use the switch.",
+            fig: "t-dark",
+          },
         ],
       },
       {
@@ -470,7 +474,7 @@ export const TUTORIAL: Chapter[] = [
           },
           {
             t: "Everything else",
-            d: "**More** in the bottom bar opens categories, Projects, Team, Voice and the other pages, Planner & Checks, Reports, Settings, dark mode and Sign out.",
+            d: "**More** in the bottom bar opens categories, Projects, Team, Voice and the other pages, Planner & Checks, Reports and Settings. Dark mode and Sign out are under the app name at the top.",
             fig: "m-mobile-more",
           },
         ],

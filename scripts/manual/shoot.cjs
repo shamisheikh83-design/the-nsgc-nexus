@@ -440,7 +440,10 @@ fig(
     callouts: [
       ["**Navigation panel**: every page is one click away", R.css('aside[aria-label="Primary"]')],
       ["**New Task** opens the New Task window", R.btn("New Task", { exact: true })],
-      ["**Move panel**: dock the panel left, right, top or bottom", R.btn("Move navigation panel")],
+      [
+        "**App menu**: your name, move tool bar, dark mode, full screen and Sign out",
+        R.css('aside[aria-label="Primary"] button[aria-label="The NSGC Nexus menu"]'),
+      ],
       [
         "**Global search**: press `/` anywhere to search every task you can see",
         R.css("#global-search"),
@@ -449,13 +452,13 @@ fig(
         "**Quick Add** puts a one-line task in the list",
         (p) => p.getByRole("button", { name: "Quick Add" }).first(),
       ],
-      [
-        "**Dark mode** switch, your name and role, and Sign out",
-        R.css('aside[aria-label="Primary"] label'),
-      ],
     ],
   },
 );
+const openAppMenu = async (p) => {
+  await p.locator('aside button[aria-label="The NSGC Nexus menu"]').click();
+  await settle(p, 500);
+};
 fig("m-panel", "The navigation panel", {
   clip: { x: 0, y: 0, width: 260, height: 900 },
   prep: go("/", (p) => p.locator('[data-card="ageing"]').waitFor()),
@@ -473,9 +476,26 @@ fig("m-panel", "The navigation panel", {
       R.css('aside[aria-label="Primary"] a[aria-label="Projects"]'),
     ],
     [
-      "Your name, your functional role and App Control role",
-      R.css('aside[aria-label="Primary"] .meta'),
+      "Click the icon and name for the **app menu**",
+      R.css('aside button[aria-label="The NSGC Nexus menu"]'),
     ],
+  ],
+});
+fig("m-app-menu", "The app menu under the app icon and name", {
+  clip: { x: 0, y: 0, width: 520, height: 330 },
+  prep: chain(
+    go("/", (p) => p.locator('[data-card="ageing"]').waitFor()),
+    openAppMenu,
+  ),
+  callouts: [
+    ["Click the **app icon and name**", R.css('aside button[aria-label="The NSGC Nexus menu"]')],
+    ["Your functional role and App Control role", R.css('[aria-label="App menu"] .meta')],
+    [
+      "**Move tool bar**: left, right, top or bottom",
+      R.css('[aria-label="App menu"] [role="radiogroup"]'),
+    ],
+    ["**Dark mode** and **Full screen**", R.css('[aria-label="App menu"] label >> nth=0')],
+    ["**Sign out**", R.btn("Sign out")],
   ],
 });
 fig("m-dock-top", "The navigation panel docked to the top of the screen", {
@@ -492,7 +512,7 @@ fig("m-dock-top", "The navigation panel docked to the top of the screen", {
   ),
   callouts: [
     [
-      "The panel as a bar: pages, categories menu, New Task, dark mode, move, your name",
+      "The panel as a bar: pages, categories menu, New Task. Click the app name for its menu",
       R.css('aside[aria-label="Primary"]'),
     ],
   ],
@@ -520,7 +540,7 @@ fig("m-mobile-more", "The More sheet on a phone", {
   callouts: [
     ["Categories", (p) => p.getByRole("dialog").getByText("Categories", { exact: true }).first()],
     [
-      "Every other page, from Projects to Settings. Scroll down for these, **dark mode** and **Sign out**",
+      "Every other page, from Projects to Settings. Scroll down to see all",
       R.btn("Projects", { exact: true }),
     ],
   ],
@@ -1353,11 +1373,12 @@ fig("t-dark", "Dark mode", {
       dock: "left",
     }),
     go("/", (p) => p.locator('[data-card="ageing"]').waitFor()),
+    openAppMenu,
   ),
   callouts: [
     [
-      "The dark mode switch is under your name; Settings, Appearance picks which dark theme",
-      R.css('aside[aria-label="Primary"] label'),
+      "The dark mode switch is in the app menu; Settings, Appearance picks which dark theme",
+      R.css('[aria-label="App menu"] label >> nth=0'),
     ],
   ],
 });

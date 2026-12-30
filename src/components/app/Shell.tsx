@@ -38,14 +38,6 @@ import { useInstall } from "@/lib/pwa";
 import { accessLabel, canCreateTasks, roleLabel } from "@/lib/types";
 import { STATIC_HOST } from "@/lib/base";
 import { DOCKS, setDock, useAppearance, type Dock } from "@/lib/appearance";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLookups, useSession } from "@/lib/session";
 import { getDB } from "@/lib/store";
@@ -307,33 +299,88 @@ function NavItem({
   );
 }
 
-/** Move the navigation panel to any side of the screen. */
-export function DockMenu({ className }: { className?: string }) {
-  const a = useAppearance();
+/** The app's icon and name: a click opens who is signed in, the panel position, dark mode, full screen and Sign out. */
+function AppMenu({ small, side = "bottom" }: { small?: boolean; side?: "top" | "bottom" }) {
+  const { member, signOut } = useSession();
+  const { dock } = useAppearance();
+  const [open, setOpen] = useState(false);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="The NSGC Nexus menu"
+          title="Open the app menu"
+          className="flex shrink-0 items-center gap-1 rounded-lg p-1 hover:bg-sidebar-accent/60 max-md:min-h-11"
+        >
+          <Logo small={small} size={28} />
+          {!small && (
+            <ChevronDown
+              className={cn("size-4 text-slate transition-transform", open && "rotate-180")}
+            />
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        side={side}
+        collisionPadding={8}
+        aria-label="App menu"
+        className="side-scope w-64 bg-sidebar p-3 text-sidebar-foreground"
+      >
+        {member && (
+          <div className="flex items-center gap-2.5 border-b border-sidebar-border pb-3">
+            <Avatar name={member.full_name} size={36} />
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-[14px] font-medium">{member.full_name}</p>
+              <p className="meta">
+                {roleLabel(member.role)} · {accessLabel(member.access)}
+              </p>
+            </div>
+          </div>
+        )}
+        {/* a phone always has its bar at the bottom, so there is nothing to move there */}
+        <div className="border-b border-sidebar-border py-2.5 max-md:hidden">
+          <p id="dock-label" className="mb-1.5 flex items-center gap-2 text-[12px] font-medium">
+            <Move className="size-4" />
+            Move tool bar
+          </p>
+          <div role="radiogroup" aria-labelledby="dock-label" className="grid grid-cols-4 gap-1">
+            {DOCKS.map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="radio"
+                aria-checked={dock === d}
+                onClick={() => {
+                  setOpen(false);
+                  setDock(d);
+                }}
+                className={cn(
+                  "h-8 rounded-md border border-sidebar-border text-[12px] font-medium hover:bg-sidebar-accent/60",
+                  dock === d &&
+                    "border-primary bg-primary text-primary-foreground hover:bg-primary",
+                )}
+              >
+                {DOCK_LABEL[d]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 border-b border-sidebar-border py-1.5">
+          <DarkModeSwitch small />
+          <FullscreenSwitch small />
+        </div>
         <Button
           variant="ghost"
-          size="icon"
-          aria-label="Move navigation panel"
-          title="Move panel"
-          className={cn("size-8", className)}
+          onClick={signOut}
+          className="mt-1.5 w-full justify-start px-2 max-md:min-h-11"
         >
-          <Move />
+          <LogOut />
+          Sign out
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-44">
-        <DropdownMenuLabel>Dock panel</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={a.dock} onValueChange={(v) => setDock(v as Dock)}>
-          {DOCKS.map((d) => (
-            <DropdownMenuRadioItem key={d} value={d}>
-              {DOCK_LABEL[d]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -413,7 +460,7 @@ function Sidebar({
   collapsed: boolean;
   setCollapsed: (c: boolean) => void;
 }) {
-  const { member, signOut, scope } = useSession();
+  const { scope } = useSession();
   const act = useActions();
   const overdue = useMyOverdue();
   const { dock } = useAppearance();
@@ -433,7 +480,7 @@ function Sidebar({
         )}
         aria-label="Primary"
       >
-        <Logo size={28} />
+        <AppMenu side={dock === "top" ? "bottom" : "top"} />
         <nav className="mx-1 flex min-w-0 flex-1 items-center overflow-x-auto" aria-label="Main">
           <NavItem to="/" icon={LayoutDashboard} label="Dashboard" collapsed={false} row />
           <NavItem to="/tasks" icon={ListChecks} label="All Tasks" collapsed={false} row />
@@ -497,30 +544,6 @@ function Sidebar({
             <Download />
           </Button>
         )}
-        <DarkModeSwitch compact />
-        <FullscreenSwitch compact />
-        <DockMenu />
-        {member && (
-          <span
-            className="flex shrink-0 items-center gap-2 pl-1"
-            title={`${member.full_name} · ${roleLabel(member.role)}`}
-          >
-            <Avatar name={member.full_name} size={30} />
-            <span className="hidden max-w-28 truncate text-[13px] font-medium 2xl:block">
-              {member.full_name}
-            </span>
-          </span>
-        )}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Sign out"
-          title="Sign out"
-          onClick={signOut}
-          className="size-8"
-        >
-          <LogOut />
-        </Button>
       </aside>
     );
 
@@ -538,13 +561,12 @@ function Sidebar({
       <div
         className={cn(
           "flex h-12 shrink-0 items-center",
-          collapsed ? "justify-center" : "justify-between pl-3 pr-1.5",
+          collapsed ? "justify-center" : "justify-between pl-2 pr-1.5",
         )}
       >
-        <Logo small={collapsed} size={28} />
+        <AppMenu small={collapsed} />
         {!collapsed && (
           <span className="flex items-center">
-            <DockMenu className="size-7" />
             <Button
               variant="ghost"
               size="icon"
@@ -568,7 +590,6 @@ function Sidebar({
           >
             <PanelLeftOpen />
           </Button>
-          <DockMenu />
         </div>
       )}
       <div className={cn("px-3 pb-2", collapsed && "px-2")}>
@@ -645,59 +666,23 @@ function Sidebar({
           )}
         </div>
       )}
-      <div className="border-t border-sidebar-border p-3">
-        <div className={cn("flex items-center gap-2.5", collapsed && "flex-col")}>
-          {member && <Avatar name={member.full_name} size={32} />}
-          {!collapsed && member && (
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium">{member.full_name}</p>
-              <p className="meta">
-                {roleLabel(member.role)} · {accessLabel(member.access)}
-              </p>
-            </div>
-          )}
-          {collapsed && (
-            <>
-              <DarkModeSwitch compact />
-              <FullscreenSwitch compact />
-            </>
-          )}
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Sign out"
-            title="Sign out"
-            onClick={signOut}
-            className="size-8"
-          >
-            <LogOut />
-          </Button>
-        </div>
-        {!collapsed && (
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-sidebar-border pt-1">
-            <DarkModeSwitch small />
-            <FullscreenSwitch small />
-          </div>
-        )}
-      </div>
     </aside>
   );
 }
 
-/** Phones: the app's name on the left and the signed-in person on the right, on every page. */
+/** Phones: the app menu on the left and the signed-in person's initials on the right, on every page. */
 function MobileTop() {
   const { member } = useSession();
   return (
     <div
       data-testid="mobile-top"
-      className="side-scope fixed inset-x-0 top-0 z-30 flex h-[var(--dock-t)] items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 pt-[env(safe-area-inset-top)] text-sidebar-foreground md:hidden print:hidden"
+      className="side-scope fixed inset-x-0 top-0 z-30 flex h-[var(--dock-t)] items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar pl-3 pr-4 pt-[env(safe-area-inset-top)] text-sidebar-foreground md:hidden print:hidden"
     >
-      <Logo size={28} />
+      <AppMenu />
       {member && (
-        <div className="flex min-w-0 items-center gap-2" title={member.full_name}>
-          <span className="truncate text-[13px] font-medium">{member.full_name}</span>
+        <span title={member.full_name}>
           <Avatar name={member.full_name} size={28} />
-        </div>
+        </span>
       )}
     </div>
   );
@@ -707,7 +692,7 @@ function MobileBar() {
   const act = useActions();
   const nav = useNavigate();
   const loc = useLocation();
-  const { signOut, member, scope } = useSession();
+  const { scope } = useSession();
   const lk = useLookups();
   const [more, setMore] = useState(false);
   const pms = usePmsNav();
@@ -837,18 +822,6 @@ function MobileBar() {
                 Screen&rdquo;.
               </p>
             )}
-            <div className="flex flex-wrap items-center justify-between gap-x-4 px-1">
-              <DarkModeSwitch />
-              <FullscreenSwitch />
-            </div>
-            <button
-              type="button"
-              onClick={signOut}
-              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-[14px] hover:bg-light-grey"
-            >
-              <LogOut className="size-5 text-slate" strokeWidth={1.75} />
-              Sign out{member ? ` (${member.full_name})` : ""}
-            </button>
           </div>
         </SheetContent>
       </Sheet>

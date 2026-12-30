@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "2.8.0";
+export const APP_VERSION = "2.9.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,14 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "2.9.0",
+    date: "2026-12-30",
+    notes: [
+      "Click the app icon and name for a menu with your name, Move tool bar, Dark mode, Full screen and Sign out",
+      "These items left the panel, the bar and the phone's More menu, so the pages have more room",
+    ],
+  },
   {
     version: "2.8.0",
     date: "2026-12-30",

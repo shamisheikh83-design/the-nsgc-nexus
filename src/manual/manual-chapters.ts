@@ -113,10 +113,16 @@ export const MANUAL: Chapter[] = [
         k: "note",
         t: "You may see fewer items: a Super User can hide modules for a person. When the panel is docked at the top or bottom, the pages from Projects to Quarantine, and Activity History, are behind one **Manage** button.",
       },
+      { k: "h", t: "The app menu" },
+      {
+        k: "p",
+        t: "Click the **app icon and name** at the top of the panel (on a phone, in the top bar). The menu shows who is signed in, and holds **Move tool bar**, **Dark mode**, **Full screen** and **Sign out**.",
+      },
+      { k: "fig", id: "m-app-menu" },
       { k: "h", t: "Moving the panel to any side" },
       {
         k: "p",
-        t: "Use the **Move navigation panel** button (four arrows) next to the collapse button, or **Settings, Appearance, Navigation panel position**. The panel can be docked **left, right, top or bottom**. At the top and bottom it becomes a bar; **Categories** turns into a menu.",
+        t: "Click the app icon and name and choose a side under **Move tool bar**, or use **Settings, Appearance, Navigation panel position**. The panel can be docked **left, right, top or bottom**. At the top and bottom it becomes a bar; **Categories** turns into a menu.",
       },
       { k: "fig", id: "m-dock-top" },
       {
@@ -126,12 +132,12 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Dark mode" },
       {
         k: "p",
-        t: "The **Dark mode** switch sits under your name. Turning it on uses your chosen dark theme; turning it off returns to your chosen light theme. The choice is saved on this device.",
+        t: "The **Dark mode** switch is in the app menu: click the app icon and name. Turning it on uses your chosen dark theme; turning it off returns to your chosen light theme. The choice is saved on this device.",
       },
       { k: "h", t: "On a phone" },
       {
         k: "p",
-        t: "On a phone a **top bar** on every screen shows the app icon and name on the left and your name on the right. The panel is replaced by a **bottom bar**: **Dashboard**, **Tasks**, a round **+** for a new task (managers and admins), **My Work** (My Projects / Tasks) and **More**, which holds every other page. The panel position setting does not apply on a phone.",
+        t: "On a phone a **top bar** on every screen shows the app icon and name on the left and your initials on the right. Tap the icon and name for the app menu: your name, dark mode, full screen and Sign out. The panel is replaced by a **bottom bar**: **Dashboard**, **Tasks**, a round **+** for a new task (managers and admins), **My Work** (My Projects / Tasks) and **More**, which holds every other page. The panel position setting does not apply on a phone.",
       },
       { k: "fig", id: "m-mobile-dash" },
       { k: "fig", id: "m-mobile-more" },
@@ -562,7 +568,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Full screen" },
       {
         k: "p",
-        t: "The **Full screen** switch sits next to **Dark mode** (navigation panel, menu and Settings, Appearance) and in the corner of the sign-in screen. Press **Esc** to leave. It is hidden on browsers that cannot go full screen, such as iPhone Safari.",
+        t: "The **Full screen** switch sits next to **Dark mode** (in the app menu and in Settings, Appearance) and in the corner of the sign-in screen. Press **Esc** to leave. It is hidden on browsers that cannot go full screen, such as iPhone Safari.",
       },
       { k: "fig", id: "m-appearance-login" },
       { k: "h", t: "Dashboard cards" },
