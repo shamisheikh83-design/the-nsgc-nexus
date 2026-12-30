@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Combobox, DateField, EmptyState, FilterGrid } from "@/components/app/bits";
 import { PageBody, PageHeader } from "@/components/app/Page";
+import { GroupTabs } from "@/components/pms/GroupTabs";
 import { TimelineItem } from "@/components/app/Timeline";
 import { dateInPK, fmtDate, fmtDateTime } from "@/lib/dates";
 import { useFeed } from "@/lib/hooks";
@@ -82,7 +83,7 @@ function Activity() {
   return (
     <>
       <PageHeader
-        title="Activity History"
+        title="Team"
         actions={
           <Button variant="outline" onClick={exportXlsx} disabled={!rows.length}>
             <Download />
@@ -91,6 +92,7 @@ function Activity() {
         }
       />
       <PageBody>
+        <GroupTabs />
         <FilterGrid cols={6}>
           <div className="min-w-0">
             <DateField ariaLabel="From date" placeholder="From" value={from} onChange={setFrom} />

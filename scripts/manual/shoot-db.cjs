@@ -245,11 +245,23 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
     vp: [1440, 1000],
     prep: page("/people", "Marketing manager"),
     callouts: [
-      ["People, Companies, Departments and My groups", (p) => p.getByText("My groups")],
+      ["People, Departments and My groups", (p) => p.getByText("My groups")],
       ["Edit the profile (administrators)", R.btn("Edit Maya Chen")],
       ["**Permissions** (Super Users)", R.btn("Permissions for Maya Chen")],
       ["**Create login** for someone who has none", R.btn("Create login")],
       ["**Reset password** for someone who forgot it", R.btn("Reset password")],
+    ],
+  });
+  db("m-db-companies", "Companies: one card per company", {
+    prep: page("/companies", "Contoso Services"),
+    callouts: [
+      ["**Company** adds one (administrators)", R.btn("Company", { exact: true })],
+      ["Edit or delete the company", R.btn("Edit Northwind Trading")],
+      ["Its projects, and its open, closed and overdue tasks", R.css("dl >> nth=0")],
+      [
+        "Open its **Projects**, **Tasks** or **Tree**",
+        (p) => card("Northwind Trading")(p).getByRole("link", { name: "Projects" }),
+      ],
     ],
   });
   db("m-db-login", "Create login", {

@@ -71,7 +71,7 @@ function ReportDesk() {
   const open = q.data?.find((r) => r.id === openId);
   return (
     <ModulePage
-      title="Written reports"
+      title="Reports"
       module="reports"
       actions={
         scope?.role !== "guest" && (

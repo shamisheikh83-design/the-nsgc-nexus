@@ -1,11 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ConfirmDelete, Listing, ModulePage, Table, usePeople } from "@/components/pms/kit";
 import { RepeatForm } from "@/components/pms/Repeat";
 import { fmtDate } from "@/lib/dates";
-import { Pencil, Plus } from "@/lib/icons";
+import { ArrowLeft, Pencil, Plus } from "@/lib/icons";
 import { deleteRow, repeatText, upsertRow, usePms, useSave, type Row } from "@/lib/pms";
 import { useSession } from "@/lib/session";
 import { canCreateTasks } from "@/lib/types";
@@ -28,12 +28,20 @@ function Repeating() {
     <ModulePage
       title="Repeating tasks"
       actions={
-        boss && (
-          <Button variant="outline" onClick={() => setEdit("new")}>
-            <Plus />
-            Repeating task
+        <>
+          <Button variant="outline" asChild>
+            <Link to="/tasks">
+              <ArrowLeft />
+              All Tasks
+            </Link>
           </Button>
-        )
+          {boss && (
+            <Button variant="outline" onClick={() => setEdit("new")}>
+              <Plus />
+              Repeating task
+            </Button>
+          )}
+        </>
       }
     >
       <p className="meta">

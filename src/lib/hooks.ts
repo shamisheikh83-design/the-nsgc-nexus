@@ -103,6 +103,17 @@ export function useDashboard(f: Q.DashFilters) {
     placeholderData: keepPreviousData,
   });
 }
+/** Every task this person may see, with the lists it links to. Feeds the Work Tree and the Companies page. */
+export function useAllTasks() {
+  const qc = useQueryClient();
+  const { scope, be, k, on } = useBe();
+  return useQuery({
+    queryKey: [DATA, "alltasks", ...k],
+    queryFn: () => ctxFor(qc, be, scope!, k),
+    enabled: on,
+    placeholderData: keepPreviousData,
+  });
+}
 export function useCategoryStats(id: string) {
   const qc = useQueryClient();
   const { scope, be, k, on } = useBe();

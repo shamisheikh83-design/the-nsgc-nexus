@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { friendly } from "./backend-supabase";
+import { dropLookupCache, friendly } from "./backend-supabase";
 import { diffDays, startOfMonth, startOfWeek } from "./dates";
 import { useSession } from "./session";
 
@@ -45,6 +45,8 @@ export function useSave() {
       setBusy(true);
       try {
         await must(fn(await pmsClient()));
+        // a company or project just added must be in every list straight away
+        dropLookupCache();
         await Promise.all([
           qc.invalidateQueries({ queryKey: ["pms"] }),
           qc.invalidateQueries({ queryKey: ["data"] }),

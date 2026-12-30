@@ -68,6 +68,7 @@ export function NewTaskPanel({
   const [first, setFirst] = useState(true);
 
   const initial = useMemo<Values>(() => {
+    const project = lk.projects.find((p) => p.id === defaults.projectId);
     const prefs = loadPrefs(member?.id);
     const cat =
       defaults.categoryId ??
@@ -77,8 +78,8 @@ export function NewTaskPanel({
       title: defaults.title ?? "",
       details: defaults.details ?? "",
       category_id: cat ?? "",
-      company_id: defaultCompanyId(lk.companies),
-      project_id: "",
+      company_id: project?.company_id ?? defaults.companyId ?? defaultCompanyId(lk.companies),
+      project_id: project?.id ?? "",
       subtasks: [],
       assigned_to_id: defaults.assignedToId ?? member?.id ?? "",
       priority_id: lk.priorities.find((p) => p.rank === 2)?.id ?? lk.priorities[0]?.id ?? "",
@@ -96,6 +97,8 @@ export function NewTaskPanel({
     defaults.details,
     defaults.dueDate,
     defaults.assignedToId,
+    defaults.projectId,
+    defaults.companyId,
     member?.id,
   ]);
 

@@ -97,6 +97,7 @@ describe("what the manual covers", () => {
     "my checklists",
     "planner & checks",
     "company and project cards",
+    "work tree",
     "transcribe",
     "requests per minute (rpm)",
     "fed thru voice",

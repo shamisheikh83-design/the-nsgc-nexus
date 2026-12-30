@@ -39,15 +39,15 @@ export const FIGURES: Record<string, Figure> = {
     callouts: [
       {
         n: 1,
-        label: "Collapse the panel to icons only",
+        label: "Click the icon and name for the **app menu**",
       },
       {
         n: 2,
-        label: "**Dashboard**: the overview",
+        label: "Collapse the panel to icons only",
       },
       {
         n: 3,
-        label: "**All Tasks**: the master list",
+        label: "**Dashboard**: the overview",
       },
       {
         n: 4,
@@ -55,15 +55,19 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 5,
-        label: "**Categories**: click to expand; numbers are open tasks",
+        label: "**Companies**, and the **Projects** inside them",
       },
       {
         n: 6,
-        label: "**Projects, Team, Voice** and the other team pages. Scroll the panel to see all",
+        label: "**All Tasks**: the master list",
       },
       {
         n: 7,
-        label: "Click the icon and name for the **app menu**",
+        label: "**Categories**: click to open the list",
+      },
+      {
+        n: 8,
+        label: "**Work Tree**: companies, projects and tasks in one picture",
       },
     ],
   },
@@ -144,7 +148,7 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 2,
-        label: "Every other page, from Projects to Settings. Scroll down to see all",
+        label: "Every other page, from Planner & Checks to Settings",
       },
     ],
   },
@@ -581,6 +585,102 @@ export const FIGURES: Record<string, Figure> = {
       {
         n: 2,
         label: "Events grouped by day, newest first",
+      },
+    ],
+  },
+  "m-tree": {
+    id: "m-tree",
+    file: "m-tree.jpg",
+    alt: "Work Tree, Tree view",
+    w: 1440,
+    h: 900,
+    callouts: [
+      {
+        n: 1,
+        label: "The four views",
+      },
+      {
+        n: 2,
+        label: "Open or close every branch; **Options**",
+      },
+      {
+        n: 3,
+        label: "Filters",
+      },
+      {
+        n: 4,
+        label: "A **company**, with closed tasks out of all its tasks",
+      },
+      {
+        n: 5,
+        label: "A **project** inside it",
+      },
+      {
+        n: 6,
+        label: "New task in this project",
+      },
+      {
+        n: 7,
+        label: "A **task**: click to open it",
+      },
+    ],
+  },
+  "m-tree-chart": {
+    id: "m-tree-chart",
+    file: "m-tree-chart.jpg",
+    alt: "Work Tree, Flow chart",
+    w: 1440,
+    h: 900,
+    callouts: [
+      {
+        n: 1,
+        label: "A **company**; click a box to close its branch",
+      },
+      {
+        n: 2,
+        label: "Its **projects**",
+      },
+      {
+        n: 3,
+        label: "Their **tasks**; click one to open it",
+      },
+    ],
+  },
+  "m-tree-steps": {
+    id: "m-tree-steps",
+    file: "m-tree-steps.jpg",
+    alt: "Work Tree, Steps",
+    w: 1440,
+    h: 900,
+    callouts: [
+      {
+        n: 1,
+        label: "One block per **project**, with its company",
+      },
+      {
+        n: 2,
+        label: "Tasks move from left to right",
+      },
+      {
+        n: 3,
+        label: "Finished tasks",
+      },
+    ],
+  },
+  "m-tree-timeline": {
+    id: "m-tree-timeline",
+    file: "m-tree-timeline.jpg",
+    alt: "Work Tree, Timeline",
+    w: 1440,
+    h: 900,
+    callouts: [
+      {
+        n: 1,
+        label: "Dates",
+      },
+      {
+        n: 2,
+        label: "A bar runs from the raised date to the due or closing date",
       },
     ],
   },
@@ -1460,7 +1560,7 @@ export const FIGURES: Record<string, Figure> = {
     callouts: [
       {
         n: 1,
-        label: "People, Companies, Departments and My groups",
+        label: "People, Departments and My groups",
       },
       {
         n: 2,
@@ -1477,6 +1577,31 @@ export const FIGURES: Record<string, Figure> = {
       {
         n: 5,
         label: "**Reset password** for someone who forgot it",
+      },
+    ],
+  },
+  "m-db-companies": {
+    id: "m-db-companies",
+    file: "m-db-companies.jpg",
+    alt: "Companies: one card per company",
+    w: 1440,
+    h: 720,
+    callouts: [
+      {
+        n: 1,
+        label: "**Company** adds one (administrators)",
+      },
+      {
+        n: 2,
+        label: "Edit or delete the company",
+      },
+      {
+        n: 3,
+        label: "Its projects, and its open, closed and overdue tasks",
+      },
+      {
+        n: 4,
+        label: "Open its **Projects**, **Tasks** or **Tree**",
       },
     ],
   },

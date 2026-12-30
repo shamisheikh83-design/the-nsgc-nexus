@@ -1,9 +1,15 @@
 import {
-  AlertTriangle,
-  FileText,
+  BarChart3,
+  Building2,
+  CalendarDays,
+  CheckSquare,
+  FolderKanban,
+  LayoutDashboard,
   LayoutGrid,
+  ListChecks,
+  ListTree,
   Megaphone,
-  RotateCcw,
+  Settings,
   ShieldCheck,
   Users,
   type IconComponent,
@@ -12,18 +18,28 @@ import { useHiddenModules, type ModuleKey } from "@/lib/pms";
 import { useSession } from "@/lib/session";
 import type { Role } from "@/lib/types";
 
-interface Entry {
+export interface MenuEntry {
   to: string;
   label: string;
   icon: IconComponent;
   module?: ModuleKey;
   tiers?: Role[];
+  /** pages opened from a button on this one: the menu item stays lit there */
+  also?: string[];
+  /** shown as a list that opens and closes */
+  list?: "categories";
 }
-const ENTRIES: Entry[] = [
-  { to: "/projects", label: "Projects", icon: LayoutGrid },
-  { to: "/repeating", label: "Repeating tasks", icon: RotateCcw, tiers: ["admin", "manager"] },
-  { to: "/people", label: "Team", icon: Users },
-  { to: "/report-desk", label: "Written reports", icon: FileText, module: "reports" },
+/** The menu, in its order on every panel position and on a phone. */
+export const MENU: MenuEntry[] = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/my-tasks", label: "My Projects / Tasks", icon: CheckSquare },
+  { to: "/planner", label: "Planner & Checks", icon: CalendarDays },
+  { to: "/companies", label: "Companies", icon: Building2 },
+  { to: "/projects", label: "Projects", icon: LayoutGrid, also: ["/quarantine", "/time"] },
+  { to: "/tasks", label: "All Tasks", icon: ListChecks, also: ["/repeating"] },
+  { to: "/voice", label: "Voice", icon: Megaphone, module: "voice" },
+  { to: "/categories", label: "Categories", icon: FolderKanban, list: "categories" },
+  { to: "/tree", label: "Work Tree", icon: ListTree },
   {
     to: "/reviews",
     label: "Management reviews",
@@ -31,8 +47,9 @@ const ENTRIES: Entry[] = [
     module: "reviews",
     tiers: ["admin", "manager"],
   },
-  { to: "/voice", label: "Voice", icon: Megaphone, module: "voice" },
-  { to: "/quarantine", label: "Quarantine", icon: AlertTriangle, tiers: ["admin"] },
+  { to: "/people", label: "Team", icon: Users },
+  { to: "/reports", label: "Reports", icon: BarChart3 },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 /** Pages that share one menu item: each is a tab, and the menu opens the first. */
 export const PAGE_GROUPS: {
@@ -45,6 +62,7 @@ export const PAGE_GROUPS: {
       { to: "/people", label: "People & groups" },
       { to: "/attendance", label: "Attendance", module: "attendance" },
       { to: "/evaluations", label: "Evaluations", module: "evaluations" },
+      { to: "/activity", label: "Activity History" },
     ],
   },
   {
@@ -55,15 +73,32 @@ export const PAGE_GROUPS: {
       { to: "/checklists", label: "Checklists", module: "checklists" },
     ],
   },
+  {
+    label: "Reports",
+    tabs: [
+      { to: "/reports", label: "Charts & tables" },
+      { to: "/report-desk", label: "Written reports", module: "reports" },
+    ],
+  },
 ];
+const clean = (path: string) => path.replace(/(.)\/$/, "$1");
 export const groupOf = (path: string) =>
-  PAGE_GROUPS.find((g) => g.tabs.some((t) => t.to === path.replace(/(.)\/$/, "$1")));
+  PAGE_GROUPS.find((g) => g.tabs.some((t) => t.to === clean(path)));
 
-/** The PMS pages this person can open. */
-export function usePmsNav(): Entry[] {
+/** Is this menu item the one for the page now open? */
+export function isActive(e: Pick<MenuEntry, "to" | "also">, pathname: string): boolean {
+  const at = clean(pathname);
+  if (e.to === "/") return at === "/";
+  const under = (to: string) => at === to || at.startsWith(to + "/");
+  const group = groupOf(e.to);
+  return under(e.to) || !!e.also?.some(under) || (!!group && groupOf(at) === group);
+}
+
+/** The menu items this person can open. */
+export function useMenu(): MenuEntry[] {
   const { scope } = useSession();
   const hidden = useHiddenModules();
-  return ENTRIES.filter(
+  return MENU.filter(
     (e) =>
       (!e.module || !hidden.has(e.module)) &&
       (!e.tiers || (!!scope && e.tiers.includes(scope.role))),

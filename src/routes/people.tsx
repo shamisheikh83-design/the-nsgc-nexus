@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -22,16 +21,7 @@ import {
 } from "@/components/pms/kit";
 import { LoginDialog } from "@/components/pms/Login";
 import { Key, Pencil, Plus } from "@/lib/icons";
-import {
-  deleteRow,
-  MODULES,
-  one,
-  upsertRow,
-  useMayDelete,
-  usePms,
-  useSave,
-  type Row,
-} from "@/lib/pms";
+import { deleteRow, MODULES, one, upsertRow, usePms, useSave, type Row } from "@/lib/pms";
 import { useLookups, useSession } from "@/lib/session";
 import { accessLabel, isAdminTier, roleLabel } from "@/lib/types";
 
@@ -44,17 +34,12 @@ function People() {
   const { scope } = useSession();
   const people = usePeople();
   const { run, busy } = useSave();
-  const [tab, setTab] = useState<"team" | "companies" | "departments" | "groups">("team");
+  const [tab, setTab] = useState<"team" | "departments" | "groups">("team");
   const [person, setPerson] = useState<Row | null>(null);
   const [perms, setPerms] = useState<Row | null>(null);
   const [login, setLogin] = useState<Row | null>(null);
   const [dep, setDep] = useState<Row | "new" | null>(null);
   const [grp, setGrp] = useState<Row | "new" | null>(null);
-  const [co, setCo] = useState<Row | "new" | null>(null);
-  const mayDelete = useMayDelete();
-  const companies = usePms(["companies"], (sb) =>
-    sb.from("companies").select("*").order("sort_order").order("name"),
-  );
   const admin = isAdminTier(scope);
   const team = usePms(["team"], (sb) =>
     sb
@@ -104,12 +89,7 @@ function People() {
     <ModulePage
       title="Team"
       actions={
-        tab === "companies" && admin ? (
-          <Button variant="outline" onClick={() => setCo("new")}>
-            <Plus />
-            Company
-          </Button>
-        ) : tab === "departments" && admin ? (
+        tab === "departments" && admin ? (
           <Button variant="outline" onClick={() => setDep("new")}>
             <Plus />
             Department
@@ -127,7 +107,6 @@ function People() {
         onChange={setTab}
         options={[
           { value: "team", label: "People" },
-          { value: "companies", label: "Companies" },
           { value: "departments", label: "Departments" },
           { value: "groups", label: "My groups" },
         ]}
@@ -135,7 +114,7 @@ function People() {
       />
       {tab === "team" && (
         <Listing q={team} empty="No team members yet. Add them in Settings.">
-          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {(team.data ?? []).map((m) => (
               <li
                 key={m.id}
@@ -202,63 +181,6 @@ function People() {
                       {m.user_id ? "Reset password" : "Create login"}
                     </Button>
                   </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Listing>
-      )}
-      {tab === "companies" && (
-        <Listing q={companies} empty="No companies yet.">
-          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {(companies.data ?? []).map((c) => (
-              <li
-                key={c.id}
-                className="card-surface space-y-2 p-4"
-                style={{ borderLeft: `3px solid ${String(c.color)}` }}
-              >
-                <div className="flex items-start gap-3">
-                  {!!c.logo_url && (
-                    <img
-                      src={String(c.logo_url)}
-                      alt=""
-                      className="size-10 rounded object-contain"
-                    />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-[14.5px] font-semibold">{String(c.name)}</h2>
-                    <p className="meta">
-                      {[
-                        c.short_code,
-                        c.is_default ? "Default" : null,
-                        c.is_active ? null : "Inactive",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  {admin && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Edit ${c.name}`}
-                      onClick={() => setCo(c)}
-                    >
-                      <Pencil />
-                    </Button>
-                  )}
-                  {(admin || mayDelete("companies")) && (
-                    <ConfirmDelete
-                      what={String(c.name)}
-                      onConfirm={() => void run(deleteRow("companies", c.id), "Company deleted")}
-                    />
-                  )}
-                </div>
-                <p className="text-[13px]">
-                  <span className="meta">{String(c.head_role)}</span> {people.name(c.head_id)}
-                </p>
-                {!!c.description && (
-                  <p className="text-[13px] text-slate">{String(c.description)}</p>
                 )}
               </li>
             ))}
@@ -348,43 +270,6 @@ function People() {
             "Profile saved",
           )
         }
-      />
-      <FormDialog
-        open={!!co}
-        onClose={() => setCo(null)}
-        title="Company"
-        busy={busy}
-        fields={[
-          { key: "name", label: "Name", required: true },
-          { key: "short_code", label: "Short code" },
-          {
-            key: "head_role",
-            label: "Head's title",
-            type: "select",
-            required: true,
-            options: ["Managing Director", "Chief Executive Officer"],
-          },
-          { key: "head_id", label: "Head", type: "member" },
-          { key: "color", label: "Colour", type: "color", required: true },
-          { key: "is_active", label: "Active", type: "bool" },
-          { key: "logo_url", label: "Logo web address (https)", wide: true },
-          { key: "description", label: "Description", type: "textarea" },
-        ]}
-        initial={
-          co && co !== "new"
-            ? co
-            : { head_role: "Managing Director", color: "#344b68", is_active: true }
-        }
-        onSave={(v) => {
-          if (v.logo_url && !/^https:\/\//.test(String(v.logo_url))) {
-            toast.error("The logo address must start with https://");
-            return Promise.resolve(false);
-          }
-          return run(
-            upsertRow("companies", v, co && co !== "new" ? co.id : undefined),
-            "Company saved",
-          );
-        }}
       />
       <FormDialog
         open={!!dep}

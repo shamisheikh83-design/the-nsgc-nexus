@@ -474,7 +474,7 @@ export const TUTORIAL: Chapter[] = [
           },
           {
             t: "Everything else",
-            d: "**More** in the bottom bar opens categories, Projects, Team, Voice and the other pages, Planner & Checks, Reports and Settings. Dark mode and Sign out are under the app name at the top.",
+            d: "**More** in the bottom bar opens every other page, from Planner & Checks to Settings. Dark mode and Sign out are under the app name at the top.",
             fig: "m-mobile-more",
           },
         ],

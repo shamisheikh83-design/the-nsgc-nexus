@@ -43,7 +43,17 @@ export function friendly(e: PostgrestError | { message: string; code?: string })
     return "You don't have permission to do that.";
   if (e.code === "23505")
     return /task_code/.test(m) ? "That Task ID already exists." : "That already exists.";
-  if (e.code === "23503") return "That is still in use by other records.";
+  if (e.code === "23503") {
+    if (/projects_company_id/.test(m))
+      return "This company still has projects. Delete them, or move them to another company, first.";
+    if (/tasks_company_id/.test(m))
+      return "This company still has tasks. Delete them, or move them to another company, first.";
+    if (/tasks_project_id/.test(m))
+      return "This project still has tasks. Delete them, or move them to another project, first.";
+    if (/task_series_(company|project)_id/.test(m))
+      return "A repeating task still uses this. Change or delete the repeating task first.";
+    return "That is still in use by other records.";
+  }
   if (e.code === "PGRST205" || e.code === "42P01")
     return "The database isn't set up yet. Ask Lovable to apply docs/database/schema.sql.";
   return m;
@@ -88,7 +98,8 @@ const cachedLookups = () => {
   if (!lkCache || Date.now() - lkCache.at > 3000) lkCache = { at: Date.now(), v: lookups() };
   return lkCache.v;
 };
-const dropLookupCache = () => {
+/** Forget the companies, projects and people read a moment ago: call after changing any of them. */
+export const dropLookupCache = () => {
   lkCache = null;
 };
 

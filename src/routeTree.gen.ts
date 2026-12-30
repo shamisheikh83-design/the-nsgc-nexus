@@ -14,6 +14,7 @@ import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as AttendanceRouteImport } from './routes/attendance'
 import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChecklistsRouteImport } from './routes/checklists'
+import { Route as CompaniesRouteImport } from './routes/companies'
 import { Route as EvaluationsRouteImport } from './routes/evaluations'
 import { Route as MyTasksRouteImport } from './routes/my-tasks'
 import { Route as PeopleRouteImport } from './routes/people'
@@ -27,6 +28,7 @@ import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TimeRouteImport } from './routes/time'
+import { Route as TreeRouteImport } from './routes/tree'
 import { Route as VoiceRouteImport } from './routes/voice'
 import { Route as CategoriesIndexRouteImport } from './routes/categories.index'
 import { Route as CategoriesIdRouteImport } from './routes/categories.$id'
@@ -57,6 +59,11 @@ const CalendarRoute = CalendarRouteImport.update({
 const ChecklistsRoute = ChecklistsRouteImport.update({
   id: '/checklists',
   path: '/checklists',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompaniesRoute = CompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EvaluationsRoute = EvaluationsRouteImport.update({
@@ -124,6 +131,11 @@ const TimeRoute = TimeRouteImport.update({
   path: '/time',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TreeRoute = TreeRouteImport.update({
+  id: '/tree',
+  path: '/tree',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VoiceRoute = VoiceRouteImport.update({
   id: '/voice',
   path: '/voice',
@@ -161,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/attendance': typeof AttendanceRoute
   '/calendar': typeof CalendarRoute
   '/checklists': typeof ChecklistsRoute
+  '/companies': typeof CompaniesRoute
   '/evaluations': typeof EvaluationsRoute
   '/my-tasks': typeof MyTasksRoute
   '/people': typeof PeopleRoute
@@ -174,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/tasks': typeof TasksRouteWithChildren
   '/time': typeof TimeRoute
+  '/tree': typeof TreeRoute
   '/voice': typeof VoiceRoute
   '/categories/$id': typeof CategoriesIdRoute
   '/tasks/$code': typeof TasksCodeRoute
@@ -187,6 +201,7 @@ export interface FileRoutesByTo {
   '/attendance': typeof AttendanceRoute
   '/calendar': typeof CalendarRoute
   '/checklists': typeof ChecklistsRoute
+  '/companies': typeof CompaniesRoute
   '/evaluations': typeof EvaluationsRoute
   '/my-tasks': typeof MyTasksRoute
   '/people': typeof PeopleRoute
@@ -199,6 +214,7 @@ export interface FileRoutesByTo {
   '/reviews': typeof ReviewsRoute
   '/settings': typeof SettingsRoute
   '/time': typeof TimeRoute
+  '/tree': typeof TreeRoute
   '/voice': typeof VoiceRoute
   '/categories/$id': typeof CategoriesIdRoute
   '/tasks/$code': typeof TasksCodeRoute
@@ -213,6 +229,7 @@ export interface FileRoutesById {
   '/attendance': typeof AttendanceRoute
   '/calendar': typeof CalendarRoute
   '/checklists': typeof ChecklistsRoute
+  '/companies': typeof CompaniesRoute
   '/evaluations': typeof EvaluationsRoute
   '/my-tasks': typeof MyTasksRoute
   '/people': typeof PeopleRoute
@@ -226,6 +243,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/tasks': typeof TasksRouteWithChildren
   '/time': typeof TimeRoute
+  '/tree': typeof TreeRoute
   '/voice': typeof VoiceRoute
   '/categories/$id': typeof CategoriesIdRoute
   '/tasks/$code': typeof TasksCodeRoute
@@ -241,6 +259,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/calendar'
     | '/checklists'
+    | '/companies'
     | '/evaluations'
     | '/my-tasks'
     | '/people'
@@ -254,6 +273,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tasks'
     | '/time'
+    | '/tree'
     | '/voice'
     | '/categories/$id'
     | '/tasks/$code'
@@ -267,6 +287,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/calendar'
     | '/checklists'
+    | '/companies'
     | '/evaluations'
     | '/my-tasks'
     | '/people'
@@ -279,6 +300,7 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/settings'
     | '/time'
+    | '/tree'
     | '/voice'
     | '/categories/$id'
     | '/tasks/$code'
@@ -292,6 +314,7 @@ export interface FileRouteTypes {
     | '/attendance'
     | '/calendar'
     | '/checklists'
+    | '/companies'
     | '/evaluations'
     | '/my-tasks'
     | '/people'
@@ -305,6 +328,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/tasks'
     | '/time'
+    | '/tree'
     | '/voice'
     | '/categories/$id'
     | '/tasks/$code'
@@ -319,6 +343,7 @@ export interface RootRouteChildren {
   AttendanceRoute: typeof AttendanceRoute
   CalendarRoute: typeof CalendarRoute
   ChecklistsRoute: typeof ChecklistsRoute
+  CompaniesRoute: typeof CompaniesRoute
   EvaluationsRoute: typeof EvaluationsRoute
   MyTasksRoute: typeof MyTasksRoute
   PeopleRoute: typeof PeopleRoute
@@ -332,6 +357,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   TasksRoute: typeof TasksRouteWithChildren
   TimeRoute: typeof TimeRoute
+  TreeRoute: typeof TreeRoute
   VoiceRoute: typeof VoiceRoute
   CategoriesIdRoute: typeof CategoriesIdRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
@@ -373,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/checklists'
       fullPath: '/checklists'
       preLoaderRoute: typeof ChecklistsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/companies': {
+      id: '/companies'
+      path: '/companies'
+      fullPath: '/companies'
+      preLoaderRoute: typeof CompaniesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/evaluations': {
@@ -466,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TimeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tree': {
+      id: '/tree'
+      path: '/tree'
+      fullPath: '/tree'
+      preLoaderRoute: typeof TreeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/voice': {
       id: '/voice'
       path: '/voice'
@@ -529,6 +569,7 @@ const rootRouteChildren: RootRouteChildren = {
   AttendanceRoute: AttendanceRoute,
   CalendarRoute: CalendarRoute,
   ChecklistsRoute: ChecklistsRoute,
+  CompaniesRoute: CompaniesRoute,
   EvaluationsRoute: EvaluationsRoute,
   MyTasksRoute: MyTasksRoute,
   PeopleRoute: PeopleRoute,
@@ -542,6 +583,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   TasksRoute: TasksRouteWithChildren,
   TimeRoute: TimeRoute,
+  TreeRoute: TreeRoute,
   VoiceRoute: VoiceRoute,
   CategoriesIdRoute: CategoriesIdRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,

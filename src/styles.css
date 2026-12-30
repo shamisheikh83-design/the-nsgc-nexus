@@ -355,6 +355,83 @@ html.dark [data-card-style="glass"].dash-grid {
 .nav-icon {
   color: var(--nav-icon, currentColor);
 }
+/* Work Tree: lines that join a branch to what is inside it */
+.tree-kids {
+  margin-left: 1.05rem;
+}
+.tree-kids > li {
+  position: relative;
+  padding-left: 1.15rem;
+}
+.tree-kids > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--border);
+}
+.tree-kids > li:last-child::before {
+  bottom: auto;
+  height: 1.2rem;
+}
+.tree-kids > li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.2rem;
+  width: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+/* Work Tree, flow chart: boxes joined left to right */
+.flow-kids {
+  position: relative;
+  margin-left: 1.5rem;
+}
+.flow-kids::before {
+  content: "";
+  position: absolute;
+  left: -1.5rem;
+  top: 1.6rem;
+  width: 1.5rem;
+  border-top: 1.5px solid var(--flow-line);
+}
+.flow-kids > li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: 0.3rem 0 0.3rem 1.25rem;
+}
+.flow-kids > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.6rem;
+  width: 1.25rem;
+  border-top: 1.5px solid var(--flow-line);
+}
+.flow-kids > li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px solid var(--flow-line);
+}
+.flow-kids > li:first-child::after {
+  top: 1.6rem;
+}
+.flow-kids > li:only-child::after {
+  display: none;
+}
+.flow-kids > li:last-child::after {
+  bottom: auto;
+  height: 1.6rem;
+}
+.flow-kids,
+.tree-kids {
+  --flow-line: color-mix(in srgb, var(--slate) 45%, transparent);
+}
 /* phones: the bar with the app name and the user's name stays at the top of every page */
 @media screen and (max-width: 767.98px) {
   html {

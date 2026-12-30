@@ -15,6 +15,7 @@ import {
   ArrowUpload20Regular,
   Board20Regular,
   Briefcase20Regular,
+  Building20Regular,
   CalendarLtr20Regular,
   CheckboxChecked20Regular,
   Checkmark20Regular,
@@ -50,6 +51,7 @@ import {
   Megaphone20Regular,
   MoreHorizontal20Regular,
   Open20Regular,
+  Organization20Regular,
   Options20Regular,
   PanelLeft20Regular,
   PanelLeftContract20Regular,
@@ -65,6 +67,7 @@ import {
   SignOut20Regular,
   Subtract20Regular,
   TaskListSquareLtr20Regular,
+  TextBulletListTree20Regular,
   TextColumnThree20Regular,
   Wallet20Regular,
   WeatherMoon20Regular,
@@ -84,6 +87,7 @@ import {
   ArrowsOutCardinal as PhArrowsOutCardinal,
   Bell as PhBell,
   Briefcase as PhBriefcase,
+  Buildings as PhBuildings,
   CalendarDots as PhCalendarDots,
   CaretDown as PhCaretDown,
   CaretLeft as PhCaretLeft,
@@ -130,6 +134,8 @@ import {
   SquaresFour as PhSquaresFour,
   Sun as PhSun,
   Trash as PhTrash,
+  TreeStructure as PhTreeStructure,
+  TreeView as PhTreeView,
   TrendUp as PhTrendUp,
   UploadSimple as PhUploadSimple,
   User as PhUser,
@@ -329,6 +335,9 @@ export const FolderInput = make(
 );
 export const Key = make(G(Lu.Key, Key20Regular, PhKey), "Key");
 export const User = make(G(Lu.User, Person20Regular, PhUser), "User");
+export const Building2 = make(G(Lu.Building2, Building20Regular, PhBuildings), "Building2");
+export const Network = make(G(Lu.Network, Organization20Regular, PhTreeStructure), "Network");
+export const ListTree = make(G(Lu.ListTree, TextBulletListTree20Regular, PhTreeView), "ListTree");
 // aliases used by the UI kit
 export const ChevronDownIcon = ChevronDown;
 export const ChevronLeftIcon = ChevronLeft;

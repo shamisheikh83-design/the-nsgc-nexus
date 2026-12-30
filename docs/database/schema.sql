@@ -883,6 +883,24 @@ begin
 end $$;
 create trigger tasks_project_chk before insert or update on public.tasks for each row execute function public.tasks_project_check();
 
+-- A deleted task stays in the database (its history is kept), so it must not hold on to a project or company for ever.
+-- Deleting the project unlinks its deleted tasks; deleting the company hands them to the default company.
+-- Tasks that are not deleted still block both.
+create or replace function public.release_deleted_tasks() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_table_name = 'projects' then
+    update public.tasks set project_id = null where project_id = old.id and is_deleted;
+  elsif not exists (select 1 from public.projects where company_id = old.id)
+    and not exists (select 1 from public.tasks where company_id = old.id and not is_deleted) then
+    update public.tasks set company_id = (select id from public.companies where is_default)
+     where company_id = old.id and is_deleted;
+  end if;
+  return old;
+end $$;
+create trigger projects_release_tasks before delete on public.projects for each row execute function public.release_deleted_tasks();
+create trigger companies_release_tasks before delete on public.companies for each row execute function public.release_deleted_tasks();
+
 create policy tasks_read on public.tasks for select to authenticated
   using (public.is_admin() or (not is_deleted and (public.is_manager_or_admin() or assigned_to_id = public.my_member_id() or public.has_subtask_on(id))));
 create policy tasks_insert on public.tasks for insert to authenticated with check (public.is_manager_or_admin());
@@ -939,7 +957,7 @@ begin
   loop
     execute format('revoke execute on function %s from public, anon', r.sig);
     if r.proname in ('log_event','log_val','guard_statuses','forbid_change','tasks_before_insert','tasks_before_update',
-                     'tasks_after_insert','tasks_after_update','task_updates_after_insert','guard_app_settings','guard_team_members','guard_companies','tasks_project_check','subtasks_guard','subtasks_log','guard_task_close') then
+                     'tasks_after_insert','tasks_after_update','task_updates_after_insert','guard_app_settings','guard_team_members','guard_companies','tasks_project_check','release_deleted_tasks','subtasks_guard','subtasks_log','guard_task_close') then
       execute format('revoke execute on function %s from authenticated', r.sig);
     else
       execute format('grant execute on function %s to authenticated', r.sig);

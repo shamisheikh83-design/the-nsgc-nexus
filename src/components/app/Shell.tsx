@@ -1,14 +1,10 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  Bell,
   Download,
-  CalendarDays,
   CheckSquare,
   ChevronDown,
   ChevronRight,
-  History,
   LayoutDashboard,
-  LayoutGrid,
   ListChecks,
   LogOut,
   MoreHorizontal,
@@ -16,8 +12,6 @@ import {
   PanelLeftOpen,
   Plus,
   Settings as SettingsIcon,
-  BarChart3,
-  FolderKanban,
   Move,
   Zap,
   type IconComponent,
@@ -48,7 +42,7 @@ import { DarkModeSwitch } from "./Appearance";
 import { FullscreenSwitch } from "./Fullscreen";
 import { LoginLayout } from "./LoginScreens";
 import { LockGate } from "@/components/pms/AppLock";
-import { groupOf, usePmsNav } from "@/components/pms/nav";
+import { isActive, useMenu, type MenuEntry } from "@/components/pms/nav";
 
 const DOCK_LABEL: Record<Dock, string> = {
   left: "Left",
@@ -255,7 +249,7 @@ function NavItem({
   badge,
   collapsed,
   row,
-  search,
+  also,
 }: {
   to: string;
   icon: IconComponent;
@@ -264,20 +258,14 @@ function NavItem({
   collapsed: boolean;
   /** horizontal panel (docked top or bottom) */
   row?: boolean;
-  search?: Record<string, unknown>;
+  /** pages opened from this one */
+  also?: string[];
 }) {
   const loc = useLocation();
-  const group = groupOf(to);
-  const active =
-    to === "/"
-      ? loc.pathname === "/"
-      : group
-        ? groupOf(loc.pathname) === group
-        : loc.pathname === to || loc.pathname.startsWith(to + "/");
+  const active = isActive({ to, also }, loc.pathname);
   return (
     <Link
       to={to}
-      search={search as never}
       title={collapsed ? label : undefined}
       aria-label={label}
       className={cn(
@@ -414,29 +402,64 @@ function CategoryLinks({ onPick }: { onPick?: () => void }) {
   );
 }
 
-function PmsLinks({ collapsed }: { collapsed: boolean }) {
-  const items = usePmsNav();
+/** One menu item of the side panel. Categories open and close as a list; the rest are links. */
+function MenuItem({ e, collapsed, badge }: { e: MenuEntry; collapsed: boolean; badge?: number }) {
+  const [open, setOpen] = useState(false);
+  if (e.list && !collapsed)
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="flex h-[30px] w-full items-center gap-2.5 pointer-coarse:h-9 rounded-lg px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+        >
+          <e.icon className="nav-icon size-[18px]" strokeWidth={1.75} />
+          <span className="flex-1 text-left">{e.label}</span>
+          <ChevronDown className={cn("size-4 transition-transform", !open && "-rotate-90")} />
+        </button>
+        {open && <CategoryLinks />}
+      </div>
+    );
   return (
-    <div className="my-0.5 border-y border-sidebar-border py-0.5">
-      {items.map((e) => (
-        <NavItem key={e.to} to={e.to} icon={e.icon} label={e.label} collapsed={collapsed} />
-      ))}
-    </div>
+    <NavItem
+      to={e.to}
+      also={e.also}
+      icon={e.icon}
+      label={e.label}
+      badge={badge}
+      collapsed={collapsed}
+    />
   );
 }
 
-/** The PMS pages behind one button, for the horizontal panel. */
-function PmsMenu({ side }: { side: "top" | "bottom" }) {
+/** A button of the horizontal panel that opens a list. */
+function RowMenu({
+  label,
+  icon: I,
+  side,
+  lit,
+  children,
+}: {
+  label: string;
+  icon: IconComponent;
+  side: "top" | "bottom";
+  lit?: boolean;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+          className={cn(
+            "flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
+            lit && "bg-sidebar-accent text-sidebar-foreground",
+          )}
         >
-          <LayoutGrid className="nav-icon size-[18px]" strokeWidth={1.75} />
-          Manage
+          <I className="nav-icon size-[18px]" strokeWidth={1.75} />
+          {label}
           <ChevronDown className="size-4" />
         </button>
       </PopoverTrigger>
@@ -446,8 +469,7 @@ function PmsMenu({ side }: { side: "top" | "bottom" }) {
         className="side-scope max-h-[70vh] w-60 overflow-y-auto bg-sidebar p-2"
         onClick={() => setOpen(false)}
       >
-        <PmsLinks collapsed={false} />
-        <NavItem to="/activity" icon={History} label="Activity History" collapsed={false} />
+        {children}
       </PopoverContent>
     </Popover>
   );
@@ -464,10 +486,15 @@ function Sidebar({
   const act = useActions();
   const overdue = useMyOverdue();
   const { dock } = useAppearance();
-  const [catsOpen, setCatsOpen] = useState(true);
+  const loc = useLocation();
+  const menu = useMenu();
+  const badgeOf = (e: MenuEntry) => (e.to === "/my-tasks" ? overdue.data : undefined);
   const canCreate = canCreateTasks(scope);
   const { canInstall, install } = useInstall();
   const row = dock === "top" || dock === "bottom";
+  const side = dock === "top" ? "bottom" : "top";
+  // a bar has room for the items down to Categories; the rest, in the same order, are under More
+  const cut = menu.findIndex((e) => e.list) + 1;
 
   if (row)
     return (
@@ -480,47 +507,36 @@ function Sidebar({
         )}
         aria-label="Primary"
       >
-        <AppMenu side={dock === "top" ? "bottom" : "top"} />
+        <AppMenu side={side} />
         <nav className="mx-1 flex min-w-0 flex-1 items-center overflow-x-auto" aria-label="Main">
-          <NavItem to="/" icon={LayoutDashboard} label="Dashboard" collapsed={false} row />
-          <NavItem to="/tasks" icon={ListChecks} label="All Tasks" collapsed={false} row />
-          <NavItem
-            to="/my-tasks"
-            icon={CheckSquare}
-            label="My Projects / Tasks"
-            badge={overdue.data}
-            collapsed={false}
-            row
-          />
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
-              >
-                <FolderKanban className="nav-icon size-[18px]" strokeWidth={1.75} />
-                Categories
-                <ChevronDown className="size-4" />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              side={dock === "top" ? "bottom" : "top"}
-              className="side-scope max-h-[70vh] w-64 overflow-y-auto bg-sidebar p-2"
-            >
-              <CategoryLinks />
-            </PopoverContent>
-          </Popover>
-          <PmsMenu side={dock === "top" ? "bottom" : "top"} />
-          <NavItem
-            to="/planner"
-            icon={CalendarDays}
-            label="Planner & Checks"
-            collapsed={false}
-            row
-          />
-          <NavItem to="/reports" icon={BarChart3} label="Reports" collapsed={false} row />
-          <NavItem to="/settings" icon={SettingsIcon} label="Settings" collapsed={false} row />
+          {menu.slice(0, cut).map((e) =>
+            e.list ? (
+              <RowMenu key={e.to} label={e.label} icon={e.icon} side={side}>
+                <CategoryLinks />
+              </RowMenu>
+            ) : (
+              <NavItem
+                key={e.to}
+                to={e.to}
+                also={e.also}
+                icon={e.icon}
+                label={e.label}
+                badge={badgeOf(e)}
+                collapsed={false}
+                row
+              />
+            ),
+          )}
+          <RowMenu
+            label="More"
+            icon={MoreHorizontal}
+            side={side}
+            lit={menu.slice(cut).some((e) => isActive(e, loc.pathname))}
+          >
+            {menu.slice(cut).map((e) => (
+              <MenuItem key={e.to} e={e} collapsed={false} />
+            ))}
+          </RowMenu>
         </nav>
         {canCreate && (
           <Button
@@ -611,39 +627,9 @@ function Sidebar({
           ))}
       </div>
       <nav className="flex-1 overflow-y-auto px-3 pb-2" aria-label="Main">
-        <NavItem to="/" icon={LayoutDashboard} label="Dashboard" collapsed={collapsed} />
-        <NavItem to="/tasks" icon={ListChecks} label="All Tasks" collapsed={collapsed} />
-        <NavItem
-          to="/my-tasks"
-          icon={CheckSquare}
-          label="My Projects / Tasks"
-          badge={overdue.data}
-          collapsed={collapsed}
-        />
-        {collapsed ? (
-          <NavItem to="/categories" icon={FolderKanban} label="Categories" collapsed />
-        ) : (
-          <div>
-            <button
-              type="button"
-              onClick={() => setCatsOpen((o) => !o)}
-              aria-expanded={catsOpen}
-              className="flex h-[30px] w-full items-center gap-2.5 pointer-coarse:h-9 rounded-lg px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
-            >
-              <FolderKanban className="nav-icon size-[18px]" strokeWidth={1.75} />
-              <span className="flex-1 text-left">Categories</span>
-              <ChevronDown
-                className={cn("size-4 transition-transform", !catsOpen && "-rotate-90")}
-              />
-            </button>
-            {catsOpen && <CategoryLinks />}
-          </div>
-        )}
-        <PmsLinks collapsed={collapsed} />
-        <NavItem to="/activity" icon={History} label="Activity History" collapsed={collapsed} />
-        <NavItem to="/planner" icon={CalendarDays} label="Planner & Checks" collapsed={collapsed} />
-        <NavItem to="/reports" icon={BarChart3} label="Reports" collapsed={collapsed} />
-        <NavItem to="/settings" icon={SettingsIcon} label="Settings" collapsed={collapsed} />
+        {menu.map((e) => (
+          <MenuItem key={e.to} e={e} collapsed={collapsed} badge={badgeOf(e)} />
+        ))}
       </nav>
       {canInstall && (
         <div className={cn("px-3 pb-2", collapsed && "px-2")}>
@@ -695,7 +681,9 @@ function MobileBar() {
   const { scope } = useSession();
   const lk = useLookups();
   const [more, setMore] = useState(false);
-  const pms = usePmsNav();
+  // the bottom bar already has these three
+  const rest = useMenu().filter((e) => !["/", "/tasks", "/my-tasks"].includes(e.to));
+  const [cats, setCats] = useState(false);
   const canCreate = canCreateTasks(scope);
   const { canInstall, install, iosHint } = useInstall();
   const tab = (to: string, Icon: IconComponent, label: string, exact = false, text = label) => {
@@ -758,39 +746,42 @@ function MobileBar() {
             <SheetDescription className="sr-only">Other sections</SheetDescription>
           </SheetHeader>
           <div className="mt-3 space-y-1">
-            <p className="meta px-1 pt-1 font-medium uppercase tracking-wide">Categories</p>
-            {lk.categories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => go("/categories/$id", { id: c.id })}
-                className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-[14px] hover:bg-light-grey"
-              >
-                <CategoryIcon name={c.icon} color={c.color} size={28} />
-                {c.name}
-              </button>
-            ))}
-            <div className="my-2 border-t" />
-            {[
-              ...pms.map((e) => [e.to, e.icon, e.label]),
-              ["/activity", History, "Activity History"],
-              ["/planner", CalendarDays, "Planner & Checks"],
-              ["/reports", BarChart3, "Reports"],
-              ["/settings", SettingsIcon, "Settings"],
-            ].map(([to, I, label]) => {
-              const Icon = I as IconComponent;
-              return (
+            {rest.map((e) => (
+              <div key={e.to}>
                 <button
-                  key={to as string}
                   type="button"
-                  onClick={() => go(to as string)}
-                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-[14px] hover:bg-light-grey"
+                  aria-expanded={e.list ? cats : undefined}
+                  onClick={() => (e.list ? setCats((o) => !o) : go(e.to))}
+                  className={cn(
+                    "flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-[14px] hover:bg-light-grey",
+                    !e.list && isActive(e, loc.pathname) && "font-semibold text-navy",
+                  )}
                 >
-                  <Icon className="size-5 text-slate" strokeWidth={1.75} />
-                  {label as string}
+                  <e.icon className="size-5 text-slate" strokeWidth={1.75} />
+                  <span className="flex-1">{e.label}</span>
+                  {e.list && (
+                    <ChevronDown
+                      className={cn("size-4 transition-transform", !cats && "-rotate-90")}
+                    />
+                  )}
                 </button>
-              );
-            })}
+                {e.list && cats && (
+                  <div className="ml-4 border-l pl-3">
+                    {lk.categories.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => go("/categories/$id", { id: c.id })}
+                        className="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left text-[14px] hover:bg-light-grey"
+                      >
+                        <CategoryIcon name={c.icon} color={c.color} size={26} />
+                        {c.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
             <div className="my-2 border-t" />
             <button
               type="button"

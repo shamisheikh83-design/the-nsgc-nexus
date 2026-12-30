@@ -13,7 +13,7 @@ import {
   type FormField,
 } from "@/components/pms/kit";
 import { fmtDate } from "@/lib/dates";
-import { Pencil, Plus } from "@/lib/icons";
+import { AlertTriangle, Pencil, Plus } from "@/lib/icons";
 import {
   deleteRow,
   one,
@@ -29,6 +29,9 @@ import { useLookups, useSession } from "@/lib/session";
 import { isAdminTier } from "@/lib/types";
 
 export const Route = createFileRoute("/projects")({
+  validateSearch: (s: Record<string, unknown>): { co?: string } => ({
+    co: typeof s.co === "string" ? s.co : undefined,
+  }),
   head: () => ({ meta: [{ title: "Projects — The NSGC Nexus" }] }),
   component: Projects,
 });
@@ -68,7 +71,15 @@ function Projects() {
   const admin = isAdminTier(scope);
   const mayDelete = useMayDelete();
   const [status, setStatus] = useState("");
-  const [company, setCompany] = useState("");
+  // the chosen company is part of the address, so Companies can link to its projects
+  const company = Route.useSearch().co ?? "";
+  const nav = Route.useNavigate();
+  const setCompany = (co: string) => void nav({ search: { co: co || undefined }, replace: true });
+  const held = usePms<{ task_id: string }[]>(
+    ["quarantine-count"],
+    (sb) => sb.from("task_quarantine").select("task_id"),
+    admin,
+  );
   const [edit, setEdit] = useState<Row | "new" | null>(null);
   const q = usePms(["projects"], (sb) =>
     sb.from("projects").select("*").order("sort_order").order("name"),
@@ -123,10 +134,18 @@ function Projects() {
       title="Projects"
       actions={
         admin && (
-          <Button variant="outline" onClick={() => setEdit("new")}>
-            <Plus />
-            New project
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/quarantine">
+                <AlertTriangle />
+                Quarantine{held.data?.length ? ` (${held.data.length})` : ""}
+              </Link>
+            </Button>
+            <Button variant="outline" onClick={() => setEdit("new")}>
+              <Plus />
+              New project
+            </Button>
+          </>
         )
       }
     >
@@ -149,7 +168,7 @@ function Projects() {
         />
       </FilterGrid>
       <Listing q={{ ...q, data: q.data && rows }} empty="No projects here yet.">
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((p) => {
             const s = st.data?.find((x) => x.project_id === p.id);
             const pct = projectProgress(p as { auto_progress?: boolean; progress?: number }, s);
@@ -245,13 +264,22 @@ function Projects() {
                   <span className="meta truncate">
                     {crew.length ? crew.map(people.name).join(", ") : "No team set"}
                   </span>
-                  <Link
-                    to="/tasks"
-                    search={{ proj: p.id, state: "all" } as never}
-                    className="shrink-0 text-[13px] font-medium text-st-blue hover:underline"
-                  >
-                    Tasks
-                  </Link>
+                  <span className="flex shrink-0 gap-3 text-[13px] font-medium text-st-blue">
+                    <Link
+                      to="/tasks"
+                      search={{ proj: p.id, state: "all" } as never}
+                      className="hover:underline"
+                    >
+                      Tasks
+                    </Link>
+                    <Link
+                      to="/tree"
+                      search={{ co: String(p.company_id), proj: p.id }}
+                      className="hover:underline"
+                    >
+                      Tree
+                    </Link>
+                  </span>
                 </div>
               </li>
             );
@@ -275,7 +303,7 @@ function Projects() {
                 spent: 0,
                 progress: 0,
                 members: [],
-                company_id: lk.companies.find((c) => c.is_default)?.id,
+                company_id: company || lk.companies.find((c) => c.is_default)?.id,
               }
         }
         onSave={save}

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Listing, ModulePage, Table, usePeople } from "@/components/pms/kit";
 import { fmtDateTime } from "@/lib/dates";
-import { RotateCcw } from "@/lib/icons";
+import { ArrowLeft, RotateCcw } from "@/lib/icons";
 import { usePms, useSave } from "@/lib/pms";
 import { useSession } from "@/lib/session";
 import { isAdminTier } from "@/lib/types";
@@ -30,7 +30,17 @@ function Quarantine() {
       .order("quarantined_at", { ascending: false }),
   );
   return (
-    <ModulePage title="Quarantine">
+    <ModulePage
+      title="Quarantine"
+      actions={
+        <Button variant="outline" asChild>
+          <Link to="/projects">
+            <ArrowLeft />
+            Projects
+          </Link>
+        </Button>
+      }
+    >
       <p className="meta">
         A quarantined task is frozen: nobody can change it until an admin restores it. Quarantine a
         task from its Planning section.

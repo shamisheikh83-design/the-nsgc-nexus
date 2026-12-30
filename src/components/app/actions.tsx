@@ -33,6 +33,9 @@ export interface NewTaskDefaults {
   details?: string;
   dueDate?: string;
   assignedToId?: string;
+  /** a project fixes the company too */
+  projectId?: string;
+  companyId?: string;
   /** "voice" when it comes from a voice message; the task then shows a tag */
   source?: "voice";
   /** called with the Task ID of the first task saved */

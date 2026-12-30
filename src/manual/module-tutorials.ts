@@ -135,7 +135,7 @@ export const MODULE_TUTORIALS: Chapter[] = [
         k: "steps",
         items: [
           {
-            t: "Open **Repeating tasks** and press **Repeating task**",
+            t: "Open **All Tasks**, press **Repeating**, then **Repeating task**",
             d: "Or open a task you already have and press **Repeat** in its Planning section.",
             fig: "m-db-repeating",
           },
@@ -194,7 +194,7 @@ export const MODULE_TUTORIALS: Chapter[] = [
         items: [
           {
             t: "Write the report",
-            d: "Open **Written reports** and press **New report**. Give the title, type, reviewer, summary, findings and recommendations, then **Save draft**.",
+            d: "Open **Reports, Written reports** and press **New report**. Give the title, type, reviewer, summary, findings and recommendations, then **Save draft**.",
             fig: "m-db-reports",
           },
           {

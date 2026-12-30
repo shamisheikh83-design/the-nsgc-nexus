@@ -127,7 +127,7 @@ export function FilterGrid({
   className,
   children,
 }: {
-  cols?: 3 | 4 | 6;
+  cols?: 3 | 4 | 5 | 6;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -137,6 +137,7 @@ export function FilterGrid({
         "filter-zone grid grid-cols-2 items-center gap-2.5",
         cols === 3 && "md:grid-cols-3",
         cols === 4 && "md:grid-cols-4",
+        cols === 5 && "md:grid-cols-3 xl:grid-cols-5",
         cols === 6 && "md:grid-cols-3 xl:grid-cols-6",
         className,
       )}

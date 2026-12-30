@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Combobox, DateField, EmptyState, FilterGrid } from "@/components/app/bits";
 import { PageBody, PageHeader } from "@/components/app/Page";
+import { GroupTabs } from "@/components/pms/GroupTabs";
 import { chartPng, exportReportsPdf, exportReportsXlsx, type ReportTable } from "@/lib/export";
 import { fmtDate } from "@/lib/dates";
 import { useReport } from "@/lib/hooks";
@@ -359,6 +360,7 @@ function Reports() {
         }
       />
       <PageBody>
+        <GroupTabs />
         <FilterGrid cols={6}>
           <div className="min-w-0">
             <Combobox

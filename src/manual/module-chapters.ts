@@ -19,14 +19,14 @@ export const MODULE_CHAPTERS: Chapter[] = [
           "**Progress** is the share of the project's tasks that are closed. To type a percentage yourself, switch off **Work out progress from tasks**.",
           "**Hours logged** adds up the time people logged on the project. Click it to see the entries (see *Time and attendance*).",
           "**Spent** is typed in by an administrator. It turns red when it is more than the **Budget**.",
-          "**Tasks** at the bottom of a card opens All Tasks for that project.",
+          "**Tasks** at the bottom of a card opens All Tasks for that project; **Tree** opens it in the Work Tree.",
         ],
       },
       { k: "h", t: "Adding or changing a project" },
       { k: "fig", id: "m-db-project-form" },
       {
         k: "note",
-        t: "The same projects also appear in **Settings, Setup, Projects**, with only the name, company and lead. A project that has tasks cannot be deleted or moved to another company.",
+        t: "The same projects also appear in **Settings, Setup, Projects**, with only the name, company and lead. A project that has tasks cannot be deleted or moved to another company: delete or move its tasks first.",
       },
       {
         k: "tip",
@@ -42,7 +42,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
       { k: "h", t: "Repeating tasks (managers and administrators)" },
       {
         k: "p",
-        t: "A repeating task makes a new task by itself for every due date: daily, weekly on the days you choose, or monthly. Open **Repeating tasks** in the navigation panel, or press **Repeat** in the Planning section of any task to use that task as the pattern.",
+        t: "A repeating task makes a new task by itself for every due date: daily, weekly on the days you choose, or monthly. Open **All Tasks** and press **Repeating**, or press **Repeat** in the Planning section of any task to use that task as the pattern.",
       },
       { k: "fig", id: "m-db-repeating" },
       { k: "fig", id: "m-db-repeat-form" },
@@ -105,7 +105,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
     blocks: [
       {
         k: "p",
-        t: "**Team** in the menu has three tabs: **People & groups**, **Attendance** and **Evaluations**. This chapter is about the first, which has four parts: **People**, **Companies**, **Departments** and **My groups**.",
+        t: "**Team** in the menu has four tabs: **People & groups**, **Attendance**, **Evaluations** and **Activity History**. This chapter is about the first, which has three parts: **People**, **Departments** and **My groups**; and about **Companies**, which has its own place in the menu.",
       },
       { k: "fig", id: "m-db-people" },
       { k: "h", t: "People" },
@@ -148,10 +148,11 @@ export const MODULE_CHAPTERS: Chapter[] = [
         ],
       },
       { k: "h", t: "Companies, departments and groups" },
+      { k: "fig", id: "m-db-companies" },
       {
         k: "ul",
         items: [
-          "**Companies**: name, short code, head and the head's title, colour, logo address and description. The default company is chosen in **Settings, Setup, Companies**.",
+          "**Companies** (in the menu): a card per company with its projects and tasks. Administrators set the name, short code, head and the head's title, colour, logo address and description. The default company is chosen in **Settings, Setup, Companies**.",
           "**Departments**: a name and a colour. The colour shows on the edge of each person's card.",
           "**My groups** are private to you. Use them to filter Attendance.",
         ],
@@ -247,7 +248,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
     blocks: [
       {
         k: "note",
-        t: "**Reports** in the menu shows charts from your tasks. **Written reports** are documents that people write themselves.",
+        t: "**Reports** in the menu has two tabs. **Charts & tables** are made from your tasks. **Written reports** are documents that people write themselves.",
       },
       { k: "h", t: "Written reports" },
       { k: "fig", id: "m-db-reports" },
@@ -396,6 +397,10 @@ export const MODULE_CHAPTERS: Chapter[] = [
       {
         k: "p",
         t: "Quarantine **freezes** a task: nobody can change it, add files or complete it until an administrator restores it. Open the task, press **Quarantine** in its Planning section and give a reason.",
+      },
+      {
+        k: "p",
+        t: "To see and restore frozen tasks, open **Projects** and press **Quarantine**.",
       },
       { k: "fig", id: "m-db-quarantine" },
       {

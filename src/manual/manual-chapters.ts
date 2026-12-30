@@ -69,49 +69,59 @@ export const MANUAL: Chapter[] = [
             "The overview",
             "KPI, company, project and team member cards, categories, ageing and attention lists.",
           ],
-          ["All Tasks", "The master task list", "Every task you are allowed to see."],
           [
             "My Projects / Tasks",
             "Your own work",
             "Projects, tasks and subtasks assigned to you. The red number is your overdue tasks.",
           ],
           [
-            "Categories",
-            "A list, then a page per category",
-            "The number beside a category is its open tasks.",
-          ],
-          [
-            "Activity History",
-            "Everything that happened",
-            "Filter by date, task, person and event.",
-          ],
-          ["Projects", "A card per project", "Progress, budget, dates and team."],
-          ["Repeating tasks", "Tasks that create themselves", "Managers and administrators."],
-          [
-            "Team",
-            "Tabs for people and groups, attendance, and evaluations",
-            "Super Users also create logins here.",
-          ],
-          [
-            "Written reports",
-            "Reports sent for approval",
-            "Not the charts: those are under Reports.",
-          ],
-          ["Management reviews", "Review meetings", "Managers and administrators."],
-          ["Voice", "Voice notes and messages", "Text and tasks from speech."],
-          ["Quarantine", "Frozen tasks", "Administrators."],
-          [
             "Planner & Checks",
             "Tabs for the planner, the calendar and your checklists",
             "The planner shows a small calendar and your lists on one screen.",
           ],
-          ["Reports", "Charts and tables", "Export to Excel or PDF."],
+          [
+            "Companies",
+            "A card per company",
+            "Its projects and its open, closed and overdue tasks.",
+          ],
+          [
+            "Projects",
+            "A card per project",
+            "Progress, budget, dates and team. Administrators also find **Quarantine** (frozen tasks) here.",
+          ],
+          [
+            "All Tasks",
+            "The master task list",
+            "Every task you are allowed to see. Buttons open **Repeating** tasks (managers and administrators) and **Voice**.",
+          ],
+          ["Voice", "Voice notes and messages", "Text and tasks from speech."],
+          [
+            "Categories",
+            "A list, then a page per category",
+            "Closed at first: click it to open the list. The number beside a category is its open tasks.",
+          ],
+          [
+            "Work Tree",
+            "Companies, their projects and their tasks as a tree",
+            "Also as a flow chart, by step, and on a timeline.",
+          ],
+          ["Management reviews", "Review meetings", "Managers and administrators."],
+          [
+            "Team",
+            "Tabs for people and groups, attendance, evaluations and Activity History",
+            "Super Users also create logins here.",
+          ],
+          [
+            "Reports",
+            "Tabs for charts and tables, and for written reports",
+            "Charts export to Excel or PDF. Written reports go for approval.",
+          ],
           ["Settings", "Appearance, Setup and more", "What you see depends on your role."],
         ],
       },
       {
         k: "note",
-        t: "You may see fewer items: a Super User can hide modules for a person. When the panel is docked at the top or bottom, the pages from Projects to Quarantine, and Activity History, are behind one **Manage** button.",
+        t: "You may see fewer items: a Super User can hide modules for a person. When the panel is docked at the top or bottom, the items after Categories are behind one **More** button.",
       },
       { k: "h", t: "The app menu" },
       {
@@ -410,7 +420,7 @@ export const MANUAL: Chapter[] = [
     blocks: [
       {
         k: "p",
-        t: "Activity History lists events across all the tasks you can see, grouped by day, newest first.",
+        t: "Activity History is a tab of **Team**. It lists events across all the tasks you can see, grouped by day, newest first.",
       },
       { k: "fig", id: "m-activity" },
       {
@@ -421,6 +431,62 @@ export const MANUAL: Chapter[] = [
           "**Source** is *App* (typed in Nexus) or *Imported* (from an Excel import).",
           "**Export Excel** saves the filtered list as a spreadsheet.",
         ],
+      },
+    ],
+  },
+  {
+    id: "work-tree",
+    title: "Work Tree",
+    summary: "Every company, its projects and their tasks in one picture.",
+    blocks: [
+      {
+        k: "p",
+        t: "**Work Tree** puts each task under its project, and each project under its company. Click a task to open it; closing it brings you back to the same place.",
+      },
+      { k: "fig", id: "m-tree" },
+      { k: "h", t: "Four ways to look at it" },
+      {
+        k: "table",
+        head: ["View", "Shows", "Good for"],
+        rows: [
+          [
+            "Tree",
+            "Companies, projects, tasks and subtasks that open and close",
+            "Finding where a task belongs.",
+          ],
+          [
+            "Flow chart",
+            "The same structure as joined boxes, left to right",
+            "Explaining the structure to someone.",
+          ],
+          [
+            "Steps",
+            "Each project's tasks under Not started, In progress, Waiting / on hold and Closed",
+            "Seeing where work is stuck.",
+          ],
+          [
+            "Timeline",
+            "A bar from the day a task was raised to its due or closing date",
+            "Seeing what overlaps and what is late.",
+          ],
+        ],
+      },
+      { k: "fig", id: "m-tree-chart" },
+      { k: "fig", id: "m-tree-steps" },
+      { k: "fig", id: "m-tree-timeline" },
+      {
+        k: "ul",
+        items: [
+          "Filter by **company**, **project**, **person** and open or closed tasks, or type in **Find in the tree**.",
+          "The **+** on a project starts a new task with that project and company already chosen (managers and administrators).",
+          "Tasks without a project are listed under **No project** in their company.",
+          "**Options** hides companies and projects without tasks, and hides subtasks. Your view and options are remembered in this browser.",
+          "**Tree** on a company or project card opens the Work Tree for just that one.",
+        ],
+      },
+      {
+        k: "note",
+        t: "You see only the tasks you are allowed to see, so two people can see different trees.",
       },
     ],
   },

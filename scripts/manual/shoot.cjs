@@ -463,22 +463,20 @@ fig("m-panel", "The navigation panel", {
   clip: { x: 0, y: 0, width: 260, height: 900 },
   prep: go("/", (p) => p.locator('[data-card="ageing"]').waitFor()),
   callouts: [
-    ["Collapse the panel to icons only", R.btn("Collapse sidebar")],
-    ["**Dashboard**: the overview", R.nav("Dashboard")],
-    ["**All Tasks**: the master list", R.nav("All Tasks")],
-    [
-      "**My Projects / Tasks**: your own work. The red number is your overdue tasks",
-      R.nav(/My Projects/),
-    ],
-    ["**Categories**: click to expand; numbers are open tasks", R.btn("Categories")],
-    [
-      "**Projects, Team, Voice** and the other team pages. Scroll the panel to see all",
-      R.css('aside[aria-label="Primary"] a[aria-label="Projects"]'),
-    ],
     [
       "Click the icon and name for the **app menu**",
       R.css('aside button[aria-label="The NSGC Nexus menu"]'),
     ],
+    ["Collapse the panel to icons only", R.btn("Collapse sidebar")],
+    ["**Dashboard**: the overview", R.nav("Dashboard")],
+    [
+      "**My Projects / Tasks**: your own work. The red number is your overdue tasks",
+      R.nav(/My Projects/),
+    ],
+    ["**Companies**, and the **Projects** inside them", R.nav("Companies")],
+    ["**All Tasks**: the master list", R.nav("All Tasks")],
+    ["**Categories**: click to open the list", R.btn("Categories")],
+    ["**Work Tree**: companies, projects and tasks in one picture", R.nav("Work Tree")],
   ],
 });
 fig("m-app-menu", "The app menu under the app icon and name", {
@@ -539,10 +537,7 @@ fig("m-mobile-more", "The More sheet on a phone", {
   }),
   callouts: [
     ["Categories", (p) => p.getByRole("dialog").getByText("Categories", { exact: true }).first()],
-    [
-      "Every other page, from Projects to Settings. Scroll down to see all",
-      R.btn("Projects", { exact: true }),
-    ],
+    ["Every other page, from Planner & Checks to Settings", R.btn("Projects", { exact: true })],
   ],
 });
 
@@ -846,6 +841,49 @@ fig("m-activity", "Activity History", {
     ["Events grouped by day, newest first", R.css("section >> nth=0")],
   ],
 });
+const tree = (view) => async (p) => {
+  await go("/tree", (x) => x.locator("[data-task]").first().waitFor())(p);
+  if (view) await p.getByRole("tab", { name: view }).click();
+  await settle(p, 500);
+};
+fig("m-tree", "Work Tree, Tree view", {
+  prep: tree(),
+  callouts: [
+    ["The four views", R.role("tab", "Tree")],
+    ["Open or close every branch; **Options**", R.btn("Expand all")],
+    ["Filters", R.css(".filter-zone")],
+    [
+      "A **company**, with closed tasks out of all its tasks",
+      R.css("[data-company] button >> nth=0"),
+    ],
+    ["A **project** inside it", R.css("[data-project] button >> nth=0")],
+    ["New task in this project", R.btn(/^New task in/)],
+    ["A **task**: click to open it", R.css("[data-task] >> nth=0")],
+  ],
+});
+fig("m-tree-chart", "Work Tree, Flow chart", {
+  prep: tree("Flow chart"),
+  callouts: [
+    ["A **company**; click a box to close its branch", R.css("[data-company] button >> nth=0")],
+    ["Its **projects**", R.css("[data-project] button >> nth=0")],
+    ["Their **tasks**; click one to open it", R.css("[data-task] >> nth=0")],
+  ],
+});
+fig("m-tree-steps", "Work Tree, Steps", {
+  prep: tree("Steps"),
+  callouts: [
+    ["One block per **project**, with its company", R.css("[data-project] h2 >> nth=0")],
+    ["Tasks move from left to right", R.css('[data-stage="todo"] >> nth=0')],
+    ["Finished tasks", R.css('[data-stage="done"] >> nth=0')],
+  ],
+});
+fig("m-tree-timeline", "Work Tree, Timeline", {
+  prep: tree("Timeline"),
+  callouts: [
+    ["Dates", R.css('[data-view="timeline"] .meta >> nth=0')],
+    ["A bar runs from the raised date to the due or closing date", R.css("[data-bar] >> nth=0")],
+  ],
+});
 fig("m-calendar", "Calendar, month view", {
   prep: go("/calendar", (p) => p.getByRole("tab", { name: "Month" }).waitFor()),
   callouts: [
@@ -1070,7 +1108,7 @@ fig("m-audit", "Settings, Audit Log", {
   callouts: [
     [
       "Every settings change and import: who, what, when (administrators only)",
-      R.css("table, ul >> nth=0"),
+      (p) => p.getByRole("tabpanel").or(p.locator(".card-surface")).last(),
     ],
   ],
 });
