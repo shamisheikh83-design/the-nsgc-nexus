@@ -574,7 +574,7 @@ export const MANUAL: Chapter[] = [
         rows: [
           [
             "Appearance",
-            "Themes, dark mode, backgrounds, panel position, icon packs, dashboard cards",
+            "Themes, dark mode, backgrounds, panel position, icon packs, dashboard and report cards",
             "Everyone",
           ],
           [

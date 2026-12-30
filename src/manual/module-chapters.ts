@@ -153,6 +153,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
         k: "ul",
         items: [
           "**Companies** (in the menu): a card per company with its projects and tasks. Administrators set the name, short code, head and the head's title, colour, logo address and description. The default company is chosen in **Settings, Setup, Companies**.",
+          "To delete a company, first delete or move its **tasks**, then its **projects**. The default company cannot be deleted.",
           "**Departments**: a name and a colour. The colour shows on the edge of each person's card.",
           "**My groups** are private to you. Use them to filter Attendance.",
         ],

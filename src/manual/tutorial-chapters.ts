@@ -41,6 +41,11 @@ export const TUTORIAL: Chapter[] = [
             fig: "m-layout",
           },
           {
+            t: "Open the app menu",
+            d: "Click the app icon and name. Your name, **Move tool bar**, **Dark mode**, **Full screen** and **Sign out** are there.",
+            fig: "m-app-menu",
+          },
+          {
             t: "Open My Projects / Tasks",
             d: "Everything assigned to you is here: projects, tasks and subtasks.",
             fig: "m-my",
@@ -272,6 +277,61 @@ export const TUTORIAL: Chapter[] = [
     ],
   },
   {
+    id: "see-the-tree",
+    title: "See how all the work fits together",
+    summary: "Follow a task from its company and project in the Work Tree.",
+    blocks: [
+      {
+        k: "flow",
+        cap: "How work is grouped",
+        steps: [
+          { t: "Company", d: "The business the work is for.", tone: "start" },
+          { t: "Project", d: "A piece of work inside it." },
+          { t: "Task", d: "One job, with one owner." },
+          { t: "Subtask", d: "A part of the job.", tone: "end" },
+        ],
+      },
+      {
+        k: "steps",
+        items: [
+          {
+            t: "Start at **Companies**",
+            d: "Each card counts the company's projects and its open, closed and overdue tasks. Click **Tree** on a card.",
+            fig: "m-db-companies",
+          },
+          {
+            t: "Open and close the branches",
+            d: "**Work Tree** lists projects under the company and tasks under each project. **Projects only** closes the tasks; **Expand all** opens everything.",
+            fig: "m-tree",
+          },
+          {
+            t: "Add a task in the right place",
+            d: "Press **+** on a project (managers and administrators). The project and company are already filled in.",
+          },
+          {
+            t: "Show the structure to someone",
+            d: "Choose **Flow chart** at the top. Click a box to close its branch.",
+            fig: "m-tree-chart",
+          },
+          {
+            t: "Find where work is stuck",
+            d: "Choose **Steps**. Many tasks under **Waiting / on hold** means somebody needs a call.",
+            fig: "m-tree-steps",
+          },
+          {
+            t: "See what overlaps",
+            d: "Choose **Timeline**. The red line is today; an open bar that ends before it is overdue.",
+            fig: "m-tree-timeline",
+          },
+        ],
+      },
+      {
+        k: "tip",
+        t: "Nexus remembers your view and closed branches in this browser, so you continue where you stopped.",
+      },
+    ],
+  },
+  {
     id: "company-setup",
     title: "Set up your company",
     summary: "Companies, projects and team members, in the right order.",
@@ -316,6 +376,10 @@ export const TUTORIAL: Chapter[] = [
       {
         k: "tip",
         t: "Add people before you assign tasks to them, and give each person the email they will sign in with.",
+      },
+      {
+        k: "note",
+        t: "You can also add companies on the **Companies** page and projects on the **Projects** page. To remove a company, work from the inside out: delete or move its **tasks**, then its **projects**, then the **company**. The default company cannot be deleted.",
       },
     ],
   },
@@ -411,7 +475,8 @@ export const TUTORIAL: Chapter[] = [
   {
     id: "personalize",
     title: "Make Nexus yours",
-    summary: "Themes, dark mode, background, panel position and icons.",
+    summary:
+      "Themes, dark mode, background, tool bar position, icons, and the Dashboard and report cards.",
     blocks: [
       {
         k: "steps",
@@ -435,6 +500,21 @@ export const TUTORIAL: Chapter[] = [
             t: "Switch to dark mode",
             d: "Click the app icon and name, then use the switch.",
             fig: "t-dark",
+          },
+          {
+            t: "Move the tool bar",
+            d: "In the same menu choose **Left**, **Right**, **Top** or **Bottom**.",
+            fig: "m-dock-top",
+          },
+          {
+            t: "Pick a card style",
+            d: "Open **Settings, Appearance, Dashboard and report cards**. The Dashboard and the reports each have their own style.",
+            fig: "m-card-styles",
+          },
+          {
+            t: "Rearrange the cards",
+            d: "There, click **Edit dashboard layout** or **Edit reports layout**. Drag the grip to move a card and use the size button to resize it, then press **Done**. **Reset layout and style** puts everything back.",
+            fig: "m-reports-layout",
           },
         ],
       },
@@ -474,7 +554,7 @@ export const TUTORIAL: Chapter[] = [
           },
           {
             t: "Everything else",
-            d: "**More** in the bottom bar opens every other page, from Planner & Checks to Settings. Dark mode and Sign out are under the app name at the top.",
+            d: "**More** in the bottom bar opens every other page, from Planner & Checks to Settings. Tap the app name in the top bar for your name, dark mode, full screen and Sign out.",
             fig: "m-mobile-more",
           },
         ],

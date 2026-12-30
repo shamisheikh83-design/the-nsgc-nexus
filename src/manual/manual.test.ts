@@ -124,6 +124,10 @@ describe("what the manual covers", () => {
     ])
       expect(ids.has(id as never), id).toBe(true);
   });
+  it.each(["work tree", "companies", "app menu", "edit reports layout", "move the tool bar"])(
+    "the tutorial teaches %s",
+    (term) => expect(JSON.stringify(DOCS.tutorial.chapters).toLowerCase()).toContain(term),
+  );
   it("tutorial has flowcharts, step screenshots and troubleshooting charts", () => {
     const blocks = DOCS.tutorial.chapters.flatMap((c) => c.blocks);
     expect(blocks.filter((b) => b.k === "flow").length).toBeGreaterThanOrEqual(8);
