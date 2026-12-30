@@ -899,7 +899,6 @@ fig("m-reports-layout", "Moving and resizing the report cards", {
     ["**Reset** and **Done**", R.btn("Reset")],
     ["Grip: drag to move the card", R.btn("Move Open vs Closed")],
     ["Choose a width and height", R.btn("Resize Open vs Closed")],
-    ["Or drag the corner", R.btn("Drag to resize Open vs Closed")],
   ],
 });
 fig("m-reports", "Reports", {

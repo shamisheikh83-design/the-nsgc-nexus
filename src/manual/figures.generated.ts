@@ -728,10 +728,6 @@ export const FIGURES: Record<string, Figure> = {
         n: 3,
         label: "Choose a width and height",
       },
-      {
-        n: 4,
-        label: "Or drag the corner",
-      },
     ],
   },
   "m-reports": {
