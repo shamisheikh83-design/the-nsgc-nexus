@@ -355,6 +355,12 @@ html.dark [data-card-style="glass"].dash-grid {
 .nav-icon {
   color: var(--nav-icon, currentColor);
 }
+/* phones: the bar with the app name and the user's name stays at the top of every page */
+@media screen and (max-width: 767.98px) {
+  html {
+    --dock-t: calc(3rem + env(safe-area-inset-top, 0px));
+  }
+}
 /* panel docked at the top: sticky page headers sit below it */
 @media (min-width: 768px) {
   html[data-dock="top"] {

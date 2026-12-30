@@ -21,7 +21,7 @@ export function DocsViewer({ kind }: { kind: DocKind }) {
   };
   const ch = doc.chapters[i]!;
   return (
-    <div id={`${kind}-top`} className="scroll-mt-20 space-y-4">
+    <div id={`${kind}-top`} className="scroll-mt-20 space-y-4 max-md:scroll-mt-32">
       <section className="card-surface flex flex-wrap items-center gap-3 p-4">
         <div className="min-w-0 flex-1 basis-72">
           <h2 className="section-title">{doc.title}</h2>

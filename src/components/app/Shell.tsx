@@ -684,6 +684,25 @@ function Sidebar({
   );
 }
 
+/** Phones: the app's name on the left and the signed-in person on the right, on every page. */
+function MobileTop() {
+  const { member } = useSession();
+  return (
+    <div
+      data-testid="mobile-top"
+      className="side-scope fixed inset-x-0 top-0 z-30 flex h-[var(--dock-t)] items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 pt-[env(safe-area-inset-top)] text-sidebar-foreground md:hidden print:hidden"
+    >
+      <Logo size={28} />
+      {member && (
+        <div className="flex min-w-0 items-center gap-2" title={member.full_name}>
+          <span className="truncate text-[13px] font-medium">{member.full_name}</span>
+          <Avatar name={member.full_name} size={28} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MobileBar() {
   const act = useActions();
   const nav = useNavigate();
@@ -885,9 +904,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="min-h-screen">
         <Shortcuts />
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+        <MobileTop />
         <div
           className={cn(
-            "min-h-screen transition-[padding] duration-150",
+            "min-h-screen transition-[padding] duration-150 max-md:pt-[var(--dock-t)]",
             dock === "left" && (collapsed ? "md:pl-16" : "md:pl-60"),
             dock === "right" && (collapsed ? "md:pr-16" : "md:pr-60"),
             dock === "top" && "md:pt-14",

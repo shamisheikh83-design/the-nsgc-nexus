@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Plus, Search, Zap } from "@/lib/icons";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSession } from "@/lib/session";
@@ -25,10 +25,27 @@ export function PageHeader({
   const { scope } = useSession();
   const [q, setQ] = useState("");
   const canCreate = canCreateTasks(scope);
+  // on a phone everything above the search (title, page buttons) scrolls away under the top bar, so more of the page shows
+  const head = useRef<HTMLElement>(null);
+  const search = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const h = head.current;
+    if (!h) return;
+    const set = () =>
+      h.style.setProperty("--head-up", `${Math.max(0, (search.current?.offsetTop ?? 0) - 10)}px`);
+    const ro = new ResizeObserver(set);
+    ro.observe(h);
+    set();
+    return () => ro.disconnect();
+  }, []);
   return (
-    <header className="sticky top-[var(--dock-t,0px)] z-20 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-background/90 px-4 py-2.5 backdrop-blur md:px-6">
-      <h1 className="page-title mr-auto truncate">{title}</h1>
+    <header
+      ref={head}
+      className="sticky top-[var(--dock-t,0px)] max-md:top-[calc(var(--dock-t,0px)-var(--head-up,3.25rem))] z-20 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-background/90 px-4 py-2.5 backdrop-blur md:px-6"
+    >
+      <h1 className="page-title mr-auto truncate max-md:-order-2">{title}</h1>
       <form
+        ref={search}
         role="search"
         className="relative order-last w-full md:order-none md:w-64"
         onSubmit={(e) => {
@@ -63,7 +80,9 @@ export function PageHeader({
           </Button>
         </>
       )}
-      <NotificationBell />
+      <span className="max-md:-order-1">
+        <NotificationBell />
+      </span>
       {endActions}
     </header>
   );

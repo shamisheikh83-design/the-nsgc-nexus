@@ -131,7 +131,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "On a phone" },
       {
         k: "p",
-        t: "On a phone the panel is replaced by a **bottom bar**: **Dashboard**, **Tasks**, a round **+** for a new task (managers and admins), **My Work** (My Projects / Tasks) and **More**, which holds every other page. The panel position setting does not apply on a phone.",
+        t: "On a phone a **top bar** on every screen shows the app icon and name on the left and your name on the right. The panel is replaced by a **bottom bar**: **Dashboard**, **Tasks**, a round **+** for a new task (managers and admins), **My Work** (My Projects / Tasks) and **More**, which holds every other page. The panel position setting does not apply on a phone.",
       },
       { k: "fig", id: "m-mobile-dash" },
       { k: "fig", id: "m-mobile-more" },

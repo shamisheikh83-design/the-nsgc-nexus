@@ -149,8 +149,8 @@ export function FloatingWindow({
       }
       className={cn(
         "fixed z-50 flex flex-col overflow-hidden border bg-card text-card-foreground shadow-2xl",
-        // phones: full screen; larger screens: a floating window
-        "max-md:inset-0 max-md:rounded-none md:left-[var(--fw-x)] md:top-[var(--fw-y)] md:w-[var(--fw-w)] md:max-h-[calc(100dvh-16px)] md:rounded-xl",
+        // phones: the whole screen below the top bar; larger screens: a floating window
+        "max-md:inset-x-0 max-md:bottom-0 max-md:top-[var(--dock-t,0px)] max-md:rounded-none md:left-[var(--fw-x)] md:top-[var(--fw-y)] md:w-[var(--fw-w)] md:max-h-[calc(100dvh-16px)] md:rounded-xl",
       )}
     >
       <div

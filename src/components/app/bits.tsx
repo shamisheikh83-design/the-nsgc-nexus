@@ -12,7 +12,7 @@ import {
   CalendarDays,
   type LucideIcon,
 } from "@/lib/icons";
-import { useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -459,7 +459,8 @@ export function Avatar({ name, size = 28 }: { name: string; size?: number }) {
 
 /** The Nexus app icon (connected N), drawn inline so it matches the installed icon exactly. */
 export function NexusMark({ size = 32, className }: { size?: number; className?: string }) {
-  const id = "nx-mark-bg";
+  // its own id: a hidden copy of the icon must not own the colour of a visible one
+  const id = useId();
   return (
     <svg
       width={size}
