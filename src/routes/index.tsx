@@ -12,7 +12,7 @@ import {
   EmptyState,
   FilterGrid,
 } from "@/components/app/bits";
-import { DashboardGrid, type DashCardDef } from "@/components/app/DashboardGrid";
+import { DashboardGrid, EditBar, type DashCardDef } from "@/components/app/DashboardGrid";
 import { PageBody, PageHeader } from "@/components/app/Page";
 import { dashFromSearch, dashLink, parseDashSearch, type DashSearch } from "@/lib/filters";
 import { useDashboard } from "@/lib/hooks";
@@ -724,23 +724,7 @@ function Dashboard() {
       <PageBody className="space-y-5">
         <DashFilterBar s={s} set={set} />
 
-        {editing && (
-          <div
-            role="status"
-            className="flex flex-wrap items-center gap-2 rounded-lg border border-st-blue/40 bg-soft-blue px-3.5 py-2.5 text-[13px] text-navy"
-          >
-            <span className="min-w-0 flex-1 basis-60">
-              <b>Editing layout.</b> Drag the grip to move a card; drag a card&apos;s corner (or use
-              its size button) to resize. Changes save automatically.
-            </span>
-            <Button size="sm" variant="outline" onClick={reset}>
-              Reset
-            </Button>
-            <Button size="sm" onClick={() => set({ edit: undefined })}>
-              Done
-            </Button>
-          </div>
-        )}
+        {editing && <EditBar onReset={reset} onDone={() => set({ edit: undefined })} />}
 
         <DashboardGrid
           cards={cards}

@@ -209,7 +209,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Rearranging the Dashboard" },
       {
         k: "p",
-        t: "Go to **Settings, Appearance, Dashboard cards** and click **Edit dashboard layout**. Every card gets a grip to drag it and a size button (or drag the corner). **Done** leaves editing; **Reset** returns to the default. The layout is saved for your login on this device.",
+        t: "Go to **Settings, Appearance, Dashboard and report cards** and click **Edit dashboard layout**. Every card gets a grip to drag it and a size button (or drag the corner). **Done** leaves editing; **Reset** returns to the default. The layout is saved for your login on this device.",
       },
       { k: "fig", id: "m-dash-edit" },
       {
@@ -534,6 +534,11 @@ export const MANUAL: Chapter[] = [
     blocks: [
       { k: "fig", id: "m-reports" },
       {
+        k: "p",
+        t: "To move, resize or restyle these cards, open **Settings, Appearance, Dashboard and report cards** and click **Edit reports layout**. **Done** leaves editing. The Excel and PDF exports keep their usual order.",
+      },
+      { k: "fig", id: "m-reports-layout" },
+      {
         k: "table",
         head: ["Report", "Shows"],
         rows: [
@@ -637,10 +642,10 @@ export const MANUAL: Chapter[] = [
         t: "The **Full screen** switch sits next to **Dark mode** (in the app menu and in Settings, Appearance) and in the corner of the sign-in screen. Press **Esc** to leave. It is hidden on browsers that cannot go full screen, such as iPhone Safari.",
       },
       { k: "fig", id: "m-appearance-login" },
-      { k: "h", t: "Dashboard cards" },
+      { k: "h", t: "Dashboard and report cards" },
       {
         k: "p",
-        t: "**Edit dashboard layout** (move and resize cards), **Reset layout and style**, and the ten **card styles** (see the Dashboard chapter).",
+        t: "The Dashboard and **Reports, Charts & tables** each have their own set: **Edit dashboard layout** or **Edit reports layout** (move and resize cards), **Reset layout and style**, and ten **card styles** (see the Dashboard chapter).",
       },
     ],
   },

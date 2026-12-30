@@ -9,6 +9,7 @@ import {
   isStyle,
   kindOf,
   mergeLayout,
+  REPORT_CARDS,
   resizeCard,
 } from "./dashboardLayout";
 
@@ -86,5 +87,17 @@ describe("dashboard layout", () => {
     expect(new Set(CARD_STYLES.map((s) => s.id)).size).toBe(10);
     expect(isStyle("glass")).toBe(true);
     expect(isStyle("nope")).toBe(false);
+  });
+
+  it("lays out the report cards two to a row and keeps a saved report layout", () => {
+    const base = mergeLayout(undefined, REPORT_CARDS);
+    expect(base.order).toEqual(REPORT_CARDS);
+    expect(Object.values(base.sizes).every((s) => s.w === 12 && s.h === null)).toBe(true);
+    const moved = { ...base, order: arrayMove(base.order, 0, 7) };
+    const wide = resizeCard(moved, "rep:r5", { w: 24 });
+    const again = mergeLayout(JSON.parse(JSON.stringify(wide)), REPORT_CARDS);
+    expect(again.order.at(-1)).toBe("rep:r1");
+    expect(again.sizes["rep:r5"]!.w).toBe(24);
+    expect(resizeCard(base, "rep:r5", { w: 2 }).sizes["rep:r5"]!.w).toBe(8);
   });
 });

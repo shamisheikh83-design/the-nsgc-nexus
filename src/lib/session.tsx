@@ -303,6 +303,9 @@ export interface Prefs {
   /** Dashboard card order/sizes and style (per user, saved on this device) */
   dashLayout?: { order?: string[]; sizes?: Record<string, { w: number; h: number | null }> };
   dashStyle?: string;
+  /** the same two choices for the cards of Reports, Charts & tables */
+  reportLayout?: Prefs["dashLayout"];
+  reportStyle?: string;
 }
 export const ALL_COLUMNS = [
   "code",

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import {
   BarChart3,
   CalendarDays,
@@ -30,7 +31,7 @@ import {
   type LoginId,
   type LoginFit,
 } from "@/lib/appearance";
-import { DEFAULT_STYLE, isStyle } from "@/lib/dashboardLayout";
+import { DEFAULT_STYLE, isStyle, type CardStyleId } from "@/lib/dashboardLayout";
 import { usePrefs } from "@/lib/session";
 import {
   BACKGROUNDS,
@@ -611,10 +612,51 @@ function AppearancePreview() {
 }
 
 /** Settings > Appearance: available to everyone, applies to this device (and, for the dashboard, this login). */
+/** Edit and reset the cards of one page, and choose their style. */
+function CardLayoutTools({
+  name,
+  link,
+  onReset,
+  style,
+  onStyle,
+  startOpen,
+}: {
+  name: string;
+  link: ReactNode;
+  onReset: () => void;
+  style: string | undefined;
+  onStyle: (id: CardStyleId) => void;
+  startOpen?: boolean;
+}) {
+  return (
+    <section aria-label={`${name} cards`}>
+      <h3 className="mb-2 text-[14px] font-semibold">{name}</h3>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Button asChild>{link}</Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            onReset();
+            toast.success(`${name}: layout and style reset`);
+          }}
+        >
+          <RotateCcw />
+          Reset layout and style
+        </Button>
+      </div>
+      <CardStylePicker
+        title={`${name} card styles`}
+        startOpen={startOpen}
+        styleId={isStyle(style) ? style : DEFAULT_STYLE}
+        onStyle={onStyle}
+      />
+    </section>
+  );
+}
+
 export function AppearancePanel() {
   const a = useAppearance();
   const [prefs, setPrefs] = usePrefs();
-  const styleId = isStyle(prefs.dashStyle) ? prefs.dashStyle : DEFAULT_STYLE;
   const current = activeThemeId(a);
   return (
     <div className="space-y-4">
@@ -696,25 +738,36 @@ export function AppearancePanel() {
         </CollapsibleSection>
         <CollapsibleSection
           id="ap-cards"
-          title="Dashboard cards"
+          title="Dashboard and report cards"
           hint="Move and resize the cards, and pick how they look. Saved for your login on this device."
         >
-          <div className="mb-3 flex flex-wrap gap-2">
-            <Button asChild>
-              <Link to="/" search={{ edit: true } as never}>
-                <LayoutGrid />
-                Edit dashboard layout
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => setPrefs({ dashLayout: undefined, dashStyle: undefined })}
-            >
-              <RotateCcw />
-              Reset layout and style
-            </Button>
+          <div className="space-y-6">
+            <CardLayoutTools
+              name="Dashboard"
+              startOpen
+              link={
+                <Link to="/" search={{ edit: true } as never}>
+                  <LayoutGrid />
+                  Edit dashboard layout
+                </Link>
+              }
+              onReset={() => setPrefs({ dashLayout: undefined, dashStyle: undefined })}
+              style={prefs.dashStyle}
+              onStyle={(id) => setPrefs({ dashStyle: id })}
+            />
+            <CardLayoutTools
+              name="Reports, Charts & tables"
+              link={
+                <Link to="/reports" search={{ edit: true }}>
+                  <LayoutGrid />
+                  Edit reports layout
+                </Link>
+              }
+              onReset={() => setPrefs({ reportLayout: undefined, reportStyle: undefined })}
+              style={prefs.reportStyle}
+              onStyle={(id) => setPrefs({ reportStyle: id })}
+            />
           </div>
-          <CardStylePicker styleId={styleId} onStyle={(id) => setPrefs({ dashStyle: id })} />
         </CollapsibleSection>
       </SectionGroup>
     </div>

@@ -14,7 +14,7 @@ export interface DashLayout {
 }
 
 export type CardKind =
-  "kpi" | "company" | "project" | "member" | "category" | "ageing" | "attention";
+  "kpi" | "company" | "project" | "member" | "category" | "ageing" | "attention" | "report";
 export const kindOf = (id: string): CardKind =>
   id.startsWith("kpi:")
     ? "kpi"
@@ -28,7 +28,9 @@ export const kindOf = (id: string): CardKind =>
             ? "category"
             : id === "ageing"
               ? "ageing"
-              : "attention";
+              : id.startsWith("rep:")
+                ? "report"
+                : "attention";
 
 export const DEFAULT_WIDTH: Record<CardKind, number> = {
   kpi: 3,
@@ -38,6 +40,7 @@ export const DEFAULT_WIDTH: Record<CardKind, number> = {
   category: 6,
   ageing: 24,
   attention: 12,
+  report: 12,
 };
 export const MIN_WIDTH: Record<CardKind, number> = {
   kpi: 3,
@@ -47,6 +50,7 @@ export const MIN_WIDTH: Record<CardKind, number> = {
   category: 4,
   ageing: 8,
   attention: 6,
+  report: 8,
 };
 export const MIN_HEIGHT = 72;
 export const HEIGHT_STEP = 8;
@@ -72,6 +76,9 @@ export function defaultOrder(ids: {
     ...ids.attention,
   ];
 }
+
+/** The cards of Reports, Charts & tables, in their default order. */
+export const REPORT_CARDS = ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"].map((r) => `rep:${r}`);
 
 const clampW = (id: string, w: number) =>
   Math.min(

@@ -229,6 +229,12 @@
     grid-column: span var(--span-lg, 24);
   }
 }
+/* reports on a small laptop: one under another, so charts and tables keep their room */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .report-grid > .dash-card {
+    grid-column: 1 / -1;
+  }
+}
 .dash-card[data-fixed-height="true"] > .dash-card-body {
   overflow: auto;
 }

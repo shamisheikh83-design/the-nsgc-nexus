@@ -271,6 +271,10 @@
       {
         "n": 1,
         "label": "Pick one of ten designs; it applies to every dashboard card"
+      },
+      {
+        "n": 2,
+        "label": "The same tools for **Reports, Charts & tables**"
       }
     ]
   },
@@ -692,6 +696,31 @@
       {
         "n": 3,
         "label": "Tasks sit on their **due date**; red = overdue"
+      }
+    ]
+  },
+  "m-reports-layout": {
+    "id": "m-reports-layout",
+    "file": "m-reports-layout.jpg",
+    "alt": "Moving and resizing the report cards",
+    "w": 1440,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "**Reset** and **Done**"
+      },
+      {
+        "n": 2,
+        "label": "Grip: drag to move the card"
+      },
+      {
+        "n": 3,
+        "label": "Choose a width and height"
+      },
+      {
+        "n": 4,
+        "label": "Or drag the corner"
       }
     ]
   },

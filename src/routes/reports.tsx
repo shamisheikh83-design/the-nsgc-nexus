@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileText } from "@/lib/icons";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -20,15 +20,21 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Combobox, DateField, EmptyState, FilterGrid } from "@/components/app/bits";
 import { PageBody, PageHeader } from "@/components/app/Page";
+import { DashboardGrid, EditBar } from "@/components/app/DashboardGrid";
 import { GroupTabs } from "@/components/pms/GroupTabs";
 import { chartPng, exportReportsPdf, exportReportsXlsx, type ReportTable } from "@/lib/export";
 import { fmtDate } from "@/lib/dates";
 import { useReport } from "@/lib/hooks";
 import type { ReportFilters } from "@/lib/queries";
-import { useLookups } from "@/lib/session";
+import { DEFAULT_STYLE, isStyle, mergeLayout, REPORT_CARDS } from "@/lib/dashboardLayout";
+import { useLookups, usePrefs } from "@/lib/session";
 import { BANDS } from "@/lib/types";
 
 export const Route = createFileRoute("/reports")({
+  validateSearch: (s: Record<string, unknown>): { edit?: boolean } => ({
+    // move-and-resize mode, entered from Settings, Appearance
+    edit: s.edit === true || s.edit === "true" || s.edit === 1 ? true : undefined,
+  }),
   head: () => ({ meta: [{ title: "Reports — The NSGC Nexus" }] }),
   component: Reports,
 });
@@ -67,7 +73,7 @@ function Card({
   chartRef: (el: HTMLDivElement | null) => void;
 }) {
   return (
-    <section aria-labelledby={id} className="card-surface min-w-0 p-4" data-report={id}>
+    <section aria-labelledby={id} className="min-w-0 p-4" data-report={id}>
       <h2 id={id} className="section-title mb-3">
         {title}
       </h2>
@@ -184,8 +190,8 @@ const Bars = ({
   </ResponsiveContainer>
 );
 const Donut = ({ data }: { data: { name: string; value: number; color: string }[] }) => (
-  <ResponsiveContainer width="100%" height={220}>
-    <PieChart>
+  <ResponsiveContainer width="100%" height={236}>
+    <PieChart margin={{ top: 18, bottom: 18 }}>
       <Pie
         data={data}
         dataKey="value"
@@ -212,6 +218,10 @@ const Donut = ({ data }: { data: { name: string; value: number; color: string }[
 
 function Reports() {
   const lk = useLookups();
+  const editing = !!Route.useSearch().edit;
+  const nav = Route.useNavigate();
+  const [prefs, setPrefs] = usePrefs();
+  const layout = useMemo(() => mergeLayout(prefs.reportLayout, REPORT_CARDS), [prefs.reportLayout]);
   const [f, setF] = useState<ReportFilters>({ dateField: "raised" });
   const q = useReport(f);
   const d = q.data;
@@ -421,6 +431,12 @@ function Reports() {
             />
           </div>
         </FilterGrid>
+        {editing && (
+          <EditBar
+            onReset={() => setPrefs({ reportLayout: undefined, reportStyle: undefined })}
+            onDone={() => void nav({ search: {}, replace: true })}
+          />
+        )}
         {!d ? (
           <Skeleton className="h-96 w-full rounded-[10px]" />
         ) : d.total === 0 && d.months.every((m) => !m.raised && !m.closed) ? (
@@ -428,164 +444,232 @@ function Reports() {
             <EmptyState text="No tasks match these filters." />
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <Card
-              id="r1"
-              title="Open vs Closed"
-              table={tables[0]!}
-              chartRef={ref("r1")}
-              chart={
-                <Donut
-                  data={[
-                    { name: "Open", value: d.open, color: BLUE },
-                    { name: "Closed", value: d.closed, color: GREEN },
-                  ].filter((x) => x.value > 0)}
-                />
-              }
-            />
-            <Card
-              id="r2"
-              title="Category-wise distribution"
-              table={tables[1]!}
-              chartRef={ref("r2")}
-              chart={
-                <Bars
-                  horizontal
-                  data={d.byCategory}
-                  keys={["open", "closed"]}
-                  colors={[BLUE, GREEN]}
-                  height={Math.max(180, d.byCategory.length * 44 + 40)}
-                />
-              }
-            />
-            <Card
-              id="r3"
-              title="Assignee-wise workload"
-              table={tables[2]!}
-              chartRef={ref("r3")}
-              chart={
-                <Bars
-                  horizontal
-                  data={d.byAssignee}
-                  keys={["open", "overdue", "closedInPeriod"]}
-                  colors={[BLUE, RED, GREEN]}
-                  height={Math.max(180, d.byAssignee.length * 60 + 40)}
-                />
-              }
-            />
-            <Card
-              id="r4"
-              title="Priority-wise distribution"
-              table={tables[3]!}
-              chartRef={ref("r4")}
-              chart={
-                <Donut
-                  data={d.byPriority.map((p) => ({ name: p.name, value: p.value, color: p.color }))}
-                />
-              }
-            />
-            <Card
-              id="r5"
-              title="Overdue report"
-              table={tables[4]!}
-              chartRef={ref("r5")}
-              chart={null}
-            />
-            <section className="card-surface min-w-0 p-4">
-              <h2 className="section-title mb-3">Ageing report</h2>
-              <div className="overflow-x-auto mb-4">
-                <table className="w-full min-w-[420px] border-collapse text-[13px]">
-                  <thead>
-                    <tr className="border-b text-[12px] text-slate">
-                      {ageingTable.head.map((h, i) => (
-                        <th
-                          key={h}
-                          className={`py-1.5 pr-3 font-medium ${i ? "text-right" : "text-left"}`}
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ageingTable.body.map((r, i) => (
-                      <tr key={i} className="border-b last:border-0">
-                        {r.map((c, j) => (
-                          <td key={j} className={`py-1.5 pr-3 tnum ${j ? "text-right" : ""}`}>
-                            {c}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[480px] border-collapse text-[13px]">
-                  <thead>
-                    <tr className="border-b text-left text-[12px] text-slate">
-                      {tables[5]!.head.map((h) => (
-                        <th key={h} className="py-1.5 pr-3 font-medium">
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tables[5]!.body.slice(0, 50).map((r, i) => (
-                      <tr key={i} className="border-b last:border-0">
-                        {r.map((c, j) => (
-                          <td key={j} className="py-1.5 pr-3 tnum">
-                            {c}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                    {!tables[5]!.body.length && (
-                      <tr>
-                        <td colSpan={7} className="py-4 text-center text-muted-foreground">
-                          No open tasks.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-                {tables[5]!.body.length > 50 && (
-                  <p className="meta mt-2">
-                    Showing 50 of {tables[5]!.body.length}. The export includes all.
-                  </p>
-                )}
-              </div>
-            </section>
-            <Card
-              id="r7"
-              title="Monthly closure report"
-              table={tables[6]!}
-              chartRef={ref("r7")}
-              chart={
-                <Bars
-                  data={d.months}
-                  keys={["raised", "closed"]}
-                  colors={[BLUE, GREEN]}
-                  height={260}
-                />
-              }
-            />
-            <Card
-              id="r8"
-              title="Company-wise distribution"
-              table={tables[7]!}
-              chartRef={ref("r8")}
-              chart={
-                <Bars
-                  data={d.byCompany.map((c) => ({ ...c, label: c.name }))}
-                  keys={["open", "closed"]}
-                  colors={[BLUE, GREEN]}
-                  height={240}
-                />
-              }
-            />
-          </div>
+          <DashboardGrid
+            label="Report cards"
+            className="report-grid"
+            layout={layout}
+            onLayout={(l) => setPrefs({ reportLayout: l })}
+            styleId={isStyle(prefs.reportStyle) ? prefs.reportStyle : DEFAULT_STYLE}
+            editing={editing}
+            cards={[
+              {
+                id: "rep:r1",
+                title: "Open vs Closed",
+                accent: GREEN,
+                content: (
+                  <Card
+                    id="r1"
+                    title="Open vs Closed"
+                    table={tables[0]!}
+                    chartRef={ref("r1")}
+                    chart={
+                      <Donut
+                        data={[
+                          { name: "Open", value: d.open, color: BLUE },
+                          { name: "Closed", value: d.closed, color: GREEN },
+                        ].filter((x) => x.value > 0)}
+                      />
+                    }
+                  />
+                ),
+              },
+              {
+                id: "rep:r2",
+                title: "Category-wise distribution",
+                accent: BLUE,
+                content: (
+                  <Card
+                    id="r2"
+                    title="Category-wise distribution"
+                    table={tables[1]!}
+                    chartRef={ref("r2")}
+                    chart={
+                      <Bars
+                        horizontal
+                        data={d.byCategory}
+                        keys={["open", "closed"]}
+                        colors={[BLUE, GREEN]}
+                        height={Math.max(180, d.byCategory.length * 44 + 40)}
+                      />
+                    }
+                  />
+                ),
+              },
+              {
+                id: "rep:r3",
+                title: "Assignee-wise workload",
+                accent: AMBER,
+                content: (
+                  <Card
+                    id="r3"
+                    title="Assignee-wise workload"
+                    table={tables[2]!}
+                    chartRef={ref("r3")}
+                    chart={
+                      <Bars
+                        horizontal
+                        data={d.byAssignee}
+                        keys={["open", "overdue", "closedInPeriod"]}
+                        colors={[BLUE, RED, GREEN]}
+                        height={Math.max(180, d.byAssignee.length * 60 + 40)}
+                      />
+                    }
+                  />
+                ),
+              },
+              {
+                id: "rep:r4",
+                title: "Priority-wise distribution",
+                accent: RED,
+                content: (
+                  <Card
+                    id="r4"
+                    title="Priority-wise distribution"
+                    table={tables[3]!}
+                    chartRef={ref("r4")}
+                    chart={
+                      <Donut
+                        data={d.byPriority.map((p) => ({
+                          name: p.name,
+                          value: p.value,
+                          color: p.color,
+                        }))}
+                      />
+                    }
+                  />
+                ),
+              },
+              {
+                id: "rep:r5",
+                title: "Overdue report",
+                accent: RED,
+                content: (
+                  <Card
+                    id="r5"
+                    title="Overdue report"
+                    table={tables[4]!}
+                    chartRef={ref("r5")}
+                    chart={null}
+                  />
+                ),
+              },
+              {
+                id: "rep:r6",
+                title: "Ageing report",
+                accent: GREY,
+                content: (
+                  <section className="min-w-0 p-4" data-report="r6">
+                    <h2 className="section-title mb-3">Ageing report</h2>
+                    <div className="overflow-x-auto mb-4">
+                      <table className="w-full min-w-[420px] border-collapse text-[13px]">
+                        <thead>
+                          <tr className="border-b text-[12px] text-slate">
+                            {ageingTable.head.map((h, i) => (
+                              <th
+                                key={h}
+                                className={`py-1.5 pr-3 font-medium ${i ? "text-right" : "text-left"}`}
+                              >
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {ageingTable.body.map((r, i) => (
+                            <tr key={i} className="border-b last:border-0">
+                              {r.map((c, j) => (
+                                <td key={j} className={`py-1.5 pr-3 tnum ${j ? "text-right" : ""}`}>
+                                  {c}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[480px] border-collapse text-[13px]">
+                        <thead>
+                          <tr className="border-b text-left text-[12px] text-slate">
+                            {tables[5]!.head.map((h) => (
+                              <th key={h} className="py-1.5 pr-3 font-medium">
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {tables[5]!.body.slice(0, 50).map((r, i) => (
+                            <tr key={i} className="border-b last:border-0">
+                              {r.map((c, j) => (
+                                <td key={j} className="py-1.5 pr-3 tnum">
+                                  {c}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                          {!tables[5]!.body.length && (
+                            <tr>
+                              <td colSpan={7} className="py-4 text-center text-muted-foreground">
+                                No open tasks.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                      {tables[5]!.body.length > 50 && (
+                        <p className="meta mt-2">
+                          Showing 50 of {tables[5]!.body.length}. The export includes all.
+                        </p>
+                      )}
+                    </div>
+                  </section>
+                ),
+              },
+              {
+                id: "rep:r7",
+                title: "Monthly closure report",
+                accent: BLUE,
+                content: (
+                  <Card
+                    id="r7"
+                    title="Monthly closure report"
+                    table={tables[6]!}
+                    chartRef={ref("r7")}
+                    chart={
+                      <Bars
+                        data={d.months}
+                        keys={["raised", "closed"]}
+                        colors={[BLUE, GREEN]}
+                        height={260}
+                      />
+                    }
+                  />
+                ),
+              },
+              {
+                id: "rep:r8",
+                title: "Company-wise distribution",
+                accent: GREEN,
+                content: (
+                  <Card
+                    id="r8"
+                    title="Company-wise distribution"
+                    table={tables[7]!}
+                    chartRef={ref("r8")}
+                    chart={
+                      <Bars
+                        data={d.byCompany.map((c) => ({ ...c, label: c.name }))}
+                        keys={["open", "closed"]}
+                        colors={[BLUE, GREEN]}
+                        height={240}
+                      />
+                    }
+                  />
+                ),
+              },
+            ]}
+          />
         )}
       </PageBody>
     </>

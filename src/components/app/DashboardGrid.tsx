@@ -84,7 +84,9 @@ function SortableCard({
     height: size.h ?? undefined,
     "--accent": card.accent,
     "--span-lg": size.w,
-    "--span-md": Math.min(12, Math.max(3, Math.ceil(size.w / 2))),
+    // a chart with its table needs the whole width of a tablet
+    "--span-md":
+      kindOf(card.id) === "report" ? 12 : Math.min(12, Math.max(3, Math.ceil(size.w / 2))),
     "--span-sm": size.w >= 8 ? 12 : 6,
   } as CSSProperties;
 
@@ -252,12 +254,16 @@ export function DashboardGrid({
   onLayout,
   styleId,
   editing,
+  label = "Dashboard cards",
+  className,
 }: {
   cards: DashCardDef[];
   layout: DashLayout;
   onLayout: (l: DashLayout) => void;
   styleId: CardStyleId;
   editing: boolean;
+  label?: string;
+  className?: string;
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -277,9 +283,9 @@ export function DashboardGrid({
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
       <SortableContext items={order} strategy={rectSortingStrategy}>
         <div
-          className={cn("dash-grid", editing && "dash-edit")}
+          className={cn("dash-grid", editing && "dash-edit", className)}
           data-card-style={styleId}
-          aria-label="Dashboard cards"
+          aria-label={label}
         >
           {order.map((id) => (
             <SortableCard
@@ -293,6 +299,27 @@ export function DashboardGrid({
         </div>
       </SortableContext>
     </DndContext>
+  );
+}
+
+/** The strip shown while cards are being moved: what to do, Reset and Done. */
+export function EditBar({ onReset, onDone }: { onReset: () => void; onDone: () => void }) {
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-2 rounded-lg border border-st-blue/40 bg-soft-blue px-3.5 py-2.5 text-[13px] text-navy"
+    >
+      <span className="min-w-0 flex-1 basis-60">
+        <b>Editing layout.</b> Drag the grip to move a card; drag a card&apos;s corner (or use its
+        size button) to resize. Changes save automatically.
+      </span>
+      <Button size="sm" variant="outline" onClick={onReset}>
+        Reset
+      </Button>
+      <Button size="sm" onClick={onDone}>
+        Done
+      </Button>
+    </div>
   );
 }
 
@@ -321,11 +348,15 @@ function StyleSwatch({ id }: { id: CardStyleId }) {
 export function CardStylePicker({
   styleId,
   onStyle,
+  title = "Card styles",
+  startOpen = false,
 }: {
   styleId: CardStyleId;
   onStyle: (id: CardStyleId) => void;
+  title?: string;
+  startOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(startOpen);
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="rounded-lg border">
       <CollapsibleTrigger asChild>
@@ -333,7 +364,7 @@ export function CardStylePicker({
           type="button"
           className="flex min-h-11 w-full items-center justify-between px-3.5 py-2.5 text-left text-[14px] font-semibold hover:bg-light-grey/60"
         >
-          Card styles
+          {title}
           <span className="flex items-center gap-2 font-normal">
             <span className="meta">{CARD_STYLES.find((s) => s.id === styleId)?.label}</span>
             <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
@@ -343,7 +374,7 @@ export function CardStylePicker({
       <CollapsibleContent>
         <div
           role="radiogroup"
-          aria-label="Card style"
+          aria-label={title}
           className="grid grid-cols-2 gap-2.5 border-t p-3.5 sm:grid-cols-3 lg:grid-cols-5"
         >
           {CARD_STYLES.map((s) => {

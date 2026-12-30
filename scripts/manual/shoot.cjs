@@ -633,8 +633,9 @@ fig("m-card-styles", "Settings, Appearance: the ten card styles", {
   callouts: [
     [
       "Pick one of ten designs; it applies to every dashboard card",
-      R.role("radiogroup", "Card style"),
+      R.role("radiogroup", "Dashboard card styles"),
     ],
+    ["The same tools for **Reports, Charts & tables**", R.css('section[aria-label^="Reports"] a')],
   ],
 });
 
@@ -890,6 +891,15 @@ fig("m-calendar", "Calendar, month view", {
     ["**Month / Week / Day** views", R.role("tab", "Month")],
     ["Filter by person and category; show closed tasks", R.css(".filter-zone")],
     ["Tasks sit on their **due date**; red = overdue", R.css("section.card-surface >> nth=0")],
+  ],
+});
+fig("m-reports-layout", "Moving and resizing the report cards", {
+  prep: go("/reports?edit=true", (p) => p.locator("[data-report]").first().waitFor()),
+  callouts: [
+    ["**Reset** and **Done**", R.btn("Reset")],
+    ["Grip: drag to move the card", R.btn("Move Open vs Closed")],
+    ["Choose a width and height", R.btn("Resize Open vs Closed")],
+    ["Or drag the corner", R.btn("Drag to resize Open vs Closed")],
   ],
 });
 fig("m-reports", "Reports", {
