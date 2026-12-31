@@ -52,6 +52,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { fmtDate, fmtDateTime } from "@/lib/dates";
 import { invalidateData, useTask, useTimeline } from "@/lib/hooks";
+import { useTaskRights } from "@/lib/mine";
 import { useLookups, useSession } from "@/lib/session";
 import { canCreateTasks, type TaskView } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -369,7 +370,8 @@ function Body({ task }: { task: TaskView }) {
     }
   };
   const isAdmin = scope?.role === "admin";
-  const readOnly = scope?.role === "guest";
+  const can = useTaskRights(task);
+  const readOnly = !can.edit;
   const closed = task.state === "Closed";
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -548,7 +550,7 @@ function Body({ task }: { task: TaskView }) {
             <Fact label="Company">{task.company_name}</Fact>
             <Fact label="Project">{task.project_name ?? "—"}</Fact>
             <Fact label="Assigned to">
-              {!canCreateTasks(scope) ? (
+              {!canCreateTasks(scope) || readOnly ? (
                 task.assignee_name
               ) : (
                 <Combobox
@@ -631,7 +633,7 @@ function Body({ task }: { task: TaskView }) {
         </TabsContent>
       </Tabs>
       <form
-        hidden={readOnly}
+        hidden={!can.help}
         className="flex items-center gap-2 border-t bg-card px-5 py-3"
         onSubmit={async (e) => {
           e.preventDefault();

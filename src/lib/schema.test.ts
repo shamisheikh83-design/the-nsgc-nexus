@@ -17,7 +17,7 @@ describe("database schema", () => {
     expect(bad, `statements without WHERE:\n${bad.join("\n")}`).toEqual([]);
   });
 
-  it("allows exactly nine functional roles (CEO, COO, Managing Director and Director in, Admin out) and maps each to a permission tier", () => {
+  it("allows exactly nine roles, and takes the permission tier from the access level alone", () => {
     const check = /role in \(([^)]*)\)/.exec(sql)?.[1] ?? "";
     const roles = check.split(",").map((r) => r.trim().replace(/'/g, ""));
     expect(roles.sort()).toEqual([
@@ -31,27 +31,38 @@ describe("database schema", () => {
       "managing_director",
       "user",
     ]);
-    for (const r of roles) expect(sql).toMatch(new RegExp(`'${r}'`));
-    for (const r of ["ceo", "coo", "managing_director", "director"])
-      expect(sql).toMatch(new RegExp(`when '${r}' then 'manager'`));
-    expect(sql).toMatch(/when 'executive' then 'manager'/);
-    expect(sql).toMatch(/when 'assistant_manager' then 'manager'/);
+    const tier = /function public\.my_tier\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/.exec(sql)?.[1] ?? "";
+    expect(tier).toMatch(/case m\.access/);
+    expect(tier).not.toMatch(/m\.role/);
+    expect(sql).not.toMatch(/role_tier/);
   });
 
-  it("has four App Control roles, separate from the functional role, and guards who can change them", () => {
+  it("has five access levels, separate from the role, and guards who can change them", () => {
     const check = /access in \(([^)]*)\)/.exec(sql)?.[1] ?? "";
     expect(
       check
         .split(",")
         .map((r) => r.trim().replace(/'/g, ""))
         .sort(),
-    ).toEqual(["admin", "guest", "member", "super_user"]);
+    ).toEqual(["admin", "guest", "manager", "member", "super_user"]);
     expect(sql).toMatch(/function public\.my_tier\(\)/);
     expect(sql).toMatch(/guard_team_members/);
     expect(sql).toMatch(/At least one active Super User with a login is required/);
     // guests are read-only in the database too
     expect(sql).toMatch(/Guests have read-only access/);
     expect(sql).toMatch(/my_tier\(\) <> 'guest'/);
+  });
+
+  it("lets everyone see every task, but write only on work that is theirs", () => {
+    const last = readFileSync("docs/database/migrations/2027-01-01-team-access.sql", "utf8");
+    for (const x of [sql, last]) {
+      expect(x).toMatch(
+        /policy tasks_read[^;]*not is_deleted and \(select public\.my_member_id\(\)\)/,
+      );
+      expect(x).toMatch(/policy task_updates_insert[^;]*can_add_subtask/);
+    }
+    // no policy that writes may rest on being able to SEE the task
+    expect(last).not.toMatch(/for (insert|update|delete)[^;]*can_see_task/);
   });
 
   it("keeps every migration file free of UPDATE/DELETE without WHERE", () => {

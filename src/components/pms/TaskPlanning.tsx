@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Lock, Pencil, Plus, RotateCcw } from "@/lib/icons";
 import { addDays, fmtDate, todayPK } from "@/lib/dates";
 import { repeatText, usePms, useHiddenModules, useSave, type Row } from "@/lib/pms";
+import { useTaskRights } from "@/lib/mine";
 import { useSession } from "@/lib/session";
 import { canCreateTasks, isAdminTier, type TaskView } from "@/lib/types";
 import { Bar, FormDialog } from "./kit";
@@ -44,13 +45,13 @@ export function TaskPlanning({ task }: { task: TaskView }) {
   const series = usePms<{ task_series: Row | null }[]>(["task-series", task.id], (sb) =>
     sb.from("task_series_tasks").select("task_series(*)").eq("task_id", task.id),
   );
+  const can = useTaskRights(task);
   if (mode !== "supabase") return null;
   const repeats = series.data?.[0]?.task_series;
   const e = x.data?.[0];
   const frozen = f.data?.[0];
   const boss = canCreateTasks(scope);
-  const canEdit =
-    !frozen && scope?.role !== "guest" && (boss || task.assigned_to_id === scope?.memberId);
+  const canEdit = !frozen && can.edit;
   const hours = (t.data ?? []).reduce((n, r) => n + Number(r.hours), 0);
   const mark = {
     key: "mark",
@@ -64,7 +65,7 @@ export function TaskPlanning({ task }: { task: TaskView }) {
     <section aria-label="Planning" className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
         <p className="meta mr-auto font-medium uppercase tracking-wide">Planning</p>
-        {scope?.role !== "guest" && !hidden.has("time") && (
+        {can.help && !hidden.has("time") && (
           <Button size="sm" variant="ghost" onClick={() => setForm("time")}>
             <Plus />
             Log time

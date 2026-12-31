@@ -81,6 +81,8 @@ export const deleteRow = (table: string, id: string) => (sb: SupabaseClient) =>
   one(sb.from(table).delete().eq("id", id).select("id"));
 
 export const MODULES = [
+  ["companies", "Companies"],
+  ["projects", "Projects"],
   ["time", "Time tracking"],
   ["attendance", "Attendance"],
   ["evaluations", "Evaluations"],

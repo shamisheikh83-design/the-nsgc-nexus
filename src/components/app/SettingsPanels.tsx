@@ -1,10 +1,9 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { invalidateData } from "@/lib/hooks";
 import { useLookups, useSession } from "@/lib/session";
-import { ACCESS_ROLES, accessLabel, roleLabel, type AccessRole, type Member } from "@/lib/types";
+import { accessLabel, roleLabel, type AccessRole } from "@/lib/types";
 import {
   APP_NAME,
   APP_VERSION,
@@ -14,62 +13,42 @@ import {
   RELEASES,
 } from "@/lib/version";
 import { Download, RotateCcw, ShieldCheck } from "@/lib/icons";
-import { Avatar, Combobox } from "./bits";
+import { Avatar } from "./bits";
 import { CollapsibleSection } from "./Section";
 
 /* ---- Access Control ------------------------------------------------------------------------ */
-const CAN: { what: string; rows: [AccessRole, string][] }[] = [
-  {
-    what: "What each App Control role can do",
-    rows: [
-      [
-        "super_user",
-        "Everything. The only role that can appoint, change or deactivate Admins and Super Users.",
-      ],
-      ["admin", "Settings, import, delete, team members and the audit log. Sees every task."],
-      [
-        "member",
-        "Works within the functional role: CEO, COO, Managing Director, Director, Manager, Executive and Assistant Manager see every task and create, assign and update; Intern and User work on their own tasks.",
-      ],
-      [
-        "guest",
-        "Read-only. Sees only the tasks assigned to them and cannot change, create or comment.",
-      ],
-    ],
-  },
+const CAN: [AccessRole, string][] = [
+  [
+    "super_user",
+    "Everything. The only one who gives access levels and logins, and switches companies, projects and pages off for a person.",
+  ],
+  ["admin", "Settings, import, delete, team members and the audit log. Changes every task."],
+  ["manager", "Creates, assigns and changes every task, and evaluates people."],
+  [
+    "member",
+    "Sees every task. Changes the tasks and subtasks assigned to them, and adds notes, files and time to them.",
+  ],
+  ["guest", "Read-only. Sees every task and cannot change, create or comment."],
 ];
 
 export function AccessPanel() {
-  const { scope, backend } = useSession();
   const lk = useLookups();
-  const qc = useQueryClient();
-  const isSuper = scope?.access === "super_user";
-  const people = lk.allMembers.slice().sort((a, b) => a.full_name.localeCompare(b.full_name));
-  const set = async (m: Member, access: AccessRole) => {
-    try {
-      await backend.saveLookup(scope!, "members", { ...m, access } as never);
-      invalidateData(qc);
-      toast.success(`${m.full_name} is now ${accessLabel(access)}`);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not change the role.");
-    }
-  };
+  const people = [...lk.allMembers].sort((a, b) => a.full_name.localeCompare(b.full_name));
   return (
     <div className="space-y-4">
       <section className="card-surface space-y-3 p-4">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-slate" />
           <div>
-            <h3 className="section-title">App Control roles</h3>
+            <h3 className="section-title">Access levels</h3>
             <p className="meta">
-              Decides what each person can do in Nexus. This is separate from the functional role
-              (CEO, Director, Manager, ...) set under Setup &gt; Team Members, which describes the
-              job.
+              Decide what each person can do in Nexus. The role (CEO, Director, Manager, ...) is
+              only their job title and gives no rights.
             </p>
           </div>
         </div>
         <dl className="grid gap-2 sm:grid-cols-2">
-          {CAN[0]!.rows.map(([k, text]) => (
+          {CAN.map(([k, text]) => (
             <div key={k} className="rounded-lg bg-light-grey/70 p-3">
               <dt className="text-[13px] font-semibold">{accessLabel(k)}</dt>
               <dd className="meta mt-0.5">{text}</dd>
@@ -78,56 +57,33 @@ export function AccessPanel() {
         </dl>
       </section>
       <section className="card-surface overflow-hidden">
-        <ul className="divide-y" aria-label="Team members and their App Control roles">
-          {people.map((m) => {
-            const top = m.access === "super_user" || m.access === "admin";
-            const locked = !isSuper && top;
-            const options = ACCESS_ROLES.filter((r) =>
-              isSuper ? true : r.value === "member" || r.value === "guest",
-            ).map((r) => ({
-              value: r.value,
-              label: r.label,
-              hint: undefined as string | undefined,
-            }));
-            if (locked)
-              options.push({ value: m.access, label: accessLabel(m.access), hint: undefined });
-            return (
-              <li
-                key={m.id}
-                className="flex flex-wrap items-center gap-3 px-4 py-3 max-md:flex-col max-md:items-stretch"
-              >
-                <span className="flex min-w-0 flex-1 items-center gap-3">
-                  <Avatar name={m.full_name} size={34} />
-                  <span className="min-w-0">
-                    <span className="block truncate text-[14px] font-medium">
-                      {m.full_name}
-                      {!m.is_active && <span className="meta ml-2">(inactive)</span>}
-                    </span>
-                    <span className="meta block truncate">
-                      {roleLabel(m.role)}
-                      {m.email ? ` · ${m.email}` : ""}
-                      {m.user_id ? "" : " · no login"}
-                    </span>
-                  </span>
+        <ul className="divide-y" aria-label="Team members and their access levels">
+          {people.map((m) => (
+            <li key={m.id} className="flex items-center gap-3 px-4 py-2.5">
+              <Avatar name={m.full_name} size={32} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-medium">
+                  {m.full_name}
+                  {!m.is_active && <span className="meta ml-2">(inactive)</span>}
                 </span>
-                <div className="w-full sm:w-48">
-                  <Combobox
-                    ariaLabel={`App Control role for ${m.full_name}`}
-                    value={m.access ?? "member"}
-                    onChange={(v) => v && v !== m.access && void set(m, v as AccessRole)}
-                    options={options}
-                    disabled={locked}
-                  />
-                </div>
-              </li>
-            );
-          })}
+                <span className="meta block truncate">
+                  {roleLabel(m.role)}
+                  {m.user_id ? "" : " · no login"}
+                </span>
+              </span>
+              <span className="text-[13px] font-medium">{accessLabel(m.access)}</span>
+              <Button variant="outline" size="sm" asChild className="max-md:min-h-11">
+                <Link to="/settings" search={{ member: m.id }} aria-label={`Open ${m.full_name}`}>
+                  Open
+                </Link>
+              </Button>
+            </li>
+          ))}
         </ul>
-        {!isSuper && (
-          <p className="meta border-t px-4 py-3">
-            Only a Super User can appoint or change Admins and Super Users.
-          </p>
-        )}
+        <p className="meta border-t px-4 py-3">
+          Access levels are changed in the person&apos;s form (Setup, Team Members), by a Super
+          User.
+        </p>
       </section>
     </div>
   );

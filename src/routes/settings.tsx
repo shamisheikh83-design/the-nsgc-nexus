@@ -28,6 +28,7 @@ import {
 } from "@/components/app/bits";
 import { AppearancePanel } from "@/components/app/Appearance";
 import { AppLockPanel } from "@/components/pms/AppLock";
+import { MembersTab } from "@/components/pms/Members";
 import { PasswordPanel } from "@/components/pms/Login";
 import { VoiceAiPanel } from "@/components/pms/VoiceAI";
 import { useHiddenModules } from "@/lib/pms";
@@ -37,17 +38,19 @@ import { fmtDateTime } from "@/lib/dates";
 import { invalidateData } from "@/lib/hooks";
 import { useLookups, useSession } from "@/lib/session";
 import { useQuery } from "@tanstack/react-query";
-import { uid } from "@/lib/store";
-import { MEMBER_ROLES, accessLabel, defaultCompanyId, roleLabel } from "@/lib/types";
+import { defaultCompanyId, roleLabel } from "@/lib/types";
 import type { Role } from "@/lib/types";
 
 export const Route = createFileRoute("/settings")({
+  validateSearch: (s: Record<string, unknown>): { member?: string } => ({
+    member: typeof s.member === "string" ? s.member : undefined,
+  }),
   head: () => ({ meta: [{ title: "Settings — The NSGC Nexus" }] }),
   component: SettingsPage,
 });
 
 const COLORS = ["#4388d6", "#26966f", "#d99a35", "#d9534f", "#8792a2", "#344b68"];
-type Table = "categories" | "companies" | "projects" | "priorities" | "statuses" | "members";
+type Table = "categories" | "companies" | "projects" | "priorities" | "statuses";
 type FieldDef = {
   key: string;
   label: string;
@@ -125,31 +128,11 @@ const CONFIG: Record<
       { key: "is_active", label: "Active", type: "switch" },
     ],
   },
-  members: {
-    title: "Team member",
-    reorderable: false,
-    deletable: false,
-    nameKey: "full_name",
-    fields: [
-      { key: "full_name", label: "Full name", type: "text", required: true },
-      { key: "short_code", label: "Short code (e.g. EHT)", type: "text", required: true },
-      { key: "email", label: "Email", type: "text" },
-      {
-        key: "role",
-        label: "Functional role",
-        type: "select",
-        options: MEMBER_ROLES.map((r) => ({ value: r.value, label: r.label })),
-      },
-      { key: "responsible_to_id", label: "Responsible To", type: "member" },
-      { key: "login", label: "Can sign in (linked login)", type: "switch" },
-      { key: "is_active", label: "Active", type: "switch" },
-    ],
-  },
 };
 
 function LookupTab({ table }: { table: Table }) {
   const cfg = CONFIG[table];
-  const { scope, backend, mode } = useSession();
+  const { scope, backend } = useSession();
   const qc = useQueryClient();
   const lk = useLookups();
   const source = {
@@ -158,7 +141,6 @@ function LookupTab({ table }: { table: Table }) {
     projects: lk.allProjects,
     priorities: lk.allPriorities,
     statuses: lk.allStatuses,
-    members: lk.allMembers,
   }[table] as unknown as Record<string, unknown>[];
   const rows = source
     .slice()
@@ -199,30 +181,16 @@ function LookupTab({ table }: { table: Table }) {
     if (table === "priorities") Object.assign(d, { color: COLORS[4], rank: rows.length + 1 });
     if (table === "statuses")
       Object.assign(d, { color: COLORS[4], is_closed: false, sort_order: rows.length + 1 });
-    if (table === "members")
-      Object.assign(d, {
-        role: "user",
-        access: "member",
-        responsible_to_id: null,
-        login: false,
-        short_code: "",
-      });
     setIsNew(true);
     setEdit(d);
   };
   const openEdit = (r: Record<string, unknown>) => {
     setIsNew(false);
-    setEdit({ ...r, login: !!r.user_id });
+    setEdit({ ...r });
   };
   const save = async () => {
     if (!edit) return;
     const row = { ...edit } as Record<string, unknown>;
-    if (table === "members") {
-      // Local mode links a login directly; with the database, a login links itself when that email signs in.
-      if (mode === "local") row.user_id = row.login ? (row.user_id ?? uid()) : null;
-      delete row.login;
-      if (!row.email) row.email = null;
-    }
     if (await run(() => backend.saveLookup(scope!, table, row), `${cfg.title} saved`))
       setEdit(null);
   };
@@ -262,16 +230,6 @@ function LookupTab({ table }: { table: Table }) {
               <div className="min-w-0 flex-1 basis-48">
                 <p className="truncate text-[14px] font-medium">{r[cfg.nameKey] as string}</p>
                 <p className="meta flex flex-wrap items-center gap-x-2">
-                  {table === "members" && (
-                    <>
-                      {r.short_code as string} · {roleLabel(r.role as string)} ·{" "}
-                      {accessLabel(r.access as string)} ·{" "}
-                      {r.responsible_to_id
-                        ? `reports to ${lk.allMembers.find((m) => m.id === r.responsible_to_id)?.full_name ?? "—"}`
-                        : "reports to no one"}{" "}
-                      · {r.user_id ? "can sign in" : "no login"}
-                    </>
-                  )}
                   {table === "projects" && (
                     <>
                       {lk.allCompanies.find((c) => c.id === r.company_id)?.name ?? "—"} · lead:{" "}
@@ -379,129 +337,114 @@ function LookupTab({ table }: { table: Table }) {
               <DialogDescription>Changes are written to the audit log.</DialogDescription>
             </DialogHeader>
             <div className="my-4 space-y-3.5">
-              {cfg.fields
-                .filter((f) => !(f.key === "login" && mode === "supabase"))
-                .map((f) => {
-                  const val = edit?.[f.key];
-                  const wasDefault =
-                    f.key === "is_default" &&
-                    !isNew &&
-                    !!lk.allCompanies.find((c) => c.id === edit?.id)?.is_default;
-                  const locked = (f.createOnly && !isNew) || wasDefault;
-                  if (f.type === "switch")
-                    return (
-                      <label
-                        key={f.key}
-                        className="flex min-h-11 items-center justify-between gap-3 text-[13px] font-medium text-slate"
-                      >
-                        {f.label}
-                        {wasDefault ? (
-                          <span className="meta">
-                            Pick another company as the default to change this
-                          </span>
-                        ) : (
-                          locked && <span className="meta">locked</span>
-                        )}
-                        <Switch
-                          disabled={locked}
-                          checked={!!val}
-                          onCheckedChange={(c) => setEdit((e) => ({ ...e!, [f.key]: c }))}
-                          aria-label={f.label}
-                        />
-                      </label>
-                    );
+              {cfg.fields.map((f) => {
+                const val = edit?.[f.key];
+                const wasDefault =
+                  f.key === "is_default" &&
+                  !isNew &&
+                  !!lk.allCompanies.find((c) => c.id === edit?.id)?.is_default;
+                const locked = (f.createOnly && !isNew) || wasDefault;
+                if (f.type === "switch")
                   return (
-                    <Field key={f.key} label={f.label} required={f.required} htmlFor={`f-${f.key}`}>
-                      {f.type === "text" && (
-                        <Input
-                          id={`f-${f.key}`}
-                          value={(val as string) ?? ""}
-                          onChange={(e) => setEdit((x) => ({ ...x!, [f.key]: e.target.value }))}
-                        />
+                    <label
+                      key={f.key}
+                      className="flex min-h-11 items-center justify-between gap-3 text-[13px] font-medium text-slate"
+                    >
+                      {f.label}
+                      {wasDefault ? (
+                        <span className="meta">
+                          Pick another company as the default to change this
+                        </span>
+                      ) : (
+                        locked && <span className="meta">locked</span>
                       )}
-                      {f.type === "number" && (
-                        <Input
-                          id={`f-${f.key}`}
-                          type="number"
-                          min={1}
-                          value={(val as number) ?? ""}
-                          onChange={(e) =>
-                            setEdit((x) => ({ ...x!, [f.key]: Number(e.target.value) }))
-                          }
-                        />
-                      )}
-                      {f.type === "company" && (
-                        <Combobox
-                          ariaLabel={f.label}
-                          value={(val as string) ?? ""}
-                          onChange={(x) => setEdit((p) => ({ ...p!, [f.key]: x }))}
-                          placeholder="Choose a company"
-                          options={lk.allCompanies
-                            .filter((c) => c.is_active || c.id === val)
-                            .map((c) => ({ value: c.id, label: c.name }))}
-                        />
-                      )}
-                      {f.type === "member" && (
-                        <Combobox
-                          ariaLabel={f.label}
-                          value={(val as string | null) ?? ""}
-                          onChange={(x) => setEdit((p) => ({ ...p!, [f.key]: x || null }))}
-                          allowClear
-                          placeholder="Nobody"
-                          searchPlaceholder="Search team members…"
-                          options={lk.allMembers
-                            .filter((m) => m.id !== edit?.id && (m.is_active || m.id === val))
-                            .sort((a, b) => a.full_name.localeCompare(b.full_name))
-                            .map((m) => ({
-                              value: m.id,
-                              label: m.full_name,
-                              hint: roleLabel(m.role),
-                            }))}
-                        />
-                      )}
-                      {f.type === "select" && (
-                        <Combobox
-                          ariaLabel={f.label}
-                          value={val as string}
-                          onChange={(x) => setEdit((p) => ({ ...p!, [f.key]: x }))}
-                          options={f.options!}
-                        />
-                      )}
-                      {f.type === "color" && (
-                        <div className="flex gap-2">
-                          {COLORS.map((c) => (
-                            <button
-                              key={c}
-                              type="button"
-                              aria-label={`Colour ${c}`}
-                              aria-pressed={val === c}
-                              onClick={() => setEdit((p) => ({ ...p!, [f.key]: c }))}
-                              className="size-8 rounded-full border-2 max-md:size-11"
-                              style={{
-                                backgroundColor: c,
-                                borderColor: val === c ? "#17243a" : "transparent",
-                              }}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </Field>
+                      <Switch
+                        disabled={locked}
+                        checked={!!val}
+                        onCheckedChange={(c) => setEdit((e) => ({ ...e!, [f.key]: c }))}
+                        aria-label={f.label}
+                      />
+                    </label>
                   );
-                })}
+                return (
+                  <Field key={f.key} label={f.label} required={f.required} htmlFor={`f-${f.key}`}>
+                    {f.type === "text" && (
+                      <Input
+                        id={`f-${f.key}`}
+                        value={(val as string) ?? ""}
+                        onChange={(e) => setEdit((x) => ({ ...x!, [f.key]: e.target.value }))}
+                      />
+                    )}
+                    {f.type === "number" && (
+                      <Input
+                        id={`f-${f.key}`}
+                        type="number"
+                        min={1}
+                        value={(val as number) ?? ""}
+                        onChange={(e) =>
+                          setEdit((x) => ({ ...x!, [f.key]: Number(e.target.value) }))
+                        }
+                      />
+                    )}
+                    {f.type === "company" && (
+                      <Combobox
+                        ariaLabel={f.label}
+                        value={(val as string) ?? ""}
+                        onChange={(x) => setEdit((p) => ({ ...p!, [f.key]: x }))}
+                        placeholder="Choose a company"
+                        options={lk.allCompanies
+                          .filter((c) => c.is_active || c.id === val)
+                          .map((c) => ({ value: c.id, label: c.name }))}
+                      />
+                    )}
+                    {f.type === "member" && (
+                      <Combobox
+                        ariaLabel={f.label}
+                        value={(val as string | null) ?? ""}
+                        onChange={(x) => setEdit((p) => ({ ...p!, [f.key]: x || null }))}
+                        allowClear
+                        placeholder="Nobody"
+                        searchPlaceholder="Search team members…"
+                        options={lk.allMembers
+                          .filter((m) => m.id !== edit?.id && (m.is_active || m.id === val))
+                          .sort((a, b) => a.full_name.localeCompare(b.full_name))
+                          .map((m) => ({
+                            value: m.id,
+                            label: m.full_name,
+                            hint: roleLabel(m.role),
+                          }))}
+                      />
+                    )}
+                    {f.type === "select" && (
+                      <Combobox
+                        ariaLabel={f.label}
+                        value={val as string}
+                        onChange={(x) => setEdit((p) => ({ ...p!, [f.key]: x }))}
+                        options={f.options!}
+                      />
+                    )}
+                    {f.type === "color" && (
+                      <div className="flex gap-2">
+                        {COLORS.map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            aria-label={`Colour ${c}`}
+                            aria-pressed={val === c}
+                            onClick={() => setEdit((p) => ({ ...p!, [f.key]: c }))}
+                            className="size-8 rounded-full border-2 max-md:size-11"
+                            style={{
+                              backgroundColor: c,
+                              borderColor: val === c ? "#17243a" : "transparent",
+                            }}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </Field>
+                );
+              })}
             </div>
-            {table === "members" && (
-              <p className="meta mb-2">
-                <b>{roleLabel(String(edit?.role ?? "user"))}:</b>{" "}
-                {MEMBER_ROLES.find((r) => r.value === edit?.role)?.hint}. This is the job role; what
-                the person may do in the app is set separately under Access Control.
-              </p>
-            )}
-            {table === "members" && mode === "supabase" && (
-              <p className="meta mb-3">
-                To let this person sign in, save them here, then use Create login on the Team page.
-                Leave the email blank for someone who only receives tasks.
-              </p>
-            )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setEdit(null)}>
                 Cancel
@@ -654,8 +597,18 @@ function AuditTab() {
   );
 }
 
+/** The team member whose form is open; it is part of the address, so other pages can link to it. */
+interface MemberLink {
+  open?: string;
+  set: (id: string | undefined) => void;
+}
 /** Sections of Settings > Setup, in the order they appear. */
-const SETUP: { id: string; title: string; hint: string; render: () => React.ReactNode }[] = [
+const SETUP: {
+  id: string;
+  title: string;
+  hint: string;
+  render: (member: MemberLink) => React.ReactNode;
+}[] = [
   {
     id: "companies",
     title: "Companies",
@@ -671,8 +624,8 @@ const SETUP: { id: string; title: string; hint: string; render: () => React.Reac
   {
     id: "members",
     title: "Team Members",
-    hint: "People, their functional role and who they are responsible to",
-    render: () => <LookupTab table="members" />,
+    hint: "Everything about each person: profile, role, access, login, and what they can see",
+    render: (member) => <MembersTab open={member.open} onOpen={member.set} />,
   },
   {
     id: "categories",
@@ -708,7 +661,7 @@ const SETUP: { id: string; title: string; hint: string; render: () => React.Reac
 export const SETUP_SECTION_ORDER = SETUP.map((x) => x.id);
 
 /** Everyone opens Setup for their own Credentials; the company-wide sections are for Admins and Super Users. */
-function SetupTab({ isAdmin }: { isAdmin: boolean }) {
+function SetupTab({ isAdmin, member }: { isAdmin: boolean; member: MemberLink }) {
   return (
     <div className="space-y-4">
       <CollapsibleSection
@@ -729,8 +682,9 @@ function SetupTab({ isAdmin }: { isAdmin: boolean }) {
           title={x.title}
           hint={x.hint}
           defaultOpen={i === 0}
+          forceOpen={x.id === "members" && !!member.open}
         >
-          {x.render()}
+          {x.render(member)}
         </CollapsibleSection>
       ))}
     </div>
@@ -742,9 +696,14 @@ function SettingsPage() {
   const isAdmin = scope?.role === "admin";
   // Appearance, Setup (Credentials only) and Version & Build are open to everyone; the rest is for Admins and Super Users.
   const voice = !useHiddenModules().has("voice") && scope?.role !== "guest";
+  const { member } = Route.useSearch();
+  const nav = Route.useNavigate();
   const [tab, setTab] = useState(() =>
-    window.location.hash === "#voice" ? "voice" : "appearance",
+    window.location.hash === "#voice" ? "voice" : member ? "setup" : "appearance",
   );
+  useEffect(() => {
+    if (member) setTab("setup");
+  }, [member]);
   const tabs: [string, string][] = [
     ["appearance", "Appearance"],
     ["setup", "Setup"],
@@ -778,7 +737,13 @@ function SettingsPage() {
             <AppearancePanel />
           </TabsContent>
           <TabsContent value="setup" className="mt-4">
-            <SetupTab isAdmin={isAdmin} />
+            <SetupTab
+              isAdmin={isAdmin}
+              member={{
+                open: member,
+                set: (id) => void nav({ search: { member: id }, replace: true }),
+              }}
+            />
           </TabsContent>
           {isAdmin && (
             <>

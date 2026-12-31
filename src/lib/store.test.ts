@@ -182,12 +182,14 @@ describe("status logic and history", () => {
 });
 
 describe("roles", () => {
-  it("a user sees only their own tasks and cannot reassign", () => {
+  it("a member sees every task, changes only their own, and cannot reassign", () => {
     const d = getDB();
     const mine = mk({ assigned_to_id: d.members[0]!.id });
-    mk({ assigned_to_id: d.members[1]!.id });
+    const theirs = mk({ assigned_to_id: d.members[1]!.id });
     const user: Scope = { role: "user", access: "member", memberId: d.members[0]!.id };
-    expect(queryTasks(user, {}).total).toBe(1);
+    expect(queryTasks(user, {}).total).toBe(2);
+    expect(() => updateTask(user, theirs.id, { next_step: "x" })).toThrow(/assigned/);
+    expect(() => addProgress(user, theirs.id, "x")).toThrow(/working on/);
     expect(() => updateTask(user, mine.id, { assigned_to_id: d.members[1]!.id })).toThrow();
     expect(
       updateTask(user, mine.id, { status_id: statusByKey("in_progress").id }).status_name,
@@ -326,7 +328,7 @@ describe("App Control roles in the local store", () => {
     access,
     memberId: id,
   });
-  it("a Member's powers follow the functional role; a Guest is read-only", () => {
+  it("a Member sees all and changes their own; a Guest is read-only; the role gives no rights", () => {
     const d = getDB();
     const eht = d.members[0]!;
     const intern = saveLookup(admin, "members", {
@@ -349,26 +351,26 @@ describe("App Control roles in the local store", () => {
 
     const internScope = scopeFor(intern.id, "member", "user");
     expect(queryTasks(internScope, {}, { sort: "default", dir: "asc", page: 1 }).rows).toHaveLength(
-      1,
+      3,
     );
     expect(() => createTask(internScope, base)).toThrow(RuleError);
     expect(updateTask(internScope, t1.id, { next_step: "Call them" }).next_step).toBe("Call them");
 
     const guestScope = scopeFor(guest.id, "guest", "guest");
     const seen = queryTasks(guestScope, {}, { sort: "default", dir: "asc", page: 1 }).rows;
-    expect(seen.map((r) => r.title)).toEqual(["Guest's task"]);
+    expect(seen).toHaveLength(3);
     expect(() => createTask(guestScope, base)).toThrow(RuleError);
     expect(() => updateTask(guestScope, seen[0]!.id, { next_step: "x" })).toThrow(/read-only/);
     expect(() => addProgress(guestScope, seen[0]!.id, "hello")).toThrow(/read-only/);
 
     const director = saveLookup(admin, "members", {
-      full_name: "Dee Director",
+      full_name: "Dee Manager",
       short_code: "DD",
-      role: "director",
-      access: "member",
+      role: "intern",
+      access: "manager",
       user_id: "u-dir",
     } as never) as unknown as { id: string };
-    const dirScope = scopeFor(director.id, "member", "manager");
+    const dirScope = scopeFor(director.id, "manager", "manager");
     expect(queryTasks(dirScope, {}, { sort: "default", dir: "asc", page: 1 }).rows).toHaveLength(3);
     expect(createTask(dirScope, base).task_code).toBeTruthy();
   });

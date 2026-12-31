@@ -455,9 +455,8 @@ function Dashboard() {
         ),
       });
     }
-    // one card per team member (managers see everyone, others only themselves)
+    // one card per team member
     for (const m of lk.members) {
-      if (!canCreateTasks(scope) && m.id !== member?.id) continue;
       const row = d?.members.find((x) => x.id === m.id);
       const who = { assigneeId: m.id };
       out.push({

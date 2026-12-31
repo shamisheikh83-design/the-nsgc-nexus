@@ -11,12 +11,13 @@ import { QuickAddRow } from "@/components/app/QuickAdd";
 import { StatusMenu } from "@/components/app/TaskTable";
 import { fmtDate } from "@/lib/dates";
 import { invalidateData, useMySubtasks, useMyTasks, useTasks } from "@/lib/hooks";
+import { useMyProjects } from "@/lib/mine";
 import { MY_GROUPS, type MyGroupKey } from "@/lib/queries";
 import { useLookups, useSession } from "@/lib/session";
 import { useQueryClient } from "@tanstack/react-query";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { canCreateTasks, type Project, type TaskView } from "@/lib/types";
+import { canCreateTasks, canWorkOn, type Project, type TaskView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/my-tasks")({
@@ -28,10 +29,7 @@ function Row({ t }: { t: TaskView }) {
   const act = useActions();
   const { scope } = useSession();
   // tasks in "my projects" may belong to other people: only their owner (or a manager) can act on them
-  const canAct =
-    !!scope &&
-    scope.role !== "guest" &&
-    (canCreateTasks(scope) || t.assigned_to_id === scope.memberId);
+  const canAct = canWorkOn(scope, t);
   const [note, setNote] = useState("");
   return (
     <li className="space-y-2 px-3.5 py-3">
@@ -95,7 +93,7 @@ function Row({ t }: { t: TaskView }) {
   );
 }
 
-/** A project assigned to me, with the tasks under it. */
+/** A project I run, direct or am in the team of, with the tasks under it. */
 function ProjectCard({ p }: { p: Project }) {
   const lk = useLookups();
   const q = useTasks({ projectId: p.id, state: "all" }, "default", "asc", 1, 100);
@@ -208,7 +206,7 @@ function MyTasks() {
   const canCreate = canCreateTasks(scope);
   const data = q.data;
   const total = data ? Object.values(data).reduce((a, g) => a + g.length, 0) : 0;
-  const myProjects = lk.allProjects.filter((p) => p.is_active && p.assigned_to_id === member?.id);
+  const myProjects = useMyProjects();
   const everything = total + myProjects.length + (subs.data?.length ?? 0);
   if (!member)
     return (

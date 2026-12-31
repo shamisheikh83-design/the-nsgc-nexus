@@ -8,17 +8,29 @@ import {
   FormDialog,
   Listing,
   ModulePage,
+  Table,
   Tag,
   usePeople,
   type FormField,
 } from "@/components/pms/kit";
+import { useViewMode, ViewSwitch, type ViewDef } from "@/components/pms/ViewMode";
 import { fmtDate } from "@/lib/dates";
-import { AlertTriangle, Pencil, Plus } from "@/lib/icons";
+import {
+  AlertTriangle,
+  Building2,
+  ChevronDown,
+  Columns3,
+  LayoutGrid,
+  Pencil,
+  Plus,
+  Rows3,
+} from "@/lib/icons";
 import {
   deleteRow,
   one,
   pkr,
   projectProgress,
+  titleCase,
   useMayDelete,
   usePms,
   useSave,
@@ -27,6 +39,7 @@ import {
 } from "@/lib/pms";
 import { useLookups, useSession } from "@/lib/session";
 import { isAdminTier } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/projects")({
   validateSearch: (s: Record<string, unknown>): { co?: string } => ({
@@ -37,6 +50,13 @@ export const Route = createFileRoute("/projects")({
 });
 
 const STATUS = ["planning", "active", "on_hold", "completed", "cancelled"] as const;
+const VIEWS: ViewDef<"cards" | "company" | "board" | "list">[] = [
+  { key: "cards", label: "Cards", icon: LayoutGrid },
+  { key: "company", label: "By company", icon: Building2 },
+  { key: "board", label: "Board", icon: Columns3 },
+  { key: "list", label: "List", icon: Rows3 },
+];
+const GRID = "grid grid-cols-1 items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4";
 const FIELDS: FormField[] = [
   { key: "name", label: "Project name", required: true, wide: true },
   { key: "code", label: "Project code" },
@@ -94,6 +114,140 @@ function Projects() {
   const teamOf = (id: string) =>
     (team.data ?? []).filter((t) => t.project_id === id).map((t) => t.member_id);
 
+  const [view, setView] = useViewMode("projects", VIEWS);
+  const [more, setMore] = useState<string[]>([]);
+  const info = (p: Row) => {
+    const s = st.data?.find((x) => x.project_id === p.id);
+    return {
+      s,
+      pct: projectProgress(p as { auto_progress?: boolean; progress?: number }, s),
+      crew: teamOf(p.id),
+      over: p.budget !== null && Number(p.spent) > Number(p.budget),
+      company: lk.allCompanies.find((c) => c.id === p.company_id)?.name ?? "—",
+    };
+  };
+  const tools = (p: Row) =>
+    admin || mayDelete("projects") ? (
+      <span className="inline-flex shrink-0 align-middle">
+        {admin && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 max-md:size-11"
+            aria-label={`Edit ${p.name}`}
+            onClick={() => setEdit(p)}
+          >
+            <Pencil />
+          </Button>
+        )}
+        <ConfirmDelete
+          what={String(p.name)}
+          onConfirm={() => void run(deleteRow("projects", p.id), "Project deleted")}
+        />
+      </span>
+    ) : null;
+  const links = (p: Row) => (
+    <span className="inline-flex gap-3 align-middle text-[13px] font-medium text-st-blue [&>a:hover]:underline max-md:[&>a]:min-h-11 max-md:[&>a]:content-center">
+      <Link to="/tasks" search={{ proj: p.id, state: "all" } as never}>
+        Tasks
+      </Link>
+      <Link to="/tree" search={{ co: String(p.company_id), proj: p.id }}>
+        Tree
+      </Link>
+    </span>
+  );
+  /** A small card; "Details" opens the rest. */
+  const card = (p: Row) => {
+    const x = info(p);
+    const open = more.includes(p.id);
+    return (
+      <li
+        key={p.id}
+        data-project={String(p.name)}
+        className="card-surface min-w-0 p-3"
+        style={{ borderTop: `3px solid ${String(p.color)}` }}
+      >
+        <div className="flex items-start gap-1">
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-[14px] font-semibold leading-tight" title={String(p.name)}>
+              {String(p.name)}
+            </h2>
+            <p className="meta truncate">{[p.code, x.company].filter(Boolean).join(" · ")}</p>
+          </div>
+          {tools(p)}
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+          <Tag value={String(p.status)} />
+          <Tag value={String(p.priority)} />
+          {!!x.s?.overdue && (
+            <span className="text-[12px] font-medium text-st-red">{x.s.overdue} overdue</span>
+          )}
+        </div>
+        <div className="mt-2">
+          <div className="mb-1 flex justify-between text-[12px] text-slate">
+            <span>{x.s ? `${x.s.closed} of ${x.s.total} tasks closed` : "Progress"}</span>
+            <span className="tnum">{x.pct}%</span>
+          </div>
+          <Bar value={x.pct} color={String(p.color)} />
+        </div>
+        {open && (
+          <>
+            <dl className="mt-2.5 grid grid-cols-2 gap-1.5 text-[12.5px]">
+              {(
+                [
+                  ["Manager", people.name(p.assigned_to_id)],
+                  ["Director", people.name(p.director_id)],
+                  ["Starts", p.start_date ? fmtDate(p.start_date as string) : "—"],
+                  ["Ends", p.end_date ? fmtDate(p.end_date as string) : "—"],
+                  ["Budget", pkr(p.budget)],
+                  ["Spent", pkr(p.spent)],
+                  ["Client", String(p.client ?? "—")],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="meta">{label}</dt>
+                  <dd
+                    className={cn("truncate", label === "Spent" && x.over && "text-st-red")}
+                    title={value}
+                  >
+                    {value}
+                  </dd>
+                </div>
+              ))}
+              <div>
+                <dt className="meta">Hours logged</dt>
+                <dd className="tnum">
+                  <Link to="/time" className="text-st-blue hover:underline">
+                    {Number(x.s?.hours ?? 0)}
+                  </Link>
+                </dd>
+              </div>
+            </dl>
+            {!!p.description && (
+              <p className="mt-2 text-[12.5px] text-slate">{String(p.description)}</p>
+            )}
+            <p className="meta mt-2">
+              {x.crew.length ? `Team: ${x.crew.map(people.name).join(", ")}` : "No team set"}
+            </p>
+          </>
+        )}
+        <div className="mt-2 flex items-center justify-between gap-2 border-t pt-2">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={`Details of ${p.name}`}
+            onClick={() => setMore((m) => (open ? m.filter((i) => i !== p.id) : [...m, p.id]))}
+            className="flex items-center gap-1 text-[13px] font-medium text-slate hover:text-navy max-md:min-h-11"
+          >
+            Details
+            <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+          </button>
+          {links(p)}
+        </div>
+      </li>
+    );
+  };
+
   const save = (v: Record<string, unknown>) => {
     const { members, ...row } = v as Record<string, unknown> & { members: string[] };
     row.spent ??= 0;
@@ -132,6 +286,7 @@ function Projects() {
   return (
     <ModulePage
       title="Projects"
+      module="projects"
       actions={
         admin && (
           <>
@@ -149,6 +304,7 @@ function Projects() {
         )
       }
     >
+      <ViewSwitch views={VIEWS} value={view} onChange={setView} />
       <FilterGrid cols={3}>
         <Combobox
           ariaLabel="Status"
@@ -168,123 +324,85 @@ function Projects() {
         />
       </FilterGrid>
       <Listing q={{ ...q, data: q.data && rows }} empty="No projects here yet.">
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map((p) => {
-            const s = st.data?.find((x) => x.project_id === p.id);
-            const pct = projectProgress(p as { auto_progress?: boolean; progress?: number }, s);
-            const crew = teamOf(p.id);
-            const over = Number(p.spent) > Number(p.budget) && p.budget !== null;
-            return (
-              <li
-                key={p.id}
-                className="card-surface space-y-3 p-4"
-                style={{ borderTop: `3px solid ${String(p.color)}` }}
-              >
-                <div className="flex items-start gap-2">
-                  <div className="min-w-0 flex-1">
-                    <h2 className="section-title truncate">{String(p.name)}</h2>
-                    <p className="meta truncate">
-                      {[p.code, lk.allCompanies.find((c) => c.id === p.company_id)?.name, p.client]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                  {(admin || mayDelete("projects")) && (
-                    <span className="flex">
-                      {admin && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-8 max-md:size-11"
-                          aria-label={`Edit ${p.name}`}
-                          onClick={() => setEdit(p)}
-                        >
-                          <Pencil />
-                        </Button>
-                      )}
-                      <ConfirmDelete
-                        what={String(p.name)}
-                        onConfirm={() => void run(deleteRow("projects", p.id), "Project deleted")}
+        {view === "list" ? (
+          <Table head={["Project", "Status", "Manager", "Ends", "Tasks", "Spent / budget", ""]}>
+            {rows.map((p) => {
+              const x = info(p);
+              return (
+                <tr key={p.id} data-project={String(p.name)}>
+                  <td>
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: String(p.color) }}
                       />
+                      <span className="min-w-0">
+                        <b className="block truncate font-medium">{String(p.name)}</b>
+                        <span className="meta block">
+                          {[p.code, x.company].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
                     </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  <Tag value={String(p.status)} />
-                  <Tag value={String(p.priority)} />
-                  {!!s?.overdue && (
-                    <span className="text-[12px] font-medium text-st-red">{s.overdue} overdue</span>
-                  )}
-                </div>
-                <div>
-                  <div className="mb-1 flex justify-between text-[12px] text-slate">
-                    <span>{s ? `${s.closed} of ${s.total} tasks closed` : "Progress"}</span>
-                    <span className="tnum">{pct}%</span>
-                  </div>
-                  <Bar value={pct} color={String(p.color)} />
-                </div>
-                <dl className="grid grid-cols-2 gap-2 text-[13px]">
-                  <div>
-                    <dt className="meta">Manager</dt>
-                    <dd>{people.name(p.assigned_to_id)}</dd>
-                  </div>
-                  <div>
-                    <dt className="meta">Director</dt>
-                    <dd>{people.name(p.director_id)}</dd>
-                  </div>
-                  <div>
-                    <dt className="meta">Dates</dt>
-                    <dd>
-                      {p.start_date || p.end_date
-                        ? `${fmtDate(p.start_date as string)} – ${fmtDate(p.end_date as string)}`
-                        : "—"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="meta">Hours logged</dt>
-                    <dd className="tnum">
-                      <Link to="/time" className="text-st-blue hover:underline">
-                        {Number(s?.hours ?? 0)}
-                      </Link>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="meta">Budget</dt>
-                    <dd className="tnum">{pkr(p.budget)}</dd>
-                  </div>
-                  <div>
-                    <dt className="meta">Spent</dt>
-                    <dd className={over ? "tnum text-st-red" : "tnum"}>{pkr(p.spent)}</dd>
-                  </div>
-                </dl>
-                {!!p.description && (
-                  <p className="line-clamp-3 text-[13px] text-slate">{String(p.description)}</p>
-                )}
-                <div className="flex items-center justify-between gap-2 border-t pt-2.5">
-                  <span className="meta truncate">
-                    {crew.length ? crew.map(people.name).join(", ") : "No team set"}
-                  </span>
-                  <span className="flex shrink-0 gap-3 text-[13px] font-medium text-st-blue">
-                    <Link
-                      to="/tasks"
-                      search={{ proj: p.id, state: "all" } as never}
-                      className="hover:underline"
-                    >
-                      Tasks
-                    </Link>
-                    <Link
-                      to="/tree"
-                      search={{ co: String(p.company_id), proj: p.id }}
-                      className="hover:underline"
-                    >
-                      Tree
-                    </Link>
-                  </span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                  </td>
+                  <td>
+                    <Tag value={String(p.status)} />
+                  </td>
+                  <td>{people.name(p.assigned_to_id)}</td>
+                  <td className="whitespace-nowrap">
+                    {p.end_date ? fmtDate(p.end_date as string) : "—"}
+                  </td>
+                  <td className="min-w-28">
+                    <span className="meta tnum">
+                      {x.s ? `${x.s.closed}/${x.s.total}` : ""}
+                      {!!x.s?.overdue && (
+                        <span className="text-st-red"> · {x.s.overdue} overdue</span>
+                      )}
+                    </span>
+                    <Bar value={x.pct} color={String(p.color)} />
+                  </td>
+                  <td className="tnum whitespace-nowrap">
+                    <span className={cn(x.over && "text-st-red")}>{pkr(p.spent)}</span>
+                    <span className="meta block">of {pkr(p.budget)}</span>
+                  </td>
+                  <td className="whitespace-nowrap text-right">
+                    {links(p)}
+                    {tools(p)}
+                  </td>
+                </tr>
+              );
+            })}
+          </Table>
+        ) : view === "board" ? (
+          <div className="overflow-x-auto pb-1">
+            <div className="grid min-w-[1240px] grid-cols-5 items-start gap-2.5">
+              {STATUS.map((st) => {
+                const some = rows.filter((p) => p.status === st);
+                return (
+                  <section key={st} data-status={st} className="rounded-lg bg-light-grey/60 p-2">
+                    <h2 className="mb-1.5 px-1 text-[12.5px] font-medium text-slate">
+                      {titleCase(st)} <span className="tnum">({some.length})</span>
+                    </h2>
+                    <ul className="space-y-2">{some.map(card)}</ul>
+                  </section>
+                );
+              })}
+            </div>
+          </div>
+        ) : view === "company" ? (
+          <div className="space-y-5">
+            {[...new Set(rows.map((p) => String(p.company_id)))]
+              .map((id) => ({ id, name: lk.allCompanies.find((c) => c.id === id)?.name ?? "—" }))
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map((c) => (
+                <section key={c.id} data-company={c.name}>
+                  <h2 className="section-title mb-2">{c.name}</h2>
+                  <ul className={GRID}>{rows.filter((p) => p.company_id === c.id).map(card)}</ul>
+                </section>
+              ))}
+          </div>
+        ) : (
+          <ul className={GRID}>{rows.map(card)}</ul>
+        )}
       </Listing>
       <FormDialog
         open={!!edit}

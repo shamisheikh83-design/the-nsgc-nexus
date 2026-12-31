@@ -42,9 +42,9 @@ export const MODULE_TUTORIALS: Chapter[] = [
         cap: "A new colleague",
         steps: [
           { t: "Add the person", d: "Settings, Setup, Team Members.", tone: "start" },
-          { t: "Set the role", d: "Settings, Access Control." },
-          { t: "Create login", d: "Team page." },
-          { t: "Set permissions", d: "Hide what they do not need." },
+          { t: "Choose the access level", d: "In the same form." },
+          { t: "Create login", d: "In the same form." },
+          { t: "Switch off", d: "What they should not see." },
           { t: "Pass on the details", d: "Privately.", tone: "end" },
         ],
       },
@@ -53,12 +53,12 @@ export const MODULE_TUTORIALS: Chapter[] = [
         items: [
           {
             t: "Add the person",
-            d: "In **Settings, Setup, Team Members** give a name, short code, functional role and who they are responsible to.",
+            d: "In **Settings, Setup, Team Members** press **Add team member**. Give a name, short code, role, access level and who they are responsible to, then **Save**.",
             fig: "t-setup-member",
           },
           {
             t: "Create the login",
-            d: "On the **Team** page find the person's card and press **Create login**. Type their email and press **Create login** again.",
+            d: "The form stays open. Under **Access and login** press **Create login**. Type their email and press **Create login** again.",
             fig: "m-db-login",
           },
           {
@@ -67,7 +67,7 @@ export const MODULE_TUTORIALS: Chapter[] = [
           },
           {
             t: "Choose what they can open",
-            d: "Press the **key** on the card. Untick modules they do not need, and tick projects only if they should be limited to those.",
+            d: "Everything is on. In the form, switch off the companies, projects and pages this person should not see.",
             fig: "m-db-permissions",
           },
         ],

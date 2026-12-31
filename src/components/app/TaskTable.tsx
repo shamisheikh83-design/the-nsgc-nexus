@@ -22,9 +22,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { fmtDate, fmtDateTime } from "@/lib/dates";
-import { useLookups, type Prefs } from "@/lib/session";
+import { useLookups, type Prefs, useSession } from "@/lib/session";
 import { useIsMobile } from "@/hooks/use-mobile";
 import type { SortKey, TaskView } from "@/lib/types";
+import { canWorkOn } from "@/lib/types";
+import { useTaskRights } from "@/lib/mine";
 import { useActions } from "./actions";
 import {
   Avatar,
@@ -70,8 +72,11 @@ export function useOpenTask() {
 export function StatusMenu({ task }: { task: TaskView }) {
   const lk = useLookups();
   const act = useActions();
+  const { scope } = useSession();
   const [open, setOpen] = useState(false);
   const group = (closed: boolean) => lk.statuses.filter((s) => s.is_closed === closed);
+  if (!canWorkOn(scope, task))
+    return <StatusPill name={task.status_name} color={task.status_color} />;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -116,7 +121,10 @@ export function StatusMenu({ task }: { task: TaskView }) {
 export function PriorityMenu({ task }: { task: TaskView }) {
   const lk = useLookups();
   const act = useActions();
+  const { scope } = useSession();
   const [open, setOpen] = useState(false);
+  if (!canWorkOn(scope, task))
+    return <PriorityBadge name={task.priority_name} color={task.priority_color} />;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -153,6 +161,9 @@ export function PriorityMenu({ task }: { task: TaskView }) {
 }
 export function DueMenu({ task }: { task: TaskView }) {
   const act = useActions();
+  const { scope } = useSession();
+  if (!canWorkOn(scope, task))
+    return <span className="px-1">{task.due_date ? fmtDate(task.due_date) : "No date"}</span>;
   return (
     <DateField value={task.due_date} chips min={undefined} onChange={(v) => act.setDue(task, v)}>
       <button
@@ -172,6 +183,7 @@ export function DueMenu({ task }: { task: TaskView }) {
 }
 export function RowMenu({ task }: { task: TaskView }) {
   const act = useActions();
+  const can = useTaskRights(task);
   const open = useOpenTask();
   return (
     <DropdownMenu>
@@ -187,11 +199,13 @@ export function RowMenu({ task }: { task: TaskView }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-        <DropdownMenuItem onSelect={() => act.openProgress(task)}>
-          <MessageSquarePlus />
-          Update Progress
-        </DropdownMenuItem>
-        {task.state === "Open" && (
+        {can.help && (
+          <DropdownMenuItem onSelect={() => act.openProgress(task)}>
+            <MessageSquarePlus />
+            Update Progress
+          </DropdownMenuItem>
+        )}
+        {can.edit && task.state === "Open" && (
           <DropdownMenuItem onSelect={() => void act.complete(task)}>
             <CheckCircle2 />
             Mark Completed

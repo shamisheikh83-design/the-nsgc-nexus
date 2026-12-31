@@ -106,7 +106,7 @@ export const CONCEPTS = [
   {
     Icon: ShieldCheck,
     title: "Roles and access",
-    text: "App Control roles and job roles decide who sees and changes what.",
+    text: "Everyone sees the work; access levels decide who changes what.",
   },
   {
     Icon: Upload,

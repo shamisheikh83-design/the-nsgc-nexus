@@ -502,70 +502,47 @@ const TIER_COL: Record<string, string> = {
   Guest: C.grey,
 };
 function TierMap() {
-  const funcs = [
-    "CEO",
-    "COO",
-    "Managing Director",
-    "Director",
-    "Manager",
-    "Executive",
-    "Assistant Manager",
-    "Intern",
-    "User",
+  const rows: [string, string, string, string][] = [
+    ["Super User", "All tasks", "Every task", "Everything, and who may do what"],
+    ["Admin", "All tasks", "Every task", "Settings, import, delete, team members"],
+    ["Manager", "All tasks", "Every task", "Creates and assigns work, evaluates"],
+    ["Member", "All tasks", "Their own tasks and subtasks", "Voice, time, reports, checklists"],
+    ["Guest", "All tasks", "Nothing", "Reads only"],
   ];
-  const tierOf = (access: string, f: string) =>
-    access === "Super User" || access === "Admin"
-      ? "Admin"
-      : access === "Guest"
-        ? "Guest"
-        : ["Intern", "User"].includes(f)
-          ? "User"
-          : "Manager";
-  const rows = ["Super User", "Admin", "Member", "Guest"];
   return (
     <div className="overflow-x-auto">
       <table
-        className="w-full min-w-[760px] border-collapse text-[12.5px] print:min-w-0 print:text-[10px]"
-        aria-label="Permission level by role"
+        className="w-full min-w-[620px] border-collapse text-[13px] print:min-w-0 print:text-[11px]"
+        aria-label="Seeing and changing work by access level"
       >
         <thead>
           <tr>
-            <th className="p-1.5 text-left font-semibold text-slate">
-              App Control role ↓ / Functional role →
-            </th>
-            {funcs.map((f) => (
-              <th
-                key={f}
-                className="p-1.5 text-center text-[11.5px] font-semibold text-slate print:p-0.5 print:text-[9px]"
-              >
-                {f}
+            {["Access level", "Sees", "Changes", "Also"].map((h) => (
+              <th key={h} className="p-2 text-left font-semibold text-slate">
+                {h}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((a) => (
-            <tr key={a} className="border-t">
-              <th scope="row" className="p-1.5 text-left font-semibold">
-                {a}
+          {rows.map(([level, sees, changes, also]) => (
+            <tr key={level} className="border-t">
+              <th scope="row" className="p-2 text-left font-semibold">
+                {level}
               </th>
-              {funcs.map((f) => {
-                const t = tierOf(a, f);
-                return (
-                  <td key={f} className="p-1 text-center print:p-0.5">
-                    <span
-                      className="inline-block min-w-[64px] rounded-full px-2 py-1 text-[11.5px] font-semibold print:min-w-0 print:px-1 print:text-[9px]"
-                      style={{
-                        background: TIER_COL[t] + "26",
-                        color: "var(--navy)",
-                        border: `1.5px solid ${TIER_COL[t]}`,
-                      }}
-                    >
-                      {t}
-                    </span>
-                  </td>
-                );
-              })}
+              <td className="p-2" style={{ color: C.green }}>
+                {sees}
+              </td>
+              <td
+                className="p-2 font-medium"
+                style={{
+                  color:
+                    changes === "Nothing" ? C.brand : changes === "Every task" ? C.green : C.amber,
+                }}
+              >
+                {changes}
+              </td>
+              <td className="p-2 text-slate">{also}</td>
             </tr>
           ))}
         </tbody>
@@ -573,10 +550,11 @@ function TierMap() {
     </div>
   );
 }
+
 function Permissions() {
-  const cols = ["Admin", "Manager", "User", "Guest"] as const;
+  const cols = ["Admin", "Manager", "Member", "Guest"] as const;
   const rows: [string, ("yes" | "no" | "own")[]][] = [
-    ["See every task", ["yes", "yes", "own", "own"]],
+    ["See every task", ["yes", "yes", "yes", "yes"]],
     ["Create tasks, Quick Add", ["yes", "yes", "no", "no"]],
     ["Assign and reassign tasks", ["yes", "yes", "no", "no"]],
     ["Change status, priority, due date", ["yes", "yes", "own", "no"]],

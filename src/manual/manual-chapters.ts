@@ -18,8 +18,8 @@ export const MANUAL: Chapter[] = [
       {
         k: "facts",
         items: [
-          { n: "9", l: "functional roles from CEO to User" },
-          { n: "4", l: "App Control roles" },
+          { n: "9", l: "roles from CEO to User" },
+          { n: "5", l: "access levels" },
           { n: "8", l: "task statuses" },
           { n: "30", l: "colour themes" },
         ],
@@ -27,7 +27,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Signing in" },
       {
         k: "p",
-        t: "When Nexus is connected to its database you sign in with your **email and password**. A Super User creates your login with **Create login** on the **Team** page and gives you a temporary password. Change it in **Settings, Setup, Credentials** after you sign in. If you forget it, a Super User can press **Reset password** on the **Team** page. If the screen says your login is not linked to a team member, ask an administrator to check that email.",
+        t: "When Nexus is connected to its database you sign in with your **email and password**. A Super User creates your login in **Settings, Setup, Team Members** and gives you a temporary password. Change it in **Settings, Setup, Credentials** after you sign in. If you forget it, a Super User can press **Reset password** in the same place. If the screen says your login is not linked to a team member, ask an administrator to check that email.",
       },
       { k: "fig", id: "m-db-signin" },
       {
@@ -194,7 +194,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Team member cards" },
       {
         k: "p",
-        t: "There is one card for every team member (managers and administrators see everyone; other people see only their own card). The big number is the member's total tasks. **Open** means not started, pending, waiting or on hold; **In Progress** is counted separately; **Closed** is finished. The line under the name shows **Projects** the person leads and **Subtasks** still open for them.",
+        t: "There is one card for every team member and everyone sees them all. The big number is the member's total tasks. **Open** means not started, pending, waiting or on hold; **In Progress** is counted separately; **Closed** is finished. The line under the name shows **Projects** the person leads and **Subtasks** still open for them.",
       },
       { k: "fig", id: "m-dash-members" },
       { k: "h", t: "Category cards, ageing and attention lists" },
@@ -486,7 +486,7 @@ export const MANUAL: Chapter[] = [
       },
       {
         k: "note",
-        t: "You see only the tasks you are allowed to see, so two people can see different trees.",
+        t: "Everyone sees every task. A Super User can switch off a company or project for one person, so two people can still see different trees.",
       },
     ],
   },
@@ -497,7 +497,7 @@ export const MANUAL: Chapter[] = [
     blocks: [
       {
         k: "p",
-        t: "**Planner & Checks** in the menu has three tabs. **Planner** fits a small calendar and your checklists on one screen. **Calendar** is the full-size calendar. **Checklists** shows only your lists (see *Checklists and quarantine*).",
+        t: "**Planner & Checks** always shows **your own** work: tasks assigned to you or on which you have a subtask, the start and end dates of your projects, events that concern you, and your checklists. To see other people's tasks use **All Tasks** or **Work Tree**. It has three tabs. **Planner** fits a small calendar and your checklists on one screen. **Calendar** is the full-size calendar. **Checklists** shows only your lists (see *Checklists and quarantine*).",
       },
       { k: "fig", id: "m-db-planner" },
       { k: "fig", id: "m-calendar" },
@@ -506,7 +506,7 @@ export const MANUAL: Chapter[] = [
         items: [
           "**Month**, **Week** and **Day** views; the arrows move forward and back and **Today** returns to now.",
           "A task sits on its **due date**. Overdue tasks are in red and also listed in an **Overdue** panel above the calendar.",
-          "Filter by **person** and **category**. **Show closed** adds finished tasks.",
+          "Filter by **category**. **Show closed** adds finished tasks.",
           "Click a day to list its tasks; click a task to open it.",
         ],
       },
@@ -582,7 +582,11 @@ export const MANUAL: Chapter[] = [
             "Credentials, Companies, Projects, Team Members, Categories, Priorities, Statuses, Task ID, Dashboard Rules",
             "Admins and Super Users; everyone sees Credentials",
           ],
-          ["Access Control", "Each person's App Control role", "Admins and Super Users"],
+          [
+            "Access Control",
+            "What each access level can do, and who has which",
+            "Admins and Super Users",
+          ],
           ["Data Import", "Bring tasks in from Excel", "Admins and Super Users"],
           ["Audit Log", "Who changed what in Settings", "Admins and Super Users"],
           [
@@ -682,18 +686,41 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "3. Team Members" },
       {
         k: "p",
-        t: "Everyone who can be assigned a task. Each person has a **name**, a **short code** (such as AR), an **email**, a **Functional role**, a **Responsible To**, and **Active** and (in local mode) **Can sign in** switches.",
+        t: "The one place where people are added and changed. Click a person, or **Add team member**. The pencil on a card in **Team** opens the same form.",
+      },
+      { k: "fig", id: "m-setup-members" },
+      {
+        k: "table",
+        head: ["Part of the form", "What it holds", "Who changes it"],
+        rows: [
+          [
+            "Profile",
+            "Full name, short code, **role**, department, responsible to, evaluator, phone, skills, active, include in attendance",
+            "Admins and Super Users",
+          ],
+          [
+            "Access and login",
+            "**Access level**, email, and **Create login** or **Reset password**",
+            "Super Users (Admins may change the email)",
+          ],
+          [
+            "Companies, projects and pages",
+            "A switch for each company, project and page. **Everything is on**; switch off what the person should not see. Extra delete rights are here too.",
+            "Super Users",
+          ],
+        ],
       },
       {
         k: "ul",
         items: [
-          "**Functional role** is the job: CEO, COO, Managing Director, Director, Manager, Executive, Assistant Manager, Intern or User. It decides what a *Member* can do (see Roles and permissions).",
-          "**Responsible To** is the person this one reports to. Its dropdown lists every other team member with their name and functional role. The Dashboard's ageing table is grouped by it.",
-          "The **email** links a login to the profile; a Super User makes the login with **Create login** on the Team page.",
-          "What a person may do in the app is set separately, in **Access Control**.",
+          "**Role** is the job: CEO, COO, Managing Director, Director, Manager, Assistant Manager, Executive, Intern or User. It is only a title and gives no rights.",
+          "**Responsible to** is the person this one reports to. The Dashboard's ageing table is grouped by it.",
+          "Switching a company off also switches off its projects. New companies and projects are on for everyone by themselves.",
+          "Work that is assigned to a person always shows to them, even in a company or project that is switched off.",
         ],
       },
-      { k: "fig", id: "m-setup-members" },
+      { k: "fig", id: "m-db-member" },
+      { k: "fig", id: "m-db-permissions" },
       { k: "h", t: "4. Categories, 5. Priorities, 6. Statuses" },
       {
         k: "p",
@@ -719,28 +746,32 @@ export const MANUAL: Chapter[] = [
   {
     id: "access-control",
     title: "Settings: Access Control",
-    summary: "Who may do what: Super User, Admin, Member and Guest.",
+    summary: "Who may do what: Super User, Admin, Manager, Member and Guest.",
     audience: "Admins and Super Users",
     blocks: [
       {
         k: "p",
-        t: "Every team member has an **App Control role**. It is separate from the functional role, which only describes the job.",
+        t: "Every team member has an **access level**. It is separate from the role, which only describes the job. This tab explains the levels and shows who has which; **Open** goes to the person's form, where a Super User changes it.",
       },
       { k: "fig", id: "m-access" },
       {
         k: "table",
-        head: ["App Control role", "What it means"],
+        head: ["Access level", "What it means"],
         rows: [
           [
             "Super User",
-            "Everything. The only role that can appoint, change or deactivate Admins and Super Users.",
+            "Everything. The only one who gives access levels and logins, and switches companies, projects and pages off for a person.",
           ],
-          ["Admin", "Settings, import, delete, team members and the audit log; sees every task."],
-          ["Member", "Works within the functional role (see Roles and permissions)."],
           [
-            "Guest",
-            "Read-only: sees only tasks assigned to them and cannot change, create or comment.",
+            "Admin",
+            "Settings, import, delete, team members and the audit log; changes every task.",
           ],
+          ["Manager", "Creates, assigns and changes every task, and evaluates people."],
+          [
+            "Member",
+            "Sees every task. Changes the tasks and subtasks assigned to them, and adds notes, files and time to them.",
+          ],
+          ["Guest", "Read-only: sees every task and cannot change, create or comment."],
         ],
       },
       {
@@ -749,12 +780,7 @@ export const MANUAL: Chapter[] = [
       },
       {
         k: "p",
-        t: "An Admin can set people to **Member** or **Guest**. Only a Super User can make someone an Admin or Super User, or change one.",
-      },
-      { k: "h", t: "Fine-tuning one person" },
-      {
-        k: "p",
-        t: "A Super User can go further on the **Team** page: the key on a person's card hides modules, gives delete rights and limits the person to certain projects. See *Team, companies and logins*.",
+        t: "A person added by an Admin starts as a **Member** until a Super User chooses another level.",
       },
     ],
   },
@@ -832,26 +858,20 @@ export const MANUAL: Chapter[] = [
   {
     id: "roles-permissions",
     title: "Roles and permissions",
-    summary:
-      "How the App Control role and the functional role combine, and what each level can do.",
+    summary: "What each access level can do. The role is only a job title.",
     blocks: [
       {
         k: "p",
-        t: "Nexus uses two roles together. The **App Control role** (Super User, Admin, Member, Guest) says what a person may do in the app. The **functional role** (CEO, COO, Managing Director, Director, Manager, Executive, Assistant Manager, Intern, User) says what job they do, and decides what a *Member* can do.",
+        t: "The **access level** (Super User, Admin, Manager, Member, Guest) says what a person may do. The **role** (CEO, Director, Manager, ...) says what job they do and gives no rights: a CEO with the level Guest can only read.",
+      },
+      {
+        k: "p",
+        t: "**Everyone sees all tasks.** Changing them is a separate right.",
       },
       {
         k: "diagram",
         id: "tierMap",
-        cap: "The permission level you end up with, for every combination.",
-      },
-      {
-        k: "ul",
-        items: [
-          "**Admin level**: Super Users and Admins, whatever their job.",
-          "**Manager level**: Members whose job is CEO, COO, Managing Director, Director, Manager, Executive or Assistant Manager.",
-          "**User level**: Members who are Interns or Users.",
-          "**Guest**: read-only, whatever the job.",
-        ],
+        cap: "Seeing and changing work, by access level.",
       },
       {
         k: "diagram",

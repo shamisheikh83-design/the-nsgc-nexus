@@ -12,8 +12,8 @@ update team_members set full_name='Aisha Raza', short_code='AR', role='ceo', ema
 update team_members set full_name='Omar Farooq', short_code='OF', role='coo', access='admin', email='omar@northwind.example', seniority=90, leadership_role='Operations head' where short_code='SM';
 update team_members set full_name='Maya Chen', short_code='MC', email='maya@northwind.example', seniority=70, staff_role='Marketing manager' where short_code='TM';
 update team_members set full_name='Ravi Patel', short_code='RP', role='intern', email='ravi@northwind.example', seniority=10, staff_role='Marketing intern' where short_code='TU';
-update team_members set full_name='Lena Fischer', short_code='LF', role='assistant_manager', access='member', email='lena@northwind.example', seniority=50, staff_role='Office manager' where short_code='TG';
-insert into team_members (full_name, short_code, role, access, seniority, staff_role) values ('Daniel Ortiz','DO','executive','member',40,'Sales executive');
+update team_members set full_name='Lena Fischer', short_code='LF', role='assistant_manager', access='manager', email='lena@northwind.example', seniority=50, staff_role='Office manager' where short_code='TG';
+insert into team_members (full_name, short_code, role, access, seniority, staff_role) values ('Daniel Ortiz','DO','executive','manager',40,'Sales executive');
 update team_members set responsible_to_id=pg_temp.m('OF'), evaluator_id=pg_temp.m('OF') where short_code in ('MC','DO','LF');
 update team_members set responsible_to_id=pg_temp.m('MC'), evaluator_id=pg_temp.m('MC') where short_code='RP';
 insert into departments (name, color, sort_order, description) values ('Management','#344b68',1,'Leadership and planning'),('Marketing','#d99a35',2,'Brand, website and campaigns'),('Operations','#26966f',3,'Office, vendors and logistics'),('Sales','#4388d6',4,'Customers and reports');
@@ -107,10 +107,12 @@ insert into notifications (member_id, kind, title, body, link, created_at, read_
  (pg_temp.m('AR'),'report','Report submitted','Website relaunch: week 51','/report-desk',now()-interval '5 hours',null,'x2'),
  (pg_temp.m('AR'),'reminder','Coming up: Relaunch review meeting','Meeting room 2','/calendar',now()-interval '1 day',null,'x3'),
  (pg_temp.m('AR'),'evaluation','Evaluation acknowledged','General Performance','/evaluations',now()-interval '2 days',now(),'x4');
-insert into member_permissions (member_id, hidden_modules, can_delete, allowed_project_ids) values (pg_temp.m('RP'), array['reports','evaluations'], array[]::text[], array[(select id from projects where code='WEB-01')])
- on conflict (member_id) do update set hidden_modules=excluded.hidden_modules, allowed_project_ids=excluded.allowed_project_ids;
+insert into member_permissions (member_id, hidden_modules, can_delete, hidden_project_ids) values (pg_temp.m('RP'), array['reports','evaluations'], array[]::text[], array[(select id from projects where code='AUD-01')])
+ on conflict (member_id) do update set hidden_modules=excluded.hidden_modules, hidden_project_ids=excluded.hidden_project_ids;
 set local session_replication_role = replica;
 delete from audit_log;
+-- the planner shows only one's own work: Aisha needs some
+update tasks set assigned_to_id=pg_temp.m('AR') where title in ('Update price list','Collect invoices for the auditors');
 commit;
 
 -- Voice: use of Google's limits. "now" is the moment of recording, so the minute counts are not empty.

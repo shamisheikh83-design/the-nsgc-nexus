@@ -5,16 +5,17 @@ export const MODULE_CHAPTERS: Chapter[] = [
   {
     id: "projects",
     title: "Projects",
-    summary: "One card per project: progress, money, dates and team.",
+    summary: "Every project: progress, money, dates and team, as cards, a board or a list.",
     blocks: [
       {
         k: "p",
-        t: "Each project is a card with its status, priority, progress, manager, director, dates, hours logged, budget and team. Administrators add, change and delete projects; everyone else reads them.",
+        t: "Each project is a small card with its status, priority and progress. **Details** opens the rest: manager, director, dates, hours logged, budget, client, description and team. Administrators add, change and delete projects; everyone else reads them.",
       },
       { k: "fig", id: "m-db-projects" },
       {
         k: "ul",
         items: [
+          "Four views at the top: **Cards**, **By company**, **Board** (a column for each status) and **List** (a table with money and dates). Your choice is remembered in this browser.",
           "**Status**: planning, active, on hold, completed or cancelled. Completed and cancelled projects can no longer be chosen for new tasks.",
           "**Progress** is the share of the project's tasks that are closed. To type a percentage yourself, switch off **Work out progress from tasks**.",
           "**Hours logged** adds up the time people logged on the project. Click it to see the entries (see *Time and attendance*).",
@@ -30,7 +31,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
       },
       {
         k: "tip",
-        t: "A Super User can limit a person to certain projects: see *Team, companies and logins*.",
+        t: "A Super User can switch a project off for a person: see *Settings: Setup*, Team Members.",
       },
     ],
   },
@@ -101,7 +102,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
   {
     id: "team",
     title: "Team, companies and logins",
-    summary: "People, companies, departments, private groups, logins and permissions.",
+    summary: "People, companies, departments, private groups and logins.",
     blocks: [
       {
         k: "p",
@@ -111,48 +112,24 @@ export const MODULE_CHAPTERS: Chapter[] = [
       { k: "h", t: "People" },
       {
         k: "p",
-        t: "A card shows department, access, who the person is responsible to, phone and skills. The pencil (administrators) changes department, phone, roles, evaluator, weekly hours, order on the page, skills, and whether the person is **included in attendance**. New people are added in **Settings, Setup, Team Members**.",
+        t: "A card shows role, department, access level, who the person is responsible to, evaluator, phone and skills. This page is for reading: the pencil (administrators) opens the person's form in **Settings, Setup, Team Members**, where everything about them is set.",
       },
       { k: "h", t: "Logins (Super Users)" },
       {
         k: "p",
-        t: "**Create login** makes a login for a person who has none. **Reset password** gives a new temporary password to someone who forgot theirs; the old one stops working.",
+        t: "In the person's form, **Create login** makes a login for someone who has none. **Reset password** gives a new temporary password to someone who forgot theirs; the old one stops working.",
       },
       { k: "fig", id: "m-db-login" },
       {
         k: "warn",
         t: "The temporary password is shown **only once**. Press **Copy sign-in details** and pass them on privately. The person should change the password in **Settings, Setup, Credentials**.",
       },
-      { k: "h", t: "Permissions (Super Users)" },
-      {
-        k: "p",
-        t: "The key on a card decides what one person can open. Administrators always see everything, so they have no key.",
-      },
-      { k: "fig", id: "m-db-permissions" },
-      {
-        k: "table",
-        head: ["Part", "Effect"],
-        rows: [
-          [
-            "Modules",
-            "An unticked module disappears for that person: Time tracking, Attendance, Evaluations, Management reviews, Written reports, Calendar events, Checklists or Voice notes.",
-          ],
-          [
-            "Delete rights",
-            "Lets the person delete evaluations, written reports, projects or companies.",
-          ],
-          [
-            "Projects this person can see",
-            "None ticked means all projects. Tick some to limit the person to them. Work assigned to them always shows.",
-          ],
-        ],
-      },
       { k: "h", t: "Companies, departments and groups" },
       { k: "fig", id: "m-db-companies" },
       {
         k: "ul",
         items: [
-          "**Companies** (in the menu): a card per company with its projects and tasks. Administrators set the name, short code, head and the head's title, colour, logo address and description. The default company is chosen in **Settings, Setup, Companies**.",
+          "**Companies** (in the menu) has three views: **Cards**, **With projects** (each project and its progress) and **List**. Administrators set the name, short code, head and the head's title, colour, logo address and description. The default company is chosen in **Settings, Setup, Companies**.",
           "To delete a company, first delete or move its **tasks**, then its **projects**. The default company cannot be deleted.",
           "**Departments**: a name and a colour. The colour shows on the edge of each person's card.",
           "**My groups** are private to you. Use them to filter Attendance.",

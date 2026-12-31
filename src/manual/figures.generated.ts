@@ -84,7 +84,7 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 2,
-        label: "Your functional role and App Control role",
+        label: "Your role and access level",
       },
       {
         n: 3,
@@ -227,7 +227,7 @@ export const FIGURES: Record<string, Figure> = {
     callouts: [
       {
         n: 1,
-        label: "Name and functional role; the big number is all the member's tasks",
+        label: "Name and role; the big number is all the member's tasks",
       },
       {
         n: 2,
@@ -701,7 +701,7 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 2,
-        label: "Filter by person and category; show closed tasks",
+        label: "Filter by category; show closed tasks",
       },
       {
         n: 3,
@@ -909,23 +909,21 @@ export const FIGURES: Record<string, Figure> = {
   "m-setup-members": {
     id: "m-setup-members",
     file: "m-setup-members.jpg",
-    alt: "Setup, Team Members: adding a person",
+    alt: "Setup, Team Members: everyone, with role and access level",
     w: 1440,
     h: 900,
     callouts: [
       {
         n: 1,
-        label: "Name, short code and email (the email links their login)",
+        label: "**Add team member**",
       },
       {
         n: 2,
-        label:
-          "**Functional role**: the job (CEO, COO, Managing Director, Director, Manager, Executive, Assistant Manager, Intern, User)",
+        label: "Click a person to open their form",
       },
       {
         n: 3,
-        label:
-          "**Responsible To**: who this person reports to. Lists every team member with their role",
+        label: "Switch off someone who has left; their history stays",
       },
     ],
   },
@@ -1004,11 +1002,11 @@ export const FIGURES: Record<string, Figure> = {
     callouts: [
       {
         n: 1,
-        label: "The four **App Control roles** and what each can do",
+        label: "The five **access levels** and what each can do",
       },
       {
         n: 2,
-        label: "Everyone on the team, with a dropdown to set their App Control role",
+        label: "Everyone on the team and their level; **Open** goes to their form",
       },
     ],
   },
@@ -1255,25 +1253,28 @@ export const FIGURES: Record<string, Figure> = {
     callouts: [
       {
         n: 1,
-        label: "Enter name, short code and email",
+        label: "Enter name and short code",
       },
       {
         n: 2,
-        label: "Choose the functional role and who she is responsible to",
+        label: "Choose the role and who she is responsible to",
+      },
+      {
+        n: 3,
+        label: "**Access level** (Super Users)",
       },
     ],
   },
   "t-access-1": {
     id: "t-access-1",
     file: "t-access-1.jpg",
-    alt: "Step: set the App Control role",
+    alt: "Step: see the access levels",
     w: 1440,
     h: 900,
     callouts: [
       {
         n: 1,
-        label:
-          "Open the dropdown next to a person and choose Member or Guest (Admins and Super Users are set by a Super User)",
+        label: "Press **Open** next to a person to change their level in their form",
       },
     ],
   },
@@ -1456,10 +1457,14 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 6,
-        label: "Money: **Spent** turns red when it passes the budget",
+        label: "Four views",
       },
       {
         n: 7,
+        label: "**Details** opens dates, money, people and description",
+      },
+      {
+        n: 8,
         label: "**Tasks** opens the project's task list",
       },
     ],
@@ -1589,19 +1594,36 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 2,
-        label: "Edit the profile (administrators)",
+        label: "Opens the person's form in Settings (administrators)",
       },
       {
         n: 3,
-        label: "**Permissions** (Super Users)",
+        label: "**Team member** adds a person",
+      },
+    ],
+  },
+  "m-db-member": {
+    id: "m-db-member",
+    file: "m-db-member.jpg",
+    alt: "One form for each team member",
+    w: 1440,
+    h: 1000,
+    callouts: [
+      {
+        n: 1,
+        label: "The **role** is the job title",
+      },
+      {
+        n: 2,
+        label: "The **access level** decides what they may do (Super Users)",
+      },
+      {
+        n: 3,
+        label: "Create a login or reset the password (Super Users)",
       },
       {
         n: 4,
-        label: "**Create login** for someone who has none",
-      },
-      {
-        n: 5,
-        label: "**Reset password** for someone who forgot it",
+        label: "**Save**",
       },
     ],
   },
@@ -1622,10 +1644,14 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 3,
-        label: "Its projects, and its open, closed and overdue tasks",
+        label: "Three views",
       },
       {
         n: 4,
+        label: "Its projects, and its open, closed and overdue tasks",
+      },
+      {
+        n: 5,
         label: "Open its **Projects**, **Tasks** or **Tree**",
       },
     ],
@@ -1650,21 +1676,25 @@ export const FIGURES: Record<string, Figure> = {
   "m-db-permissions": {
     id: "m-db-permissions",
     file: "m-db-permissions.jpg",
-    alt: "Permissions for one person",
+    alt: "Companies, projects and pages for one person",
     w: 1440,
     h: 1000,
     callouts: [
       {
         n: 1,
-        label: "Untick a module to **hide** it from this person",
+        label: "Switch a **company** off, and its projects go off too",
       },
       {
         n: 2,
-        label: "Extra **delete rights**",
+        label: "Or switch off one **project**",
       },
       {
         n: 3,
-        label: "Tick projects to **limit** the person to them; none ticked means all",
+        label: "Switch off a **page** this person does not need",
+      },
+      {
+        n: 4,
+        label: "Extra **delete rights**",
       },
     ],
   },

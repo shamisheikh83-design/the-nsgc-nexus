@@ -319,11 +319,12 @@ export function enrich(t: Task, d: DB = getDB(), today = todayPK()): TaskView {
 /* ------------------------------------------------------------------ */
 export const isAdmin = (r: Role) => r === "admin";
 const isManagerTier = (r: Role) => r === "admin" || r === "manager";
-/** Anyone with a subtask on a task can see the task. */
 const hasSubtaskOn = (scope: Scope, t: Task) =>
   getDB().subtasks.some((x) => x.task_id === t.id && x.assigned_to_id === scope.memberId);
-export function canSeeTask(scope: Scope, t: Task) {
-  return isManagerTier(scope.role) || t.assigned_to_id === scope.memberId || hasSubtaskOn(scope, t);
+/** Everyone signed in sees every task. What they may change is a separate question: see canWriteTask. */
+export function canSeeTask(scope: Scope, _t: Task) {
+  void _t;
+  return !!scope.memberId;
 }
 /** Changing the task itself (not just seeing it). */
 export function canWriteTask(scope: Scope, t: Task) {
@@ -587,7 +588,8 @@ export function addProgress(scope: Scope, taskId: string, note: string, asCorrec
   const t = d.tasks.find((x) => x.id === taskId && !x.is_deleted);
   need(!!t && canSeeTask(scope, t));
   need(scope.role !== "guest", "Guests have read-only access.");
-  // anyone working on the task (including a subtask assignee) can add a progress note
+  // anyone working on the task (including a subtask assignee) can add a progress note; seeing it is not enough
+  need(canAddSubtask(scope, t!), "Only people working on this task can add an update.");
   const text = note.trim();
   if (!text) throw new RuleError("Write the update first.");
   const body = asCorrection && isAdmin(scope.role) ? `Correction: ${text}` : text;

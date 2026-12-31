@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "3.1.1";
+export const APP_VERSION = "3.2.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,17 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "3.2.0",
+    date: "2026-12-31",
+    notes: [
+      "Everyone sees all tasks; only the task's owner, Managers and Admins change them",
+      "My Projects / Tasks and Planner & Checks always show the signed-in person's own work",
+      "One form for each team member in Settings, Setup, Team Members: profile, role, access level, login, companies, projects and pages",
+      "Access levels: Super User, Admin, Manager, Member and Guest, given by a Super User. The role is only the job title",
+      "Smaller company and project cards, with list, board, by-company and with-projects views",
+    ],
+  },
   {
     version: "3.1.1",
     date: "2026-12-30",

@@ -14,6 +14,7 @@ import {
   usePms,
   useSave,
 } from "@/lib/pms";
+import { useTaskRights } from "@/lib/mine";
 import { useSession } from "@/lib/session";
 import { canCreateTasks, type TaskView } from "@/lib/types";
 import { ConfirmDelete, usePeople } from "./kit";
@@ -41,9 +42,10 @@ export function TaskFiles({ task }: { task: TaskView }) {
   const frozen = usePms<{ reason: string }[]>(["task-frozen", task.id], (sb) =>
     sb.from("task_quarantine").select("reason").eq("task_id", task.id),
   );
+  const can = useTaskRights(task);
   if (mode !== "supabase") return null;
   const files = q.data ?? [];
-  const canAdd = scope?.role !== "guest" && !frozen.data?.length && !task.is_deleted;
+  const canAdd = can.help && !frozen.data?.length && !task.is_deleted;
 
   const add = async (list: File[]) => {
     let added = 0;

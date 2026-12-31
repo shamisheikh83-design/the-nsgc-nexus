@@ -49,7 +49,8 @@ describe("PMS migration", () => {
     for (const t of tables) expect(rls, t).toContain(`'${t}'`);
   });
   it("knows the same modules as the app", () => {
-    const list = /hidden_modules <@ array\[([^\]]*)\]/.exec(sql)![1]!.replace(/'/g, "").split(",");
+    const now = readFileSync("docs/database/migrations/2027-01-01-team-access.sql", "utf8");
+    const list = /hidden_modules <@ array\[([^\]]*)\]/.exec(now)![1]!.replace(/'/g, "").split(",");
     expect(list.sort()).toEqual(MODULES.map((m) => m[0] as string).sort());
   });
 });

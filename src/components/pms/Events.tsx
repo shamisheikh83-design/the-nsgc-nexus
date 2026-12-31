@@ -61,7 +61,14 @@ export function EventsPanel({ from, to, day }: { from: string; to: string; day: 
       .order("event_date"),
   );
   if (mode !== "supabase" || hidden.has("events")) return null;
-  const rows = q.data ?? [];
+  // an admin may read everyone's events; here only the ones that concern this person
+  const me = scope?.memberId;
+  const rows = (q.data ?? []).filter(
+    (e) =>
+      e.created_by === me ||
+      e.visibility !== "selected" ||
+      ((e.attendee_ids as string[] | null) ?? []).includes(String(me)),
+  );
   return (
     <section aria-label="Events" className="card-surface p-3.5">
       <div className="flex items-center gap-2">

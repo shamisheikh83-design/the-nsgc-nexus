@@ -60,10 +60,10 @@ create table public.team_members (
   short_code text not null,
   email text,
   user_id uuid unique references auth.users(id) on delete set null,   -- null = assignable, cannot sign in
-  -- functional role: the job someone does. What a Member may do follows from it (see role_tier)
+  -- the job someone does; it gives no rights (see access)
   role text not null default 'user' check (role in ('ceo','coo','managing_director','director','manager','executive','assistant_manager','intern','user')),
-  -- App Control role: what someone may do in the app
-  access text not null default 'member' check (access in ('super_user','admin','member','guest')),
+  -- access level: what someone may do in the app
+  access text not null default 'member' check (access in ('super_user','admin','manager','member','guest')),
   -- who this person is responsible to (another team member); drives the dashboard ageing rows
   responsible_to_id uuid references public.team_members(id) on delete set null check (responsible_to_id is null or responsible_to_id <> id),
   is_active boolean not null default true
@@ -147,19 +147,11 @@ $$ select access from public.team_members where user_id = auth.uid() and is_acti
 
 -- Permission tiers for the functional role. CEO, COO, Managing Director, Director, Manager, Executive and Assistant Manager work at manager level
 -- (see every task, create and assign); Intern and User work at user level (own tasks only). Change the mapping here only.
-create or replace function public.role_tier(r text) returns text
-language sql immutable as $$
-  select case r when 'ceo' then 'manager' when 'coo' then 'manager' when 'managing_director' then 'manager'
-                when 'director' then 'manager' when 'manager' then 'manager'
-                when 'executive' then 'manager' when 'assistant_manager' then 'manager'
-                else 'user' end
-$$;
-
--- The tier someone actually works at: Super User and Admin are 'admin', Guest is read-only, a Member follows the functional role.
+-- The level someone works at, from the access level alone: Super User and Admin are 'admin', Guest is read-only.
 create or replace function public.my_tier() returns text
 language sql stable security definer set search_path = public as $$
-  select case m.access when 'super_user' then 'admin' when 'admin' then 'admin' when 'guest' then 'guest'
-                       else public.role_tier(m.role) end
+  select case m.access when 'super_user' then 'admin' when 'admin' then 'admin'
+                       when 'manager' then 'manager' when 'guest' then 'guest' else 'user' end
     from public.team_members m where m.user_id = auth.uid() and m.is_active
 $$;
 
@@ -170,7 +162,7 @@ language sql stable as $$ select coalesce(public.my_access() = 'super_user', fal
 create or replace function public.is_manager_or_admin() returns boolean
 language sql stable as $$ select coalesce(public.my_tier() in ('admin','manager'), false) $$;
 
--- Only a Super User appoints, changes or deactivates Admins and Super Users; there is always one active Super User with a login.
+-- Only a Super User gives or changes an access level; an Admin's new team member starts as a Member.
 create or replace function public.guard_team_members() returns trigger
 language plpgsql set search_path = public as $$   -- not SECURITY DEFINER: current_user must be the caller's role
 declare actor text;
@@ -179,15 +171,13 @@ begin
     actor := public.my_access();
     if actor is distinct from 'super_user' then
       if tg_op = 'INSERT' then
-        if new.access in ('super_user','admin') then raise exception 'Only a Super User can appoint an Admin or Super User'; end if;
+        if new.access <> 'member' then raise exception 'Only a Super User can choose an access level'; end if;
       elsif tg_op = 'DELETE' then
         if old.access in ('super_user','admin') then raise exception 'Only a Super User can remove an Admin or Super User'; end if;
       else
         if old.access = 'super_user' then raise exception 'Only a Super User can change a Super User'; end if;
-        if new.access in ('super_user','admin') and new.access is distinct from old.access then
-          raise exception 'Only a Super User can appoint an Admin or Super User';
-        end if;
-        if old.access = 'admin' and (new.access is distinct from old.access or new.is_active is distinct from old.is_active) then
+        if new.access is distinct from old.access then raise exception 'Only a Super User can change an access level'; end if;
+        if old.access = 'admin' and new.is_active is distinct from old.is_active then
           raise exception 'Only a Super User can change or deactivate an Admin';
         end if;
       end if;
@@ -780,9 +770,9 @@ language sql stable security definer set search_path = public as $$
 $$;
 create or replace function public.can_see_task(tid uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.tasks t where t.id = tid and (
-    public.is_manager_or_admin() or t.assigned_to_id = public.my_member_id()))
-  or public.has_subtask_on(tid)
+  select public.my_member_id() is not null and (
+    exists (select 1 from public.tasks t where t.id = tid and (public.is_manager_or_admin() or not t.is_deleted or t.assigned_to_id = public.my_member_id()))
+    or public.has_subtask_on(tid))
 $$;
 create or replace function public.can_add_subtask(tid uuid) returns boolean
 language sql stable security definer set search_path = public as $$
@@ -902,7 +892,7 @@ create trigger projects_release_tasks before delete on public.projects for each 
 create trigger companies_release_tasks before delete on public.companies for each row execute function public.release_deleted_tasks();
 
 create policy tasks_read on public.tasks for select to authenticated
-  using (public.is_admin() or (not is_deleted and (public.is_manager_or_admin() or assigned_to_id = public.my_member_id() or public.has_subtask_on(id))));
+  using ((select public.is_admin()) or (not is_deleted and (select public.my_member_id()) is not null));   -- everyone sees every task
 create policy tasks_insert on public.tasks for insert to authenticated with check (public.is_manager_or_admin());
 create policy tasks_update on public.tasks for update to authenticated
   using (public.my_tier() <> 'guest' and (public.is_manager_or_admin() or assigned_to_id = public.my_member_id()))
@@ -911,7 +901,7 @@ create policy tasks_update on public.tasks for update to authenticated
 
 create policy task_updates_read on public.task_updates for select to authenticated using (public.can_see_task(task_id));
 create policy task_updates_insert on public.task_updates for insert to authenticated
-  with check (public.can_see_task(task_id) and created_by = public.my_member_id() and public.my_tier() <> 'guest');
+  with check (public.can_add_subtask(task_id) and created_by = public.my_member_id());   -- seeing a task is not enough to write on it
 create policy activity_read on public.activity_log for select to authenticated using (public.can_see_task(task_id) or public.is_admin());
 create policy audit_admin on public.audit_log for select to authenticated using (public.is_admin());
 create policy audit_insert on public.audit_log for insert to authenticated with check (public.is_admin());

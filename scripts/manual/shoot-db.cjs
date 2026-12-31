@@ -170,9 +170,10 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["Edit or delete the project", R.btn("Edit Website Relaunch")],
       ["Status, priority and overdue tasks", T("active", false)],
       ["Progress: closed tasks out of all tasks", T(/tasks closed/)],
+      ["Four views", R.role("tab", "Cards")],
       [
-        "Money: **Spent** turns red when it passes the budget",
-        (p) => card("Annual Audit")(p).getByText("Spent"),
+        "**Details** opens dates, money, people and description",
+        (p) => card("Annual Audit")(p).getByRole("button", { name: /^Details/ }),
       ],
       [
         "**Tasks** opens the project's task list",
@@ -241,15 +242,41 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["Click a file to open it", (p) => reg("Files")(p).getByText("Homepage sketch.pdf")],
     ],
   });
+  const person = (name) =>
+    chain(page("/people", "Marketing"), async (p) => {
+      await p.getByRole("link", { name: "Edit " + name }).click();
+      await dlg(p).getByRole("group", { name: "Companies and projects" }).waitFor();
+      await settle(p, 900);
+    });
   db("m-db-people", "Team, People", {
     vp: [1440, 1000],
-    prep: page("/people", "Marketing manager"),
+    prep: page("/people", "Marketing"),
     callouts: [
       ["People, Departments and My groups", (p) => p.getByText("My groups")],
-      ["Edit the profile (administrators)", R.btn("Edit Maya Chen")],
-      ["**Permissions** (Super Users)", R.btn("Permissions for Maya Chen")],
-      ["**Create login** for someone who has none", R.btn("Create login")],
-      ["**Reset password** for someone who forgot it", R.btn("Reset password")],
+      [
+        "Opens the person's form in Settings (administrators)",
+        (p) => p.getByRole("link", { name: "Edit Maya Chen" }),
+      ],
+      ["**Team member** adds a person", (p) => p.getByRole("link", { name: "Team member" })],
+    ],
+  });
+  db("m-db-member", "One form for each team member", {
+    vp: [1440, 1000],
+    prep: person("Ravi Patel"),
+    callouts: [
+      [
+        "The **role** is the job title",
+        (p) => dlg(p).getByRole("combobox", { name: "Role", exact: true }),
+      ],
+      [
+        "The **access level** decides what they may do (Super Users)",
+        (p) => dlg(p).getByRole("combobox", { name: "Access level" }),
+      ],
+      [
+        "Create a login or reset the password (Super Users)",
+        (p) => dlg(p).getByRole("button", { name: /Reset password|Create login/ }),
+      ],
+      ["**Save**", (p) => dlg(p).getByRole("button", { name: "Save", exact: true })],
     ],
   });
   db("m-db-companies", "Companies: one card per company", {
@@ -257,7 +284,11 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
     callouts: [
       ["**Company** adds one (administrators)", R.btn("Company", { exact: true })],
       ["Edit or delete the company", R.btn("Edit Northwind Trading")],
-      ["Its projects, and its open, closed and overdue tasks", R.css("dl >> nth=0")],
+      ["Three views", R.role("tab", "Cards")],
+      [
+        "Its projects, and its open, closed and overdue tasks",
+        (p) => card("Northwind Trading")(p).getByText("overdue"),
+      ],
       [
         "Open its **Projects**, **Tasks** or **Tree**",
         (p) => card("Northwind Trading")(p).getByRole("link", { name: "Projects" }),
@@ -267,8 +298,8 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
   db("m-db-login", "Create login", {
     vp: [1440, 900],
     clip: { x: 420, y: 250, width: 600, height: 400 },
-    prep: chain(page("/people", "Marketing manager"), async (p) => {
-      await card("Daniel Ortiz")(p).getByRole("button", { name: "Create login" }).click();
+    prep: chain(person("Daniel Ortiz"), async (p) => {
+      await dlg(p).getByRole("button", { name: "Create login" }).click();
       await p.fill("#login-email", "daniel@northwind.example");
       await settle(p, 500);
     }),
@@ -277,19 +308,26 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["**Create login** shows a temporary password, once", inDlg("Create login")],
     ],
   });
-  db("m-db-permissions", "Permissions for one person", {
+  db("m-db-permissions", "Companies, projects and pages for one person", {
     vp: [1440, 1000],
-    prep: chain(page("/people", "Marketing manager"), click(R.btn("Permissions for Ravi Patel"))),
+    prep: chain(person("Ravi Patel"), async (p) => {
+      await dlg(p).getByRole("switch", { name: "Delete companies" }).scrollIntoViewIfNeeded();
+      await settle(p, 400);
+    }),
     callouts: [
       [
-        "Untick a module to **hide** it from this person",
-        (p) => dlg(p).getByText("Written reports", { exact: true }),
+        "Switch a **company** off, and its projects go off too",
+        (p) => dlg(p).getByRole("switch", { name: "Northwind Trading" }),
       ],
-      ["Extra **delete rights**", (p) => dlg(p).getByText("Can delete projects")],
       [
-        "Tick projects to **limit** the person to them; none ticked means all",
-        (p) => dlg(p).getByText("Projects this person can see"),
+        "Or switch off one **project**",
+        (p) => dlg(p).getByRole("switch", { name: "Annual Audit" }),
       ],
+      [
+        "Switch off a **page** this person does not need",
+        (p) => dlg(p).getByRole("switch", { name: "Written reports", exact: true }),
+      ],
+      ["Extra **delete rights**", (p) => dlg(p).getByRole("switch", { name: "Delete projects" })],
     ],
   });
   db("m-db-time", "Time", {

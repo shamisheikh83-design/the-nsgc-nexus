@@ -42,7 +42,7 @@ function seedDemo() {
     access: "admin",
     email: "omar@northwind.example",
   });
-  const mk = (full_name, short_code, role, rt) => {
+  const mk = (full_name, short_code, role, rt, access = "manager") => {
     const m = {
       id: uid(),
       full_name,
@@ -50,7 +50,7 @@ function seedDemo() {
       email: short_code.toLowerCase() + "@northwind.example",
       user_id: uid(),
       role,
-      access: "member",
+      access,
       responsible_to_id: rt,
       is_active: true,
     };
@@ -60,7 +60,7 @@ function seedDemo() {
   const maya = mk("Maya Chen", "MC", "manager", omar.id);
   const daniel = mk("Daniel Ortiz", "DO", "executive", omar.id);
   const lena = mk("Lena Fischer", "LF", "assistant_manager", omar.id);
-  const ravi = mk("Ravi Patel", "RP", "intern", maya.id);
+  const ravi = mk("Ravi Patel", "RP", "intern", maya.id, "member");
   const M = [aisha, omar, maya, daniel, lena, ravi];
   // companies and projects
   d.companies[0].name = "Northwind Trading";
@@ -487,7 +487,7 @@ fig("m-app-menu", "The app menu under the app icon and name", {
   ),
   callouts: [
     ["Click the **app icon and name**", R.css('aside button[aria-label="The NSGC Nexus menu"]')],
-    ["Your functional role and App Control role", R.css('[aria-label="App menu"] .meta')],
+    ["Your role and access level", R.css('[aria-label="App menu"] .meta')],
     [
       "**Move tool bar**: left, right, top or bottom",
       R.css('[aria-label="App menu"] [role="radiogroup"]'),
@@ -594,10 +594,7 @@ fig("m-dash-members", "A team member card", {
     await card.evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top - 220));
   }),
   callouts: [
-    [
-      "Name and functional role; the big number is all the member's tasks",
-      R.css('[data-card^="mem:"] a'),
-    ],
+    ["Name and role; the big number is all the member's tasks", R.css('[data-card^="mem:"] a')],
     ["Projects they lead and subtasks still open for them", R.css('[data-card^="mem:"] p.meta')],
     [
       "**Open** (not started, pending, waiting, on hold)",
@@ -889,7 +886,7 @@ fig("m-calendar", "Calendar, month view", {
   prep: go("/calendar", (p) => p.getByRole("tab", { name: "Month" }).waitFor()),
   callouts: [
     ["**Month / Week / Day** views", R.role("tab", "Month")],
-    ["Filter by person and category; show closed tasks", R.css(".filter-zone")],
+    ["Filter by category; show closed tasks", R.css(".filter-zone")],
     ["Tasks sit on their **due date**; red = overdue", R.css("section.card-surface >> nth=0")],
   ],
 });
@@ -1026,23 +1023,17 @@ fig("m-setup-projects", "Setup, Projects", {
     ],
   ],
 });
-fig("m-setup-members", "Setup, Team Members: adding a person", {
-  prep: chain(openSetup("members"), async (p) => {
-    await p
-      .locator('[data-section="setup-members"]')
-      .getByRole("button", { name: /Add team member/ })
-      .click();
-    await settle(p, 500);
-  }),
+fig("m-setup-members", "Setup, Team Members: everyone, with role and access level", {
+  prep: openSetup("members"),
   callouts: [
-    ["Name, short code and email (the email links their login)", R.label("Full name")],
+    ["**Add team member**", R.btn("Add team member")],
     [
-      "**Functional role**: the job (CEO, COO, Managing Director, Director, Manager, Executive, Assistant Manager, Intern, User)",
-      R.role("combobox", "Functional role"),
+      "Click a person to open their form",
+      R.css('ul[aria-label="Team members"] li button >> nth=0'),
     ],
     [
-      "**Responsible To**: who this person reports to. Lists every team member with their role",
-      R.role("combobox", "Responsible To"),
+      "Switch off someone who has left; their history stays",
+      R.css('ul[aria-label="Team members"] [role="switch"] >> nth=0'),
     ],
   ],
 });
@@ -1094,9 +1085,9 @@ fig("m-setup-rules", "Setup, Dashboard Rules", {
 fig("m-access", "Settings, Access Control", {
   prep: settingsTab("Access Control"),
   callouts: [
-    ["The four **App Control roles** and what each can do", R.css("dl")],
+    ["The five **access levels** and what each can do", R.css("dl")],
     [
-      "Everyone on the team, with a dropdown to set their App Control role",
+      "Everyone on the team and their level; **Open** goes to their form",
       R.css('ul[aria-label^="Team members"]'),
     ],
   ],
@@ -1299,19 +1290,17 @@ fig("t-setup-member", "Step: add a team member", {
     await settle(p, 400);
   }),
   callouts: [
-    ["Enter name, short code and email", R.label("Email")],
-    [
-      "Choose the functional role and who she is responsible to",
-      R.role("combobox", "Responsible To"),
-    ],
+    ["Enter name and short code", R.label(/Full name/)],
+    ["Choose the role and who she is responsible to", R.role("combobox", "Responsible to")],
+    ["**Access level** (Super Users)", R.role("combobox", "Access level")],
   ],
 });
-fig("t-access-1", "Step: set the App Control role", {
+fig("t-access-1", "Step: see the access levels", {
   prep: settingsTab("Access Control"),
   callouts: [
     [
-      "Open the dropdown next to a person and choose Member or Guest (Admins and Super Users are set by a Super User)",
-      R.css('ul[aria-label^="Team members"] [role="combobox"]'),
+      "Press **Open** next to a person to change their level in their form",
+      R.css('ul[aria-label^="Team members"] a >> nth=0'),
     ],
   ],
 });

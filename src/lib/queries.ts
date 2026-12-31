@@ -338,14 +338,18 @@ export function myTasks(ctx: Ctx, memberId: string, extra: TaskFilters = {}) {
 
 /* Calendar ------------------------------------------------------------ */
 export interface CalFilters {
+  /** only this person's work: tasks assigned to them, and tasks on which they have a subtask */
+  mine?: { memberId: string; taskIds: string[] };
   assigneeId?: string;
   categoryId?: string;
   showClosed?: boolean;
 }
 export function calendarTasks(ctx: Ctx, from: string, to: string, f: CalFilters) {
   const { today } = ctx;
-  const base = ctx.views.filter((t) =>
-    matchesFilters(t, { assigneeId: f.assigneeId, categoryId: f.categoryId }, today),
+  const base = ctx.views.filter(
+    (t) =>
+      matchesFilters(t, { assigneeId: f.assigneeId, categoryId: f.categoryId }, today) &&
+      (!f.mine || t.assigned_to_id === f.mine.memberId || f.mine.taskIds.includes(t.id)),
   );
   const byDay: Record<string, TaskView[]> = {};
   for (const t of base) {

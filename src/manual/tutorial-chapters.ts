@@ -368,7 +368,7 @@ export const TUTORIAL: Chapter[] = [
           },
           {
             t: "Add team members",
-            d: "Name, short code, email (their login will link to it), **functional role** and **Responsible To**.",
+            d: "Name, short code, **role**, who they are responsible to, and (Super Users) their **access level**. Email is for their login.",
             fig: "t-setup-member",
           },
         ],
@@ -386,23 +386,27 @@ export const TUTORIAL: Chapter[] = [
   {
     id: "access",
     title: "Decide who can do what",
-    summary: "Give people the right App Control role.",
+    summary: "Give people the right access level.",
     audience: "Admins and Super Users",
     blocks: [
       {
         k: "tree",
-        cap: "Which App Control role?",
+        cap: "Which access level?",
         root: {
           ask: "Does the person need to change settings, import data or delete tasks?",
           yes: {
-            ask: "Do they need to appoint other Admins?",
+            ask: "Do they need to give access levels and logins?",
             yes: { do: "**Super User**" },
             no: { do: "**Admin**" },
           },
           no: {
-            ask: "Do they need to create or change tasks?",
-            yes: { do: "**Member**, with the functional role that matches their job" },
-            no: { do: "**Guest** (read-only; sees only tasks assigned to them)" },
+            ask: "Do they create tasks, or assign work to others?",
+            yes: { do: "**Manager**" },
+            no: {
+              ask: "Do they update their own tasks?",
+              yes: { do: "**Member** (sees all tasks, changes their own)" },
+              no: { do: "**Guest** (sees all tasks, changes nothing)" },
+            },
           },
         },
       },
@@ -411,12 +415,13 @@ export const TUTORIAL: Chapter[] = [
         items: [
           {
             t: "Open **Settings, Access Control**",
-            d: "Every team member is listed with a dropdown.",
+            d: "It explains the five levels and lists everyone with theirs.",
             fig: "t-access-1",
           },
           {
-            t: "Choose the role",
-            d: "Admins can set Member or Guest. Only a Super User can make or change an Admin or Super User.",
+            t: "Change someone's level",
+            d: "Press **Open** next to the person. In their form choose the **Access level** and press **Save**. Only a Super User can do this.",
+            fig: "m-db-member",
           },
         ],
       },
@@ -572,19 +577,24 @@ export const TUTORIAL: Chapter[] = [
         head: ["What you see", "Most likely reason", "What to do"],
         rows: [
           [
+            "You can open a task but not change it",
+            "Everyone sees every task, but only its owner, Managers and Admins change it.",
+            "Ask the person it is assigned to, or a manager.",
+          ],
+          [
             "Settings has only a few tabs",
             "Access Control, Data Import, Audit Log and most of Setup are for Admins and Super Users. Others see only Credentials in Setup.",
-            "Ask an administrator, or ask them to change your App Control role.",
+            "Ask an administrator, or ask a Super User to change your access level.",
           ],
           [
             "No New Task or Quick Add button",
-            "Your role is User level or Guest.",
-            "Ask for a manager-level functional role if you need to create tasks.",
+            "Your access level is Member or Guest.",
+            "Ask a Super User for the Manager level if you need to create tasks.",
           ],
           [
             "A task you expected is missing",
-            "Users and Guests see only their own tasks.",
-            "Ask a manager to assign it to you or give you a subtask.",
+            "A filter is on, or its company or project is switched off for you.",
+            "Clear the filters; then ask a Super User to check your form in Setup.",
           ],
           [
             "The Company field is greyed out",
@@ -644,7 +654,7 @@ export const TUTORIAL: Chapter[] = [
         root: {
           ask: "Do you already have an account?",
           no: {
-            do: "Ask a Super User to press **Create login** on your card on the **Team** page and give you the temporary password.",
+            do: "Ask a Super User to press **Create login** in your form in **Settings, Setup, Team Members** and give you the temporary password.",
           },
           yes: {
             ask: "Does the screen say your login is not linked to a team member?",
@@ -661,13 +671,9 @@ export const TUTORIAL: Chapter[] = [
       {
         k: "tree",
         root: {
-          ask: "Are you a User, Intern or Guest?",
+          ask: "Are you looking in **My Projects / Tasks** or **Planner & Checks**?",
           yes: {
-            ask: "Is the task assigned to you, or do you have a subtask on it?",
-            yes: { do: "Clear the filters and check the **Open / Closed / All** tabs." },
-            no: {
-              do: "You can only see your own tasks. Ask a manager to assign it to you or add a subtask for you.",
-            },
+            do: "Those show only your own work. Open **All Tasks** or **Work Tree** instead.",
           },
           no: {
             ask: "Do filters or a search show as chips above the list?",

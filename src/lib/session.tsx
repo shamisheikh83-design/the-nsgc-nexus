@@ -202,7 +202,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () =>
       member
         ? {
-            role: effectiveTier(member.access, member.role),
+            role: effectiveTier(member.access),
             access: member.access ?? "member",
             memberId: member.id,
           }

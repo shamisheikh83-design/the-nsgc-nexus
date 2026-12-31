@@ -17,7 +17,8 @@ import {
   todayPK,
 } from "@/lib/dates";
 import { useCalendar } from "@/lib/hooks";
-import { useLookups } from "@/lib/session";
+import { useMyProjects, useMySubtaskTasks } from "@/lib/mine";
+import { useLookups, useSession } from "@/lib/session";
 import type { TaskView } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { EventsPanel } from "@/components/pms/Events";
@@ -44,13 +45,15 @@ function Chip({ t, small }: { t: TaskView; small?: boolean }) {
   );
 }
 
-/** Tasks on their due dates, and events. `compact` fits a whole month in the height of the screen. */
+/** The signed-in person's own tasks on their due dates, their project dates, and their events. `compact` fits a whole month in the height of the screen. */
 export function CalendarBoard({ compact }: { compact?: boolean }) {
   const lk = useLookups();
   const today = todayPK();
   const [view, setView] = useState<"month" | "week" | "day">("month");
   const [cursor, setCursor] = useState(today);
-  const [who, setWho] = useState("");
+  const { scope } = useSession();
+  const mySubs = useMySubtaskTasks();
+  const myProjects = useMyProjects();
   const [cat, setCat] = useState("");
   const [showClosed, setShowClosed] = useState(false);
   const mobile = useIsMobile();
@@ -74,7 +77,7 @@ export function CalendarBoard({ compact }: { compact?: boolean }) {
     return { from: cursor, to: cursor, days: [cursor] };
   }, [view, cursor]);
   const q = useCalendar(from, to, {
-    assigneeId: who || undefined,
+    mine: { memberId: scope?.memberId ?? "", taskIds: mySubs },
     categoryId: cat || undefined,
     showClosed,
   });
@@ -92,25 +95,22 @@ export function CalendarBoard({ compact }: { compact?: boolean }) {
         : fmtDate(cursor);
   const byDay = q.data?.byDay ?? {};
   const overdue = q.data?.overdue ?? [];
+  // start and end dates of my projects that fall in the days shown
+  const ending = myProjects
+    .flatMap((p) => {
+      const x = p as typeof p & { start_date?: string | null; end_date?: string | null };
+      return [
+        { id: p.id, name: p.name, what: "starts", date: x.start_date },
+        { id: p.id, name: p.name, what: "ends", date: x.end_date },
+      ];
+    })
+    .filter((x): x is typeof x & { date: string } => !!x.date && x.date >= from && x.date <= to)
+    .sort((a, b) => a.date.localeCompare(b.date));
   const MAX = compact ? 2 : 3;
   const small = compact && !mobile;
 
   const filters = (
     <FilterGrid cols={3}>
-      <div className="min-w-0">
-        <Combobox
-          ariaLabel="Assigned To"
-          allowClear
-          placeholder="Anyone"
-          value={who}
-          onChange={setWho}
-          options={lk.members.map((m) => ({
-            value: m.id,
-            label: m.full_name,
-            hint: m.short_code,
-          }))}
-        />
-      </div>
       <div className="min-w-0">
         <Combobox
           ariaLabel="Category"
@@ -130,6 +130,23 @@ export function CalendarBoard({ compact }: { compact?: boolean }) {
   const extras = (
     <>
       <EventsPanel from={from} to={to} day={view === "month" ? picked : cursor} />
+      {ending.length > 0 && (
+        <section aria-label="Project dates" className="card-surface p-3.5">
+          <h3 className="mb-2 text-[13px] font-semibold text-navy">
+            My project dates ({ending.length})
+          </h3>
+          <ul className="space-y-1 text-[13px]">
+            {ending.map((p) => (
+              <li key={p.id + p.what} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0 truncate">
+                  {p.name} {p.what}
+                </span>
+                <span className="meta tnum shrink-0">{fmtDate(p.date)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {overdue.length > 0 && (
         <section aria-label="Overdue tasks" className="card-surface border-st-red/30 p-3">
           <h3 className="mb-2 text-[13px] font-semibold text-st-red">Overdue ({overdue.length})</h3>

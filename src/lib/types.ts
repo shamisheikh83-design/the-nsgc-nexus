@@ -1,31 +1,34 @@
 /**
- * Two separate role systems:
- *  - App Control role (`AccessRole`): what someone may do in the app: Super User, Admin, Member or Guest.
- *  - Functional role (`MemberRole`): the job someone does: CEO, COO, Managing Director, Director, Manager, ... It decides what a
- *    Member can do (managers-and-above see every task and can create and assign; interns and users work on their own).
- * `effectiveTier` combines the two into the `Role` tier that the screens and the database rules use.
+ * Two separate things about a team member:
+ *  - Access level (`AccessRole`): what someone may do in the app. Only a Super User gives it.
+ *  - Role (`MemberRole`): the job someone does: CEO, Director, Manager, ... It is a title and gives no rights.
  */
-export type AccessRole = "super_user" | "admin" | "member" | "guest";
+export type AccessRole = "super_user" | "admin" | "manager" | "member" | "guest";
 export const ACCESS_ROLES: { value: AccessRole; label: string; hint: string }[] = [
   {
     value: "super_user",
     label: "Super User",
-    hint: "Everything, and the only one who can appoint Admins and Super Users",
+    hint: "Everything, and the only one who gives access levels and logins",
   },
   {
     value: "admin",
     label: "Admin",
-    hint: "Settings, import, delete and team members; works at the top permission level",
+    hint: "Settings, import, delete and team members",
+  },
+  {
+    value: "manager",
+    label: "Manager",
+    hint: "Creates, assigns and updates every task",
   },
   {
     value: "member",
     label: "Member",
-    hint: "Works within their functional role (CEO, Director, Manager, ... or Intern)",
+    hint: "Sees all tasks; updates their own",
   },
   {
     value: "guest",
     label: "Guest",
-    hint: "Read-only: sees only tasks assigned to them and cannot change anything",
+    hint: "Read-only: sees tasks and cannot change anything",
   },
 ];
 export const accessLabel = (a: AccessRole | string | undefined) =>
@@ -33,7 +36,7 @@ export const accessLabel = (a: AccessRole | string | undefined) =>
 
 /** Permission tier. The app and the database decide what someone may do from this. */
 export type Role = "admin" | "manager" | "user" | "guest";
-/** The job role chosen for a team member. Each maps to a permission tier for Members (see `roleTier`). */
+/** The job of a team member. A title only: what they may do is their access level. */
 export type MemberRole =
   | "ceo"
   | "coo"
@@ -44,76 +47,32 @@ export type MemberRole =
   | "assistant_manager"
   | "intern"
   | "user";
-export const MEMBER_ROLES: { value: MemberRole; label: string; tier: Role; hint: string }[] = [
-  {
-    value: "ceo",
-    label: "CEO",
-    tier: "manager",
-    hint: "Sees all tasks; creates, assigns and updates",
-  },
-  {
-    value: "coo",
-    label: "COO",
-    tier: "manager",
-    hint: "Sees all tasks; creates, assigns and updates",
-  },
-  {
-    value: "managing_director",
-    label: "Managing Director",
-    tier: "manager",
-    hint: "Sees all tasks; creates, assigns and updates",
-  },
-  {
-    value: "director",
-    label: "Director",
-    tier: "manager",
-    hint: "Sees all tasks; creates, assigns and updates",
-  },
-  {
-    value: "manager",
-    label: "Manager",
-    tier: "manager",
-    hint: "Sees all tasks; creates, assigns and updates",
-  },
-  {
-    value: "executive",
-    label: "Executive",
-    tier: "manager",
-    hint: "Sees all tasks; creates, assigns and updates",
-  },
-  {
-    value: "assistant_manager",
-    label: "Assistant Manager",
-    tier: "manager",
-    hint: "Sees all tasks; creates, assigns and updates",
-  },
-  {
-    value: "intern",
-    label: "Intern",
-    tier: "user",
-    hint: "Own tasks only; updates progress and status",
-  },
-  {
-    value: "user",
-    label: "User",
-    tier: "user",
-    hint: "Own tasks only; updates progress and status",
-  },
+/** Highest first; people are listed in this order. */
+export const MEMBER_ROLES: { value: MemberRole; label: string }[] = [
+  { value: "ceo", label: "CEO" },
+  { value: "coo", label: "COO" },
+  { value: "managing_director", label: "Managing Director" },
+  { value: "director", label: "Director" },
+  { value: "manager", label: "Manager" },
+  { value: "assistant_manager", label: "Assistant Manager" },
+  { value: "executive", label: "Executive" },
+  { value: "intern", label: "Intern" },
+  { value: "user", label: "User" },
 ];
 export const roleLabel = (r: MemberRole | string) =>
   MEMBER_ROLES.find((x) => x.value === r)?.label ?? String(r);
-export const roleTier = (r: MemberRole | string): Role =>
-  MEMBER_ROLES.find((x) => x.value === r)?.tier ?? "user";
-/** The permission tier someone works at, from their App Control role and functional role. Mirrors `public.my_tier()`. */
-export const effectiveTier = (
-  access: AccessRole | string | undefined,
-  role: MemberRole | string,
-): Role =>
+/** Position of a role in the list above, for sorting people. */
+export const roleRank = (r: MemberRole | string) => {
+  const i = MEMBER_ROLES.findIndex((x) => x.value === r);
+  return i < 0 ? MEMBER_ROLES.length : i;
+};
+/** The permission tier of an access level. Mirrors `public.my_tier()`. */
+export const effectiveTier = (access: AccessRole | string | undefined): Role =>
   access === "super_user" || access === "admin"
     ? "admin"
-    : access === "guest"
-      ? "guest"
-      : roleTier(role);
+    : access === "manager" || access === "guest"
+      ? access
+      : "user";
 export type Flag = "Closed" | "Set Due Date" | "Overdue" | "Due This Week" | "On Track";
 export type BandKey = "0-7" | "8-30" | "31-60" | "61-90" | "90+";
 export type Source = "app" | "imported" | "voice";
@@ -204,8 +163,13 @@ export interface Member {
   email: string | null;
   user_id: string | null;
   role: MemberRole;
-  /** App Control role */
+  /** access level */
   access: AccessRole;
+  department_id?: string | null;
+  phone?: string | null;
+  skills?: string | null;
+  evaluator_id?: string | null;
+  attendance_enabled?: boolean;
   /** who this person is responsible to (another team member) */
   responsible_to_id: string | null;
   is_active: boolean;
@@ -373,16 +337,17 @@ export type SortKey =
   | "raised";
 
 export interface Scope {
-  /** permission tier (from App Control role + functional role) */
+  /** permission tier (from the access level) */
   role: Role;
-  /** App Control role */
+  /** access level */
   access: AccessRole;
   memberId: string;
 }
 export const canCreateTasks = (s: Scope | null | undefined) =>
   !!s && (s.role === "admin" || s.role === "manager");
-/** Sees every task (not just their own). */
-export const seesAllTasks = canCreateTasks;
+/** May this person change the task? Everyone sees every task, but only its owner, managers and admins change it. */
+export const canWorkOn = (s: Scope | null | undefined, t: { assigned_to_id: string }): boolean =>
+  !!s && s.role !== "guest" && (canCreateTasks(s) || t.assigned_to_id === s.memberId);
 export const isAdminTier = (s: Scope | null | undefined) => !!s && s.role === "admin";
 
 /** The company new tasks start with: the one marked default, else the first active one. */

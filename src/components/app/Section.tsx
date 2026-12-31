@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "@/lib/icons";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,7 @@ export function CollapsibleSection({
   title,
   hint,
   defaultOpen = true,
+  forceOpen = false,
   actions,
   children,
   className,
@@ -52,6 +53,8 @@ export function CollapsibleSection({
   title: string;
   hint?: string;
   defaultOpen?: boolean;
+  /** a link points into this section: open it and bring it into view */
+  forceOpen?: boolean;
   /** shown in the header, to the left of the arrow */
   actions?: ReactNode;
   children: ReactNode;
@@ -64,6 +67,12 @@ export function CollapsibleSection({
     const v = window.localStorage.getItem(KEY + id);
     if (v === "1" || v === "0") setOwn(v === "1");
   }, [id, group]);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!forceOpen) return;
+    setOwn(true);
+    box.current?.scrollIntoView({ block: "start" });
+  }, [forceOpen]);
   const open = group ? group.open === id : own;
   const change = (o: boolean) => {
     if (group) return group.setOpen(o ? id : null);
@@ -76,10 +85,11 @@ export function CollapsibleSection({
   };
   return (
     <Collapsible
+      ref={box}
       open={open}
       onOpenChange={change}
       data-section={id}
-      className={cn("card-surface overflow-hidden", className)}
+      className={cn("card-surface scroll-mt-20 overflow-hidden", className)}
     >
       <div className="flex items-center gap-2 pr-3">
         <CollapsibleTrigger asChild>

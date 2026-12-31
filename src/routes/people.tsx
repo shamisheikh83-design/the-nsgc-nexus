@@ -1,29 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Avatar, Segmented } from "@/components/app/bits";
-import {
-  ConfirmDelete,
-  FormDialog,
-  Listing,
-  ModulePage,
-  usePeople,
-  type FormField,
-} from "@/components/pms/kit";
-import { LoginDialog } from "@/components/pms/Login";
-import { Key, Pencil, Plus } from "@/lib/icons";
-import { deleteRow, MODULES, one, upsertRow, usePms, useSave, type Row } from "@/lib/pms";
-import { useLookups, useSession } from "@/lib/session";
-import { accessLabel, isAdminTier, roleLabel } from "@/lib/types";
+import { ConfirmDelete, FormDialog, Listing, ModulePage, usePeople } from "@/components/pms/kit";
+import { byRole } from "@/components/pms/Members";
+import { Pencil, Plus } from "@/lib/icons";
+import { deleteRow, upsertRow, usePms, useSave, type Row } from "@/lib/pms";
+import { useSession } from "@/lib/session";
+import { accessLabel, isAdminTier, roleLabel, type Member } from "@/lib/types";
 
 export const Route = createFileRoute("/people")({
   head: () => ({ meta: [{ title: "Team — The NSGC Nexus" }] }),
@@ -35,61 +19,32 @@ function People() {
   const people = usePeople();
   const { run, busy } = useSave();
   const [tab, setTab] = useState<"team" | "departments" | "groups">("team");
-  const [person, setPerson] = useState<Row | null>(null);
-  const [perms, setPerms] = useState<Row | null>(null);
-  const [login, setLogin] = useState<Row | null>(null);
   const [dep, setDep] = useState<Row | "new" | null>(null);
   const [grp, setGrp] = useState<Row | "new" | null>(null);
   const admin = isAdminTier(scope);
   const team = usePms(["team"], (sb) =>
-    sb
-      .from("team_members")
-      .select("*")
-      .eq("is_active", true)
-      .order("seniority", { ascending: false })
-      .order("full_name"),
+    sb.from("team_members").select("*").eq("is_active", true).order("full_name"),
   );
   const deps = usePms(["departments"], (sb) =>
     sb.from("departments").select("*").order("sort_order").order("name"),
   );
   const groups = usePms(["groups"], (sb) => sb.from("member_groups").select("*").order("name"));
   const depOf = (id: unknown) => deps.data?.find((d) => d.id === id);
-  const fields: FormField[] = [
-    {
-      key: "department_id",
-      label: "Department",
-      type: "select",
-      options: (deps.data ?? []).map((d) => ({ value: d.id, label: String(d.name) })),
-    },
-    { key: "phone", label: "Phone" },
-    { key: "leadership_role", label: "Leadership role" },
-    { key: "staff_role", label: "Staff role" },
-    { key: "evaluator_id", label: "Evaluator", type: "member" },
-    {
-      key: "weekly_capacity",
-      label: "Weekly hours",
-      type: "number",
-      min: 0,
-      max: 168,
-      required: true,
-    },
-    {
-      key: "seniority",
-      label: "Seniority (higher first)",
-      type: "number",
-      step: 1,
-      min: 0,
-      max: 1000,
-      required: true,
-    },
-    { key: "attendance_enabled", label: "Include in attendance", type: "bool" },
-    { key: "skills", label: "Skills", wide: true },
-  ];
+  const cards = [...(team.data ?? [])].sort((a, b) =>
+    byRole(a as unknown as Member, b as unknown as Member),
+  );
   return (
     <ModulePage
       title="Team"
       actions={
-        tab === "departments" && admin ? (
+        tab === "team" && admin ? (
+          <Button variant="outline" asChild>
+            <Link to="/settings" search={{ member: "new" }}>
+              <Plus />
+              Team member
+            </Link>
+          </Button>
+        ) : tab === "departments" && admin ? (
           <Button variant="outline" onClick={() => setDep("new")}>
             <Plus />
             Department
@@ -115,7 +70,7 @@ function People() {
       {tab === "team" && (
         <Listing q={team} empty="No team members yet. Add them in Settings.">
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {(team.data ?? []).map((m) => (
+            {cards.map((m) => (
               <li
                 key={m.id}
                 className="card-surface space-y-2.5 p-4"
@@ -127,61 +82,42 @@ function People() {
                   <Avatar name={String(m.full_name)} size={38} />
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate text-[14.5px] font-semibold">{String(m.full_name)}</h2>
-                    <p className="meta truncate">
-                      {String(m.leadership_role ?? m.staff_role ?? roleLabel(String(m.role)))}
-                    </p>
+                    <p className="meta truncate">{roleLabel(String(m.role))}</p>
                   </div>
                   {admin && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Edit ${m.full_name}`}
-                      onClick={() => setPerson(m)}
-                    >
-                      <Pencil />
+                    <Button variant="ghost" size="icon" asChild>
+                      <Link
+                        to="/settings"
+                        search={{ member: m.id }}
+                        aria-label={`Edit ${m.full_name}`}
+                        title="Edit in Settings"
+                      >
+                        <Pencil />
+                      </Link>
                     </Button>
                   )}
-                  {scope?.access === "super_user" &&
-                    !["super_user", "admin"].includes(String(m.access)) && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Permissions for ${m.full_name}`}
-                        onClick={() => setPerms(m)}
-                      >
-                        <Key />
-                      </Button>
-                    )}
                 </div>
                 <dl className="grid grid-cols-2 gap-1.5 text-[13px]">
-                  <div>
-                    <dt className="meta">Department</dt>
-                    <dd>{String(depOf(m.department_id)?.name ?? "—")}</dd>
-                  </div>
-                  <div>
-                    <dt className="meta">Access</dt>
-                    <dd>{accessLabel(String(m.access))}</dd>
-                  </div>
-                  <div>
-                    <dt className="meta">Responsible to</dt>
-                    <dd>{people.name(m.responsible_to_id)}</dd>
-                  </div>
-                  <div>
-                    <dt className="meta">Phone</dt>
-                    <dd>{String(m.phone ?? "—")}</dd>
-                  </div>
+                  {(
+                    [
+                      ["Department", String(depOf(m.department_id)?.name ?? "—")],
+                      ["Access level", accessLabel(String(m.access))],
+                      ["Responsible to", people.name(m.responsible_to_id)],
+                      ["Evaluator", people.name(m.evaluator_id)],
+                      ["Phone", String(m.phone ?? "—")],
+                      ...(admin ? ([["Email", String(m.email ?? "—")]] as const) : []),
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={label} className="min-w-0">
+                      <dt className="meta">{label}</dt>
+                      <dd className="truncate" title={value}>
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
                 </dl>
                 {!!m.skills && <p className="meta">{String(m.skills)}</p>}
-                {scope?.access === "super_user" && m.id !== scope.memberId && (
-                  <div className="flex items-center justify-between gap-2 border-t pt-2.5">
-                    <span className="meta truncate">
-                      {m.user_id ? String(m.email ?? "Has a login") : "No login yet"}
-                    </span>
-                    <Button variant="outline" size="sm" onClick={() => setLogin(m)}>
-                      {m.user_id ? "Reset password" : "Create login"}
-                    </Button>
-                  </div>
-                )}
+                {admin && !m.user_id && <p className="meta">No login yet</p>}
               </li>
             ))}
           </ul>
@@ -258,20 +194,6 @@ function People() {
         </Listing>
       )}
       <FormDialog
-        open={!!person}
-        onClose={() => setPerson(null)}
-        title={String(person?.full_name ?? "")}
-        fields={fields}
-        initial={person ?? {}}
-        busy={busy}
-        onSave={(v) =>
-          run(
-            (sb) => one(sb.from("team_members").update(v).eq("id", person!.id).select("id")),
-            "Profile saved",
-          )
-        }
-      />
-      <FormDialog
         open={!!dep}
         onClose={() => setDep(null)}
         title="Department"
@@ -307,112 +229,6 @@ function People() {
           )
         }
       />
-      {login && <LoginDialog key={login.id} m={login} onClose={() => setLogin(null)} />}
-      {perms && <Permissions key={perms.id} m={perms} onClose={() => setPerms(null)} />}
     </ModulePage>
-  );
-}
-
-function Permissions({ m, onClose }: { m: Row; onClose: () => void }) {
-  const q = usePms<Perms[]>(["perms", m.id], (sb) =>
-    sb
-      .from("member_permissions")
-      .select("hidden_modules,can_delete,allowed_project_ids")
-      .eq("member_id", m.id),
-  );
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{String(m.full_name)}: permissions</DialogTitle>
-          <DialogDescription>What this person can open, and extra delete rights.</DialogDescription>
-        </DialogHeader>
-        {q.isSuccess && !q.isPlaceholderData && (
-          <PermForm id={m.id} start={q.data[0]} onClose={onClose} />
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
-interface Perms {
-  hidden_modules: string[];
-  can_delete: string[];
-  allowed_project_ids: string[];
-}
-
-function PermForm({ id, start, onClose }: { id: string; start?: Perms; onClose: () => void }) {
-  const { run, busy } = useSave();
-  const [hidden, setHidden] = useState(start?.hidden_modules ?? []);
-  const lk = useLookups();
-  const [del, setDel] = useState(start?.can_delete ?? []);
-  const [only, setOnly] = useState(start?.allowed_project_ids ?? []);
-  const flip = (a: string[], k: string, on: boolean) =>
-    on ? [...a.filter((x) => x !== k), k] : a.filter((x) => x !== k);
-  const row = (key: string, label: string, on: boolean, set: (c: boolean) => void) => (
-    <label key={key} className="flex min-h-9 items-center gap-2.5 text-[13.5px] max-md:min-h-11">
-      <Checkbox checked={on} onCheckedChange={(c) => set(!!c)} />
-      {label}
-    </label>
-  );
-  return (
-    <>
-      <div className="grid grid-cols-2 gap-x-4">
-        {MODULES.map(([k, l]) =>
-          row(k, l, !hidden.includes(k), (c) => setHidden((h) => flip(h, k, !c))),
-        )}
-      </div>
-      <div className="border-t pt-2">
-        {row("d-ev", "Can delete evaluations", del.includes("evaluations"), (c) =>
-          setDel((d) => flip(d, "evaluations", c)),
-        )}
-        {row("d-re", "Can delete written reports", del.includes("reports"), (c) =>
-          setDel((d) => flip(d, "reports", c)),
-        )}
-        {row("d-pr", "Can delete projects", del.includes("projects"), (c) =>
-          setDel((d) => flip(d, "projects", c)),
-        )}
-        {row("d-co", "Can delete companies", del.includes("companies"), (c) =>
-          setDel((d) => flip(d, "companies", c)),
-        )}
-      </div>
-      <div className="border-t pt-2">
-        <p className="text-[13.5px] font-medium">Projects this person can see</p>
-        <p className="meta">
-          {only.length
-            ? `Only the ${only.length} ticked. Work assigned to them always shows.`
-            : "All projects. Tick some to limit them."}
-        </p>
-        <div className="max-h-40 overflow-y-auto">
-          {lk.allProjects.map((p) =>
-            row(p.id, p.name, only.includes(p.id), (c) => setOnly((o) => flip(o, p.id, c))),
-          )}
-        </div>
-      </div>
-      <DialogFooter>
-        <Button variant="outline" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button
-          disabled={busy}
-          onClick={async () => {
-            if (
-              await run(
-                (sb) =>
-                  sb.from("member_permissions").upsert({
-                    member_id: id,
-                    hidden_modules: hidden,
-                    can_delete: del,
-                    allowed_project_ids: only,
-                  }),
-                "Permissions saved",
-              )
-            )
-              onClose();
-          }}
-        >
-          Save
-        </Button>
-      </DialogFooter>
-    </>
   );
 }

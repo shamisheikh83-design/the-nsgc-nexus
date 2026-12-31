@@ -4,6 +4,7 @@ import {
   ACCESS_ROLES,
   MEMBER_ROLES,
   canCreateTasks,
+  canWorkOn,
   effectiveTier,
   type AccessRole,
   type Member,
@@ -28,25 +29,39 @@ const mem = (
   ...over,
 });
 
-describe("App Control role + functional role", () => {
-  it("has the four App Control roles and no Admin among the functional roles", () => {
-    expect(ACCESS_ROLES.map((r) => r.value)).toEqual(["super_user", "admin", "member", "guest"]);
-    const roles = MEMBER_ROLES.map((r) => r.value);
-    expect(roles).toContain("director");
-    expect(roles).not.toContain("admin" as never);
+describe("access level and role", () => {
+  it("has five access levels, and the role gives no rights", () => {
+    expect(ACCESS_ROLES.map((r) => r.value)).toEqual([
+      "super_user",
+      "admin",
+      "manager",
+      "member",
+      "guest",
+    ]);
+    expect(MEMBER_ROLES).toHaveLength(9);
+    expect(MEMBER_ROLES.map((r) => r.value)).not.toContain("admin" as never);
   });
 
-  it("combines both into one permission tier", () => {
-    expect(effectiveTier("super_user", "intern")).toBe("admin");
-    expect(effectiveTier("admin", "user")).toBe("admin");
-    expect(effectiveTier("guest", "director")).toBe("guest");
-    for (const r of ["ceo", "coo", "managing_director", "director"] as const)
-      expect(effectiveTier("member", r)).toBe("manager");
-    expect(effectiveTier("member", "manager")).toBe("manager");
-    expect(effectiveTier("member", "executive")).toBe("manager");
-    expect(effectiveTier("member", "assistant_manager")).toBe("manager");
-    expect(effectiveTier("member", "intern")).toBe("user");
-    expect(effectiveTier("member", "user")).toBe("user");
+  it("maps the access level alone to a permission tier", () => {
+    expect(effectiveTier("super_user")).toBe("admin");
+    expect(effectiveTier("admin")).toBe("admin");
+    expect(effectiveTier("manager")).toBe("manager");
+    expect(effectiveTier("member")).toBe("user");
+    expect(effectiveTier("guest")).toBe("guest");
+    expect(effectiveTier(undefined)).toBe("user");
+  });
+
+  it("lets a person change only their own task, unless they are a manager or admin", () => {
+    const s = (role: "admin" | "manager" | "user" | "guest") => ({
+      role,
+      access: "member" as const,
+      memberId: "me",
+    });
+    const mine = { assigned_to_id: "me" };
+    const theirs = { assigned_to_id: "you" };
+    expect([canWorkOn(s("user"), mine), canWorkOn(s("user"), theirs)]).toEqual([true, false]);
+    expect([canWorkOn(s("manager"), theirs), canWorkOn(s("admin"), theirs)]).toEqual([true, true]);
+    expect([canWorkOn(s("guest"), mine), canWorkOn(null, mine)]).toEqual([false, false]);
   });
 
   it("only admins and managers create tasks (guests and users never do)", () => {
@@ -85,8 +100,13 @@ describe("who may change App Control roles", () => {
       checkMemberChange({ access: "super_user" }, me, { ...me, access: "super_user" }, all),
     ).toBeNull();
   });
-  it("an Admin may set Member and Guest, but not appoint Admins or Super Users", () => {
-    expect(checkMemberChange({ access: "admin" }, me, { ...me, access: "guest" }, all)).toBeNull();
+  it("an Admin adds people as Members but never gives or changes an access level", () => {
+    expect(checkMemberChange({ access: "admin" }, undefined, mem("n", "member"), all)).toBeNull();
+    expect(checkMemberChange({ access: "admin" }, me, { ...me, role: "ceo" }, all)).toBeNull();
+    for (const access of ["guest", "manager"] as const)
+      expect(checkMemberChange({ access: "admin" }, me, { ...me, access }, all)).toMatch(
+        /Super User/,
+      );
     expect(checkMemberChange({ access: "admin" }, me, { ...me, access: "admin" }, all)).toMatch(
       /Super User/,
     );
