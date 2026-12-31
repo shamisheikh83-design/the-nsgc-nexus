@@ -1,3 +1,5 @@
+import { useIsMobile } from "@/hooks/use-mobile";
+import { FiltersButton, FilterSheet, InHead } from "./HeadRow";
 import {
   Bell,
   Briefcase,
@@ -119,18 +121,35 @@ export function CategoryIcon({
 }
 
 /**
- * A row of filter controls that always lines up: equal-width columns that adapt to the screen (2 on phones,
- * `cols` on larger screens). Every control inside gets the slightly bolder `filter-zone` border.
+ * A row of filter controls that always lines up: equal-width columns that adapt to the screen. On a phone they
+ * open from a Filters button beside the search (`active` = how many are in use); `inline` keeps them in the page.
  */
 export function FilterGrid({
   cols = 4,
+  active = 0,
+  inline = false,
   className,
   children,
 }: {
   cols?: 3 | 4 | 5 | 6;
+  active?: number;
+  inline?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
+  const mobile = useIsMobile();
+  const [open, setOpen] = useState(false);
+  if (mobile && !inline)
+    return (
+      <>
+        <InHead place="head-filters">
+          <FiltersButton active={active} onClick={() => setOpen(true)} />
+        </InHead>
+        <FilterSheet open={open} onOpenChange={setOpen}>
+          <div className="filter-zone mt-4 grid grid-cols-2 items-center gap-2.5">{children}</div>
+        </FilterSheet>
+      </>
+    );
   return (
     <div
       className={cn(
@@ -139,6 +158,7 @@ export function FilterGrid({
         cols === 4 && "md:grid-cols-4",
         cols === 5 && "md:grid-cols-3 xl:grid-cols-5",
         cols === 6 && "md:grid-cols-3 xl:grid-cols-6",
+        !inline && "max-md:hidden",
         className,
       )}
     >

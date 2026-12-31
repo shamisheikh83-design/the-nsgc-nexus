@@ -167,7 +167,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Filters" },
       {
         k: "p",
-        t: "The filters at the top change every card: **company**, **person**, **category**, **priority**, **status**, and a **date range** on the **Raised**, **Due** or **Closed** date. **Clear** removes them all. On a phone the filters fold behind one **Filters** button.",
+        t: "The filters at the top change every card: **company**, **person**, **category**, **priority**, **status**, and a **date range** on the **Raised**, **Due** or **Closed** date. **Clear** removes them all. On a phone the **Filters** button is beside the search at the top; the number on it says how many filters are in use.",
       },
       { k: "h", t: "KPI cards" },
       {
@@ -588,7 +588,6 @@ export const MANUAL: Chapter[] = [
             "Admins and Super Users",
           ],
           ["Data Import", "Bring tasks in from Excel", "Admins and Super Users"],
-          ["Audit Log", "Who changed what in Settings", "Admins and Super Users"],
           [
             "Voice & AI",
             "Transcription plan, use and daily limit",
@@ -823,7 +822,7 @@ export const MANUAL: Chapter[] = [
           "An optional second sheet with **Task ID**, **Update Date** and **Update** becomes the progress history.",
           "Existing Task IDs are **never overwritten** and uploading the same file twice adds nothing.",
           "Big files are sent in batches. If a batch fails, upload the same file again to finish.",
-          "Each import is recorded in the Audit Log.",
+          "Each import is recorded in the Audit Log (Settings, Version & Build).",
         ],
       },
     ],
@@ -831,13 +830,13 @@ export const MANUAL: Chapter[] = [
   VOICE_AI_CHAPTER,
   {
     id: "audit-version",
-    title: "Audit Log, Version & Build, and this Manual",
+    title: "Version & Build, Audit Log, and this Manual",
     summary: "The remaining Settings tabs.",
     blocks: [
-      { k: "h", t: "Audit Log (administrators)" },
+      { k: "h", t: "Audit Log (Admins and Super Users)" },
       {
         k: "p",
-        t: "A record of every change to Setup (who, what, when, and the old and new values) and every import. It cannot be edited.",
+        t: "Open **Settings, Version & Build** and click **Audit Log**. It is a record of every change to Setup (who, what, when, and the old and new values) and every import. It cannot be edited. Find an entry by **date** (from, to), **user** and **action** (Added, Changed, Deleted and so on); **System** means the app did it by itself. **Clear filters** shows everything again.",
       },
       { k: "fig", id: "m-audit" },
       { k: "h", t: "Version & Build (everyone)" },

@@ -110,7 +110,7 @@ export function CalendarBoard({ compact }: { compact?: boolean }) {
   const small = compact && !mobile;
 
   const filters = (
-    <FilterGrid cols={3}>
+    <FilterGrid cols={3} active={[cat, showClosed].filter(Boolean).length}>
       <div className="min-w-0">
         <Combobox
           ariaLabel="Category"

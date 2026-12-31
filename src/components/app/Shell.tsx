@@ -242,6 +242,9 @@ export function SignIn() {
   return mode === "supabase" ? <SupabaseSignIn /> : <LocalSignIn />;
 }
 
+/** Side panel: rows share the free height up to 38 px each; the rest becomes the space between them. */
+const MENU_ROW = "min-h-[30px] max-h-[38px] flex-1 basis-[30px] pointer-coarse:min-h-9";
+
 function NavItem({
   to,
   icon: I,
@@ -270,7 +273,7 @@ function NavItem({
       aria-label={label}
       className={cn(
         "flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60",
-        row ? "h-9" : "h-[30px] pointer-coarse:h-9",
+        row ? "h-9" : MENU_ROW,
         active && "bg-sidebar-accent text-sidebar-foreground",
         collapsed && !row && "justify-center px-0",
         row && "gap-1.5 px-2",
@@ -407,12 +410,12 @@ function MenuItem({ e, collapsed, badge }: { e: MenuEntry; collapsed: boolean; b
   const [open, setOpen] = useState(false);
   if (e.list && !collapsed)
     return (
-      <div>
+      <div className={cn("flex flex-col", open ? "shrink-0" : MENU_ROW)}>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="flex h-[30px] w-full items-center gap-2.5 pointer-coarse:h-9 rounded-lg px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+          className="flex min-h-[30px] w-full flex-1 items-center gap-2.5 rounded-lg pointer-coarse:min-h-9 px-2.5 text-[13.5px] font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
         >
           <e.icon className="nav-icon size-[18px]" strokeWidth={1.75} />
           <span className="flex-1 text-left">{e.label}</span>
@@ -626,10 +629,13 @@ function Sidebar({
             </Button>
           ))}
       </div>
-      <nav className="flex-1 overflow-y-auto px-3 pb-2" aria-label="Main">
-        {menu.map((e) => (
-          <MenuItem key={e.to} e={e} collapsed={collapsed} badge={badgeOf(e)} />
-        ))}
+      <nav className="min-h-0 flex-1 overflow-y-auto px-3" aria-label="Main">
+        {/* the menu fills three quarters of the panel; it only scrolls when a long list is open in a short window */}
+        <div className="flex min-h-[min(75dvh,100%)] flex-col justify-between">
+          {menu.map((e) => (
+            <MenuItem key={e.to} e={e} collapsed={collapsed} badge={badgeOf(e)} />
+          ))}
+        </div>
       </nav>
       {canInstall && (
         <div className={cn("px-3 pb-2", collapsed && "px-2")}>

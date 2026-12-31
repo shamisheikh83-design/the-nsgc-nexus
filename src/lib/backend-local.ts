@@ -1,3 +1,4 @@
+import { auditRange } from "./audit";
 import type { Backend, BulkResult, Lookups } from "./backend";
 import { commitImport } from "./importer";
 import * as S from "./store";
@@ -59,9 +60,12 @@ export const localBackend: Backend = {
   saveSettings: async (scope, patch) => S.saveSettings(scope, patch),
   maxTaskNumber: async () =>
     S.getDB().tasks.reduce((a, t) => Math.max(a, S.codeNumber(t.task_code)), 0),
-  audit: async () =>
+  audit: async (_scope, range = {}) =>
     S.getDB()
-      .audit.slice()
+      .audit.filter((a) => {
+        const { since, before } = auditRange(range);
+        return (!since || a.occurred_at >= since) && (!before || a.occurred_at < before);
+      })
       .reverse()
       .slice(0, 300)
       .map((a) => ({ ...a, actor_name: S.memberName(a.actor_id) })),

@@ -228,7 +228,13 @@ export function WorkTree({
               </Popover>
             </div>
           </div>
-          <FilterGrid cols={5}>
+          <FilterGrid
+            cols={5}
+            active={
+              [search.co, search.proj, search.who, search.q, prefs.state !== "all"].filter(Boolean)
+                .length
+            }
+          >
             <Combobox
               ariaLabel="Company"
               allowClear

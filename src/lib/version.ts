@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "3.3.0";
+export const APP_VERSION = "3.4.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,15 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "3.4.0",
+    date: "2026-12-31",
+    notes: [
+      "The Audit Log is now in Settings, Version & Build: a section that opens and closes, with filters for date, user and action",
+      "On a phone the search and the filters share one row at the top, which stays in view as you scroll",
+      "The side panel's menu is spread over about three quarters of its height",
+    ],
+  },
   {
     version: "3.3.0",
     date: "2026-12-31",

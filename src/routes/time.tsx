@@ -131,7 +131,7 @@ function TimePage() {
         </>
       }
     >
-      <FilterGrid cols={3}>
+      <FilterGrid cols={3} active={who ? 1 : 0}>
         <DateField
           ariaLabel="From"
           value={from}

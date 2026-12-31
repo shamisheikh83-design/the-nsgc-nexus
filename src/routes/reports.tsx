@@ -371,7 +371,10 @@ function Reports() {
       />
       <PageBody>
         <GroupTabs />
-        <FilterGrid cols={6}>
+        <FilterGrid
+          cols={6}
+          active={[f.from, f.to, f.categoryId, f.companyId, f.assigneeId].filter(Boolean).length}
+        >
           <div className="min-w-0">
             <Combobox
               ariaLabel="Date field"

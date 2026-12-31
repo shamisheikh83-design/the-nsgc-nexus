@@ -1,3 +1,5 @@
+import { useIsMobile } from "@/hooks/use-mobile";
+import { FiltersButton, FilterSheet, InHead } from "./HeadRow";
 import { ChevronsUpDown, Columns3, Rows3, Search, SlidersHorizontal, X } from "@/lib/icons";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,13 +14,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { fmtDate } from "@/lib/dates";
 import { ALL_COLUMNS, useLookups, type Prefs } from "@/lib/session";
 import { FLAGS, type TaskFilters } from "@/lib/types";
@@ -341,6 +336,7 @@ export function FilterBar({
 }) {
   const [q, setQ] = useState(f.q ?? "");
   const [sheet, setSheet] = useState(false);
+  const mobile = useIsMobile();
   useEffect(() => setQ(f.q ?? ""), [f.q]);
   useEffect(() => {
     if (q === (f.q ?? "")) return;
@@ -358,6 +354,18 @@ export function FilterBar({
     f.dueFrom || f.dueTo,
     f.raisedFrom || f.raisedTo,
   ].filter(Boolean).length;
+  const searchBox = (
+    <div className="relative min-w-0 flex-1 basis-48">
+      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search ID, title, details, update, MJT Job ID, old S No…"
+        aria-label="Search tasks"
+        className="h-9 pl-8 max-md:min-h-11"
+      />
+    </div>
+  );
   return (
     <div className="space-y-2.5">
       <div className="filter-zone flex flex-wrap items-center gap-2">
@@ -372,16 +380,16 @@ export function FilterBar({
             ]}
           />
         )}
-        <div className="relative min-w-0 flex-1 basis-48">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search ID, title, details, update, MJT Job ID, old S No…"
-            aria-label="Search tasks"
-            className="h-9 pl-8 max-md:min-h-11"
-          />
-        </div>
+        {mobile ? (
+          <InHead place="head-search">
+            <div className="filter-zone flex min-w-0 flex-1 items-center gap-2">
+              {searchBox}
+              <FiltersButton active={activeCount} onClick={() => setSheet(true)} />
+            </div>
+          </InHead>
+        ) : (
+          searchBox
+        )}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" className="hidden md:inline-flex">
@@ -398,14 +406,6 @@ export function FilterBar({
             </div>
           </PopoverContent>
         </Popover>
-        <Button
-          variant="outline"
-          className="md:hidden max-md:min-h-11"
-          onClick={() => setSheet(true)}
-        >
-          <SlidersHorizontal />
-          Filters{activeCount > 0 && ` (${activeCount})`}
-        </Button>
         <div className="hidden items-center gap-2 md:flex">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -448,20 +448,11 @@ export function FilterBar({
         </div>
         {right}
       </div>
-      <Sheet open={sheet} onOpenChange={setSheet}>
-        <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-2xl">
-          <SheetHeader className="text-left">
-            <SheetTitle>Filters</SheetTitle>
-            <SheetDescription className="sr-only">Filter the task list</SheetDescription>
-          </SheetHeader>
-          <div className="filter-zone mt-4 space-y-3">
-            <FilterFields f={f} onChange={onChange} opts={opts} />
-          </div>
-          <Button className="mt-5 w-full max-md:min-h-11" onClick={() => setSheet(false)}>
-            Show results
-          </Button>
-        </SheetContent>
-      </Sheet>
+      <FilterSheet open={sheet} onOpenChange={setSheet}>
+        <div className="filter-zone mt-4 space-y-3">
+          <FilterFields f={f} onChange={onChange} opts={opts} />
+        </div>
+      </FilterSheet>
       <FilterChips f={f} onChange={onChange} />
     </div>
   );

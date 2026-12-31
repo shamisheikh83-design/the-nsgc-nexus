@@ -41,25 +41,10 @@ export const Route = createFileRoute("/")({
 function DashFilterBar({ s, set }: { s: DashSearch; set: (p: Partial<DashSearch>) => void }) {
   const lk = useLookups();
   const sel = s.status ? s.status.split(",") : [];
-  const mobile = useIsMobile();
-  const [open, setOpen] = useState(false);
   const active = Object.values(s).filter(Boolean).length;
   return (
-    <div className="sticky top-[calc(var(--dock-t,0px)+3.5rem)] z-10 -mx-4 border-b bg-background/95 px-4 py-2.5 backdrop-blur md:-mx-6 md:px-6 max-md:static">
-      {mobile && (
-        <Button
-          variant="outline"
-          className="min-h-11 w-full justify-between"
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-        >
-          <span className="flex items-center gap-2">
-            <SlidersHorizontal />
-            Filters{active > 0 ? ` (${active})` : ""}
-          </span>
-        </Button>
-      )}
-      <FilterGrid cols={4} className={cn(mobile && (open ? "mt-2.5" : "hidden"))}>
+    <div className="sticky top-[calc(var(--dock-t,0px)+3.5rem)] z-10 -mx-4 border-b bg-background/95 px-4 py-2.5 backdrop-blur md:-mx-6 md:px-6 max-md:hidden">
+      <FilterGrid cols={4} active={active}>
         <div className="min-w-0">
           <Combobox
             ariaLabel="Company"

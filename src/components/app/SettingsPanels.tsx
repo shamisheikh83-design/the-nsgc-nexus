@@ -1,3 +1,4 @@
+import { AuditLog } from "./AuditLog";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -99,7 +100,7 @@ function Row({ k, v }: { k: string; v: string }) {
   );
 }
 export function VersionPanel() {
-  const { mode } = useSession();
+  const { mode, scope } = useSession();
   const [installed, setInstalled] = useState(false);
   const [sw, setSw] = useState("checking");
   const [checking, setChecking] = useState(false);
@@ -161,6 +162,16 @@ export function VersionPanel() {
           <Row k="Browser" v={typeof navigator === "undefined" ? "" : navigator.userAgent} />
         </dl>
       </section>
+      {scope?.role === "admin" && (
+        <CollapsibleSection
+          id="ver-audit"
+          title="Audit Log"
+          hint="Who changed what in the settings, and every import"
+          defaultOpen={false}
+        >
+          <AuditLog />
+        </CollapsibleSection>
+      )}
       <CollapsibleSection id="ver-notes" title="What's new" hint="Release notes">
         <ol className="space-y-4">
           {RELEASES.map((r) => (

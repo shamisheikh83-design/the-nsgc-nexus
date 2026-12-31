@@ -305,7 +305,7 @@ function Projects() {
       }
     >
       <ViewSwitch views={VIEWS} value={view} onChange={setView} />
-      <FilterGrid cols={3}>
+      <FilterGrid cols={3} active={[status, company].filter(Boolean).length}>
         <Combobox
           ariaLabel="Status"
           allowClear

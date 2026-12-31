@@ -557,58 +557,6 @@ function SettingsForm({ kind }: { kind: "taskid" | "dashboard" }) {
   );
 }
 
-function AuditTab() {
-  const { scope, backend } = useSession();
-  const q = useQuery({ queryKey: ["data", "audit"], queryFn: () => backend.audit(scope!) });
-  const rows = q.data ?? [];
-  if (!rows.length)
-    return (
-      <div className="card-surface">
-        <EmptyState text="No settings changes yet." />
-      </div>
-    );
-  return (
-    <div className="card-surface overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-[13px]">
-        <thead>
-          <tr className="border-b text-left text-[12px] text-slate">
-            <th className="px-3 py-2 font-medium">When</th>
-            <th className="px-3 py-2 font-medium">Who</th>
-            <th className="px-3 py-2 font-medium">Entity</th>
-            <th className="px-3 py-2 font-medium">Action</th>
-            <th className="px-3 py-2 font-medium">Change</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((a) => {
-            const nv = a.new_value as Record<string, unknown> | null;
-            const ov = a.old_value as Record<string, unknown> | null;
-            const name = (nv?.name ?? nv?.full_name ?? ov?.name ?? ov?.full_name ?? "") as string;
-            const diff =
-              nv && ov && typeof nv === "object"
-                ? Object.keys(nv)
-                    .filter((k) => JSON.stringify(nv[k]) !== JSON.stringify(ov[k]))
-                    .map((k) => `${k}: ${String(ov[k] ?? "—")} → ${String(nv[k] ?? "—")}`)
-                    .join("; ")
-                : "";
-            return (
-              <tr key={a.id} className="border-b last:border-0 align-top">
-                <td className="whitespace-nowrap px-3 py-2">{fmtDateTime(a.occurred_at)}</td>
-                <td className="px-3 py-2">{a.actor_name}</td>
-                <td className="px-3 py-2">{a.entity}</td>
-                <td className="px-3 py-2 capitalize">{a.action}</td>
-                <td className="px-3 py-2 text-slate">
-                  {name} {diff}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 /** The team member whose form is open; it is part of the address, so other pages can link to it. */
 interface MemberLink {
   open?: string;
@@ -723,7 +671,6 @@ function SettingsPage() {
       ? ([
           ["access", "Access Control"],
           ["import", "Data Import"],
-          ["audit", "Audit Log"],
         ] as [string, string][])
       : []),
     ...(voice ? ([["voice", "Voice & AI"]] as [string, string][]) : []),
@@ -764,9 +711,6 @@ function SettingsPage() {
               </TabsContent>
               <TabsContent value="import" className="mt-4">
                 <ImportWizard />
-              </TabsContent>
-              <TabsContent value="audit" className="mt-4">
-                <AuditTab />
               </TabsContent>
             </>
           )}

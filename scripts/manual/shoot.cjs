@@ -62,6 +62,38 @@ function seedDemo() {
   const lena = mk("Lena Fischer", "LF", "assistant_manager", omar.id);
   const ravi = mk("Ravi Patel", "RP", "intern", maya.id, "member");
   const M = [aisha, omar, maya, daniel, lena, ravi];
+  // a few settings changes for the Audit Log
+  [
+    [aisha, "team_members", "create", null, { name: "Ravi Patel" }, 9],
+    [
+      omar,
+      "projects",
+      "update",
+      { name: "Website Relaunch", is_active: false },
+      { name: "Website Relaunch", is_active: true },
+      6,
+    ],
+    [
+      aisha,
+      "categories",
+      "update",
+      { name: "IT", color: "#4388d6" },
+      { name: "IT & Systems", color: "#4388d6" },
+      3,
+    ],
+    [omar, "companies", "create", null, { name: "Contoso Services" }, 1],
+  ].forEach(([who, entity, action, old_value, new_value, ago]) =>
+    d.audit.push({
+      id: uid(),
+      entity,
+      entity_id: uid(),
+      action,
+      old_value,
+      new_value,
+      actor_id: who.id,
+      occurred_at: new Date(today.getTime() - ago * 864e5).toISOString(),
+    }),
+  );
   // companies and projects
   d.companies[0].name = "Northwind Trading";
   d.companies[0].short_code = "NWT";
@@ -911,10 +943,7 @@ fig("m-reports", "Reports", {
 fig("m-settings-tabs", "Settings: the tabs (administrators see all of them)", {
   prep: settingsTab("Appearance"),
   callouts: [
-    [
-      "**Appearance**, **Setup**, **Access Control**, **Data Import**, **Audit Log**",
-      R.role("tab", "Setup"),
-    ],
+    ["**Appearance**, **Setup**, **Access Control**, **Data Import**", R.role("tab", "Setup")],
     [
       "**Version & Build**, **User Manual** and **Tutorial** are for everyone",
       R.role("tab", "User Manual"),
@@ -1103,13 +1132,17 @@ fig("m-import", "Settings, Data Import: instructions come first", {
     ["**Choose file**: .xlsx, .xlsm, .xls or .csv", R.btn("Choose file")],
   ],
 });
-fig("m-audit", "Settings, Audit Log", {
-  prep: settingsTab("Audit Log"),
+fig("m-audit", "Settings, Version & Build: the Audit Log", {
+  prep: chain(settingsTab("Version & Build"), async (p) => {
+    await p.getByRole("button", { name: /^Audit Log/ }).click();
+    await settle(p, 900);
+  }),
   callouts: [
     [
       "Every settings change and import: who, what, when (administrators only)",
-      (p) => p.getByRole("tabpanel").or(p.locator(".card-surface")).last(),
+      R.css('[data-section="ver-audit"] table'),
     ],
+    ["Filter by date, user and action", R.css('[data-section="ver-audit"] .filter-zone')],
   ],
 });
 fig("m-version", "Settings, Version & Build", {

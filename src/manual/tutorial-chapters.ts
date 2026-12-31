@@ -558,6 +558,10 @@ export const TUTORIAL: Chapter[] = [
             fig: "t-mobile-new",
           },
           {
+            t: "Search and filter",
+            d: "The search and the **Filters** button share the row under the page's name and stay in view as you scroll. The number on **Filters** says how many are in use.",
+          },
+          {
             t: "Everything else",
             d: "**More** in the bottom bar opens every other page, from Planner & Checks to Settings. Tap the app name in the top bar for your name, dark mode, full screen and Sign out.",
             fig: "m-mobile-more",
@@ -583,7 +587,7 @@ export const TUTORIAL: Chapter[] = [
           ],
           [
             "Settings has only a few tabs",
-            "Access Control, Data Import, Audit Log and most of Setup are for Admins and Super Users. Others see only Credentials in Setup.",
+            "Access Control, Data Import, the Audit Log and most of Setup are for Admins and Super Users. Others see only Credentials in Setup.",
             "Ask an administrator, or ask a Super User to change your access level.",
           ],
           [

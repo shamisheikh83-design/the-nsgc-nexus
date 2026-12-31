@@ -160,10 +160,6 @@ export const FIGURES: Record<string, Figure> = {
     h: 2410,
     callouts: [
       {
-        n: 1,
-        label: "**Filters**: company, person, category, priority, status and a date range",
-      },
-      {
         n: 2,
         label: "**KPI cards**: click a number to open the matching task list",
       },
@@ -760,7 +756,7 @@ export const FIGURES: Record<string, Figure> = {
     callouts: [
       {
         n: 1,
-        label: "**Appearance**, **Setup**, **Access Control**, **Data Import**, **Audit Log**",
+        label: "**Appearance**, **Setup**, **Access Control**, **Data Import**",
       },
       {
         n: 2,
@@ -1034,13 +1030,17 @@ export const FIGURES: Record<string, Figure> = {
   "m-audit": {
     id: "m-audit",
     file: "m-audit.jpg",
-    alt: "Settings, Audit Log",
+    alt: "Settings, Version & Build: the Audit Log",
     w: 1440,
     h: 900,
     callouts: [
       {
         n: 1,
         label: "Every settings change and import: who, what, when (administrators only)",
+      },
+      {
+        n: 2,
+        label: "Filter by date, user and action",
       },
     ],
   },

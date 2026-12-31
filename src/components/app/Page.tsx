@@ -27,7 +27,7 @@ export function PageHeader({
   const canCreate = canCreateTasks(scope);
   // on a phone everything above the search (title, page buttons) scrolls away under the top bar, so more of the page shows
   const head = useRef<HTMLElement>(null);
-  const search = useRef<HTMLFormElement>(null);
+  const search = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const h = head.current;
     if (!h) return;
@@ -44,25 +44,32 @@ export function PageHeader({
       className="sticky top-[var(--dock-t,0px)] max-md:top-[calc(var(--dock-t,0px)-var(--head-up,3.25rem))] z-20 flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 border-b bg-background/90 px-4 py-2.5 backdrop-blur md:px-6"
     >
       <h1 className="page-title mr-auto truncate max-md:-order-2">{title}</h1>
-      <form
-        ref={search}
-        role="search"
-        className="relative order-last w-full md:order-none md:w-64"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void nav({ to: "/tasks", search: { q: q.trim() || undefined, state: "all" } });
-        }}
-      >
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          id="global-search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search all tasks  ( / )"
-          aria-label="Global search"
-          className="h-9 bg-card pl-8 max-md:min-h-11"
+      {/* phone: one row with the search and the page's filters (see HeadRow) */}
+      <div ref={search} className="order-last flex w-full items-center gap-2 md:contents">
+        <div
+          id="head-search"
+          className="peer flex min-w-0 flex-1 items-center gap-2 empty:hidden md:hidden"
         />
-      </form>
+        <form
+          role="search"
+          className="relative min-w-0 flex-1 peer-[:not(:empty)]:max-md:hidden md:w-64 md:flex-none"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void nav({ to: "/tasks", search: { q: q.trim() || undefined, state: "all" } });
+          }}
+        >
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            id="global-search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search all tasks  ( / )"
+            aria-label="Global search"
+            className="h-9 bg-card pl-8 max-md:min-h-11"
+          />
+        </form>
+        <div id="head-filters" className="shrink-0 empty:hidden md:hidden" />
+      </div>
       {actions}
       {canCreate && (
         <>

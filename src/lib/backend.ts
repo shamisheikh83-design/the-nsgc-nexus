@@ -80,7 +80,11 @@ export interface Backend {
   saveSettings(scope: Scope, patch: Record<string, unknown>): Promise<void>;
   /** Highest numeric Task ID in use (the next number can never go below max + 1). */
   maxTaskNumber(): Promise<number>;
-  audit(scope: Scope): Promise<(AuditEntry & { actor_name: string })[]>;
+  /** the latest 1,000 entries, optionally between two days */
+  audit(
+    scope: Scope,
+    range?: { from?: string | null; to?: string | null },
+  ): Promise<(AuditEntry & { actor_name: string })[]>;
 
   /** Existing tasks + reference data, so an import preview can detect duplicates. */
   importContext(): Promise<import("./store").DB>;

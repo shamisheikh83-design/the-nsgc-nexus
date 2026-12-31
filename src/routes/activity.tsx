@@ -93,7 +93,7 @@ function Activity() {
       />
       <PageBody>
         <GroupTabs />
-        <FilterGrid cols={6}>
+        <FilterGrid cols={6} active={[from, to, task, who, type, source].filter(Boolean).length}>
           <div className="min-w-0">
             <DateField ariaLabel="From date" placeholder="From" value={from} onChange={setFrom} />
           </div>

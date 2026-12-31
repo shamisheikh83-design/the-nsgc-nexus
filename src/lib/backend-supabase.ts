@@ -1,3 +1,4 @@
+import { auditRange } from "./audit";
 import { PICTURE_ERROR, pictureOk, withoutPicture } from "./picture";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -876,11 +877,14 @@ export const supabaseBackend: Backend = {
     return Number(r.data ?? 0);
   },
 
-  async audit() {
+  async audit(_scope, range = {}) {
     const lk = await cachedLookups();
-    const rows = (ok(
-      await sb.from("audit_log").select("*").order("occurred_at", { ascending: false }).limit(300),
-    ) ?? []) as AuditEntry[];
+    const { since, before } = auditRange(range);
+    let q = sb.from("audit_log").select("*");
+    if (since) q = q.gte("occurred_at", since);
+    if (before) q = q.lt("occurred_at", before);
+    const rows = (ok(await q.order("occurred_at", { ascending: false }).limit(1000)) ??
+      []) as AuditEntry[];
     return rows.map((a) => ({
       ...a,
       actor_name: lk.members.find((m) => m.id === a.actor_id)?.full_name ?? "—",
