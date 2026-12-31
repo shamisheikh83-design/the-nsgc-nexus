@@ -31,6 +31,7 @@ import { titleCase, useHiddenModules, WEEKDAYS, type ModuleKey } from "@/lib/pms
 import { useLookups, useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { GroupTabs } from "./GroupTabs";
+import { PictureField } from "./Picture";
 
 const TONES: Record<string, string> = {
   green: "#26966f",
@@ -220,7 +221,8 @@ export interface FormField {
     | "company"
     | "bool"
     | "days"
-    | "color";
+    | "color"
+    | "picture";
   options?: readonly (string | { value: string; label: string })[];
   required?: boolean;
   min?: number;
@@ -260,7 +262,17 @@ export function MemberChecks({
   );
 }
 
-function Control({ f, value, set }: { f: FormField; value: unknown; set: (v: unknown) => void }) {
+function Control({
+  f,
+  value,
+  set,
+  all,
+}: {
+  f: FormField;
+  value: unknown;
+  set: (v: unknown) => void;
+  all: Values;
+}) {
   const lk = useLookups();
   const people = usePeople();
   const id = `f-${f.key}`;
@@ -326,6 +338,10 @@ function Control({ f, value, set }: { f: FormField; value: unknown; set: (v: unk
         </div>
       );
     }
+    case "picture":
+      return (
+        <PictureField id={id} label={f.label} value={value} color={all.color} onChange={set} />
+      );
     case "bool":
       return <Switch id={id} checked={!!value} onCheckedChange={set} aria-label={f.label} />;
     default:
@@ -425,6 +441,7 @@ export function FormDialog({
                     "min-w-0",
                     (f.wide ||
                       f.type === "textarea" ||
+                      f.type === "picture" ||
                       f.type === "members" ||
                       f.type === "days") &&
                       "sm:col-span-2",
@@ -441,6 +458,7 @@ export function FormDialog({
                 >
                   <Control
                     f={f}
+                    all={v}
                     value={v[f.key]}
                     set={(x) => setV((o) => ({ ...o, [f.key]: x }))}
                   />

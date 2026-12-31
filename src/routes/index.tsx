@@ -1,3 +1,4 @@
+import { CompanyMark } from "@/components/pms/Picture";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ChevronsUpDown, FolderKanban } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
@@ -379,7 +380,7 @@ function Dashboard() {
       const row = d?.companies.find((x) => x.id === c.id);
       const n = runs.filter((p) => p.company_id === c.id).length;
       const who = { companyId: c.id };
-      const color = (c as { color?: string | null }).color || "#344b68";
+      const color = c.color || "#344b68";
       out.push({
         id: `co:${c.id}`,
         title: c.name,
@@ -387,13 +388,17 @@ function Dashboard() {
         content: (
           <div className="h-full p-3.5">
             <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden
-                className="flex size-[30px] shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold text-white"
-                style={{ backgroundColor: color }}
-              >
-                {(c.short_code || c.name).slice(0, 3).toUpperCase()}
-              </span>
+              {c.logo_url ? (
+                <CompanyMark c={c} className="size-[30px]" />
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex size-[30px] shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold text-white"
+                  style={{ backgroundColor: color }}
+                >
+                  {(c.short_code || c.name).slice(0, 3).toUpperCase()}
+                </span>
+              )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-medium">{c.name}</span>
                 <span className="meta block truncate">Company</span>

@@ -129,7 +129,8 @@ export const MODULE_CHAPTERS: Chapter[] = [
       {
         k: "ul",
         items: [
-          "**Companies** (in the menu) has three views: **Cards**, **With projects** (each project and its progress) and **List**. Administrators set the name, short code, head and the head's title, colour, logo address and description. The default company is chosen in **Settings, Setup, Companies**.",
+          "**Companies** (in the menu) has three views: **Cards**, **With projects** (each project and its progress) and **List**. Administrators set the name, short code, head and the head's title, colour, **picture** and description. The default company is chosen in **Settings, Setup, Companies**.",
+          "**Company picture**: press **Upload picture** in the form, or click the picture on the card. Any JPG, PNG or WebP up to 20 MB works; Nexus makes it small. **Remove picture** in the form brings the plain icon back. The picture also shows on the Dashboard.",
           "To delete a company, first delete or move its **tasks**, then its **projects**. The default company cannot be deleted.",
           "**Departments**: a name and a colour. The colour shows on the edge of each person's card.",
           "**My groups** are private to you. Use them to filter Attendance.",

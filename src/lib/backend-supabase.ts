@@ -1,3 +1,4 @@
+import { PICTURE_ERROR, pictureOk, withoutPicture } from "./picture";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Backend, BulkResult, LookupTable, Lookups } from "./backend";
@@ -225,8 +226,8 @@ async function audit(
     entity,
     entity_id: entityId,
     action,
-    old_value: o ?? null,
-    new_value: n ?? null,
+    old_value: withoutPicture(o) ?? null,
+    new_value: withoutPicture(n) ?? null,
     actor_id: scope.memberId,
   });
   if (r.error) console.warn("audit_log write failed", r.error.message);
@@ -751,6 +752,7 @@ export const supabaseBackend: Backend = {
         throw new RuleError("System statuses can't change between open and closed.");
     }
     if (table === "companies") {
+      if (!pictureOk(payload.logo_url)) throw new RuleError(PICTURE_ERROR);
       const before = row.id ? lk.companies.find((c) => c.id === row.id) : undefined;
       const others = lk.companies.filter((c) => c.id !== row.id);
       const next = { ...before, ...(payload as object) } as {

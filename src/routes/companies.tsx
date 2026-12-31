@@ -11,10 +11,12 @@ import {
   Table,
   usePeople,
 } from "@/components/pms/kit";
+import { CompanyMark, CompanyMarkUpload } from "@/components/pms/Picture";
 import { useViewMode, ViewSwitch, type ViewDef } from "@/components/pms/ViewMode";
 import { useAllTasks } from "@/lib/hooks";
-import { Building2, LayoutGrid, ListTree, Pencil, Plus, Rows3 } from "@/lib/icons";
+import { LayoutGrid, ListTree, Pencil, Plus, Rows3 } from "@/lib/icons";
 import { deleteRow, upsertRow, useMayDelete, usePms, useSave, type Row } from "@/lib/pms";
+import { PICTURE_ERROR, pictureOk } from "@/lib/picture";
 import { useLookups, useSession } from "@/lib/session";
 import { buildTree, type TreeCounts } from "@/lib/tree";
 import { isAdminTier } from "@/lib/types";
@@ -43,18 +45,6 @@ const codeOf = (c: Row) =>
     .filter(Boolean)
     .join(" · ");
 
-/** The company's logo, or an icon in its colour. */
-const Mark = ({ c }: { c: Row }) =>
-  c.logo_url ? (
-    <img src={String(c.logo_url)} alt="" className="size-8 shrink-0 rounded object-contain" />
-  ) : (
-    <span
-      className="grid size-8 shrink-0 place-items-center rounded-md text-white"
-      style={{ backgroundColor: String(c.color) }}
-    >
-      <Building2 className="size-4" />
-    </span>
-  );
 const Count = ({ n, one, many, red }: { n: number; one: string; many: string; red?: boolean }) => (
   <span className={cn(red && n > 0 && "font-medium text-st-red")}>
     <b className="tnum font-semibold">{n}</b> {n === 1 ? one : many}
@@ -139,7 +129,7 @@ function Companies() {
                 <tr key={c.id} data-company={String(c.name)}>
                   <td>
                     <span className="flex items-center gap-2">
-                      <Mark c={c} />
+                      <CompanyMark c={c} />
                       <span className="min-w-0">
                         <b className="block truncate font-medium">{String(c.name)}</b>
                         <span className="meta">{codeOf(c)}</span>
@@ -182,7 +172,17 @@ function Companies() {
                   style={{ borderLeft: `3px solid ${String(c.color)}` }}
                 >
                   <div className="flex items-center gap-2.5">
-                    <Mark c={c} />
+                    {admin ? (
+                      <CompanyMarkUpload
+                        c={c}
+                        name={String(c.name)}
+                        onPick={(logo_url) =>
+                          run(upsertRow("companies", { logo_url }, c.id), "Picture saved")
+                        }
+                      />
+                    ) : (
+                      <CompanyMark c={c} className="size-11" />
+                    )}
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate text-[14px] font-semibold leading-tight">
                         {String(c.name)}
@@ -263,7 +263,7 @@ function Companies() {
           { key: "head_id", label: "Head", type: "member" },
           { key: "color", label: "Colour", type: "color", required: true },
           { key: "is_active", label: "Active", type: "bool" },
-          { key: "logo_url", label: "Logo web address (https)", wide: true },
+          { key: "logo_url", label: "Picture", type: "picture" },
           { key: "description", label: "Description", type: "textarea" },
         ]}
         initial={
@@ -272,8 +272,8 @@ function Companies() {
             : { head_role: "Managing Director", color: "#344b68", is_active: true }
         }
         onSave={(v) => {
-          if (v.logo_url && !/^https:\/\//.test(String(v.logo_url))) {
-            toast.error("The logo address must start with https://");
+          if (!pictureOk(v.logo_url)) {
+            toast.error(PICTURE_ERROR);
             return Promise.resolve(false);
           }
           return run(

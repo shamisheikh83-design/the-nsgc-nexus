@@ -94,6 +94,9 @@ export interface Company {
   is_default: boolean;
   is_active: boolean;
   sort_order: number;
+  color?: string | null;
+  /** an uploaded picture (kept as text) or a web address */
+  logo_url?: string | null;
 }
 /** A project belongs to one company and can be assigned to a team member (the project lead). */
 export interface Project {

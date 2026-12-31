@@ -358,7 +358,7 @@ export const TUTORIAL: Chapter[] = [
           },
           {
             t: "Add a company",
-            d: "Name and short code. Switch on **Default company** only if new tasks should start with it: there is always exactly one default.",
+            d: "Name, short code and, if you like, **Upload picture**. Switch on **Default company** only if new tasks should start with it: there is always exactly one default.",
             fig: "t-setup-company",
           },
           {

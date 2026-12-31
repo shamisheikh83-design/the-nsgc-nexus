@@ -285,6 +285,7 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["**Company** adds one (administrators)", R.btn("Company", { exact: true })],
       ["Edit or delete the company", R.btn("Edit Northwind Trading")],
       ["Three views", R.role("tab", "Cards")],
+      ["Click to **upload a picture**", R.btn("Upload picture of Northwind Trading")],
       [
         "Its projects, and its open, closed and overdue tasks",
         (p) => card("Northwind Trading")(p).getByText("overdue"),

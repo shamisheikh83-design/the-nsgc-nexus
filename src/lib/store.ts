@@ -1,3 +1,4 @@
+import { withoutPicture } from "./picture";
 import { checkMemberChange, migrateMember } from "./access";
 import { addDays, dateInPK, diffDays, fmtDate, nowISO, todayPK } from "./dates";
 import type {
@@ -389,8 +390,8 @@ export function audit(
     entity,
     entity_id,
     action,
-    old_value,
-    new_value,
+    old_value: withoutPicture(old_value),
+    new_value: withoutPicture(new_value),
     actor_id: actor,
     occurred_at: nowISO(),
   });

@@ -1648,10 +1648,14 @@ export const FIGURES: Record<string, Figure> = {
       },
       {
         n: 4,
-        label: "Its projects, and its open, closed and overdue tasks",
+        label: "Click to **upload a picture**",
       },
       {
         n: 5,
+        label: "Its projects, and its open, closed and overdue tasks",
+      },
+      {
+        n: 6,
         label: "Open its **Projects**, **Tasks** or **Tree**",
       },
     ],

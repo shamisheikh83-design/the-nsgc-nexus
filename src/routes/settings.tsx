@@ -1,3 +1,4 @@
+import { CompanyMark, PictureField } from "@/components/pms/Picture";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "@/lib/icons";
@@ -54,7 +55,7 @@ type Table = "categories" | "companies" | "projects" | "priorities" | "statuses"
 type FieldDef = {
   key: string;
   label: string;
-  type: "text" | "number" | "select" | "color" | "switch" | "member" | "company";
+  type: "text" | "number" | "select" | "color" | "switch" | "member" | "company" | "picture";
   options?: { value: string; label: string }[];
   required?: boolean;
   createOnly?: boolean;
@@ -88,6 +89,7 @@ const CONFIG: Record<
     fields: [
       { key: "name", label: "Name", type: "text", required: true },
       { key: "short_code", label: "Short code", type: "text" },
+      { key: "logo_url", label: "Picture", type: "picture" },
       { key: "is_default", label: "Default company", type: "switch" },
       { key: "is_active", label: "Active", type: "switch" },
     ],
@@ -224,6 +226,7 @@ function LookupTab({ table }: { table: Table }) {
               key={r.id as string}
               className={`flex flex-wrap items-center gap-3 px-3.5 py-2.5 ${r.is_active === false ? "opacity-60" : ""}`}
             >
+              {table === "companies" && <CompanyMark c={r} />}
               {table === "categories" && (
                 <CategoryIcon name={r.icon as string} color={r.color as string} />
               )}
@@ -373,6 +376,15 @@ function LookupTab({ table }: { table: Table }) {
                         id={`f-${f.key}`}
                         value={(val as string) ?? ""}
                         onChange={(e) => setEdit((x) => ({ ...x!, [f.key]: e.target.value }))}
+                      />
+                    )}
+                    {f.type === "picture" && (
+                      <PictureField
+                        id={`f-${f.key}`}
+                        label={f.label}
+                        value={val}
+                        color={edit?.color}
+                        onChange={(x) => setEdit((p) => ({ ...p!, [f.key]: x || null }))}
                       />
                     )}
                     {f.type === "number" && (
