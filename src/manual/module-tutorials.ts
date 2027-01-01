@@ -263,6 +263,23 @@ export const MODULE_TUTORIALS: Chapter[] = [
           },
         ],
       },
+      {
+        k: "tree",
+        cap: "The plan is off: what now?",
+        root: {
+          ask: "Does it say **Blocked**?",
+          yes: {
+            do: "Open Planning to see which task is still open, and speak to the person who has it.",
+          },
+          no: {
+            ask: "Does it say **Over hours**?",
+            yes: { do: "Correct the estimate, or ask for help. Say why in a progress update." },
+            no: {
+              do: "**Behind** or **Starts late**: update the progress if it is out of date; otherwise agree a new planned finish or due date.",
+            },
+          },
+        },
+      },
     ],
   },
   {
