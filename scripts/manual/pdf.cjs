@@ -51,6 +51,7 @@ async function render(page, url, file) {
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1000, height: 1200 } });
+  await ctx.addInitScript(() => localStorage.setItem("ops.backend", "local"));
   const page = await ctx.newPage();
   const jobs = [];
   for (const [kind, full] of [

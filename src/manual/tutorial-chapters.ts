@@ -581,6 +581,11 @@ export const TUTORIAL: Chapter[] = [
         head: ["What you see", "Most likely reason", "What to do"],
         rows: [
           [
+            "It says **Connecting…** when you open Nexus",
+            "The internet is slow or switched off.",
+            "Wait, or press **Try now**. Nexus opens by itself when it gets an answer; your data is safe.",
+          ],
+          [
             "You can open a task but not change it",
             "Everyone sees every task, but only its owner, Managers and Admins change it.",
             "Ask the person it is assigned to, or a manager.",

@@ -66,6 +66,26 @@ function Logo({ small, size = 32 }: { small?: boolean; size?: number }) {
   );
 }
 
+/** The database doesn't answer yet. The app keeps asking; this is never a reason to show another sign-in. */
+function Connecting() {
+  const { retryNow } = useSession();
+  return (
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <div role="status" className="card-surface w-full max-w-sm space-y-4 p-6">
+        <Logo />
+        <h1 className="page-title">Connecting…</h1>
+        <p className="text-[13.5px] text-slate">
+          Nexus can&apos;t reach your data yet. Your internet may be slow or switched off. It keeps
+          trying, and opens by itself as soon as there is an answer. Everything you saved is safe.
+        </p>
+        <Button className="w-full max-md:min-h-11" onClick={retryNow}>
+          Try now
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function LocalSignIn() {
   const { signIn } = useSession();
   const people = getDB().members.filter((m) => m.is_active && m.user_id);
@@ -853,7 +873,7 @@ function Shortcuts() {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { ready, scope } = useSession();
+  const { ready, scope, trouble } = useSession();
   const { dock } = useAppearance();
   const [collapsed, setCollapsedState] = useState(false);
   useEffect(() => setCollapsedState(window.localStorage.getItem(COLLAPSE_KEY) === "1"), []);
@@ -861,6 +881,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     setCollapsedState(c);
     window.localStorage.setItem(COLLAPSE_KEY, c ? "1" : "0");
   };
+  if (!ready && trouble > 0) return <Connecting />;
   if (!ready)
     return (
       <div className="p-6">

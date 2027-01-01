@@ -5,11 +5,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 import type { Backend, BackendMode, Lookups } from "./backend";
+import { readAnswer, retryDelay, within } from "./connect";
 import { localBackend } from "./backend-local";
 import { byId, getDB, getVersion, subscribe } from "./store";
 import { effectiveTier, type Member, type Scope, type Settings } from "./types";
@@ -84,6 +86,9 @@ export function useLookups() {
 interface Session {
   /** false until the backend has been chosen and any saved sign-in restored */
   ready: boolean;
+  /** how often the database did not answer while opening the app; 0 when all is well */
+  trouble: number;
+  retryNow: () => void;
   mode: BackendMode | "checking";
   backend: Backend;
   member: Member | null;
@@ -100,6 +105,8 @@ interface Session {
 const noop = async () => null;
 const Ctx = createContext<Session>({
   ready: false,
+  trouble: 0,
+  retryNow: () => {},
   mode: "checking",
   backend: localBackend,
   member: null,
@@ -118,65 +125,110 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Session["mode"]>("checking");
   const [backend, setBackend] = useState<Backend>(localBackend);
   const [ready, setReady] = useState(false);
+  const [trouble, setTrouble] = useState(0);
   const [memberId, setMemberId] = useState<string | null>(null);
   const [sbMember, setSbMember] = useState<Member | null>(null);
   const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [canClaimAdmin, setCanClaimAdmin] = useState(false);
   const v = useDBVersion();
 
-  // 1. choose the backend: Supabase when the schema is applied, otherwise the local store
+  /** the login whose team member is loaded */
+  const loadedFor = useRef<string | null>(null);
+  const wake = useRef<() => void>(() => {});
+  const retryNow = useCallback(() => wake.current(), []);
+
+  // Choose the backend and restore the sign-in. A database that doesn't answer is asked again until it does:
+  // falling back to the local mode would show an old sign-in screen, and keep new work in this browser only.
   useEffect(() => {
     let off = false;
-    (async () => {
-      getDB();
-      const forced = window.localStorage.getItem(BACKEND_KEY);
-      if (forced !== "local") {
-        try {
-          const { supabaseBackend, sb } = await import("./backend-supabase");
-          const probe = await Promise.race([
-            sb.from("tasks").select("id").limit(1),
-            new Promise<{ error: { message: string } }>((r) =>
-              setTimeout(() => r({ error: { message: "timeout" } }), 6000),
-            ),
-          ]);
-          if (!off && !probe.error) {
-            setBackend(supabaseBackend);
-            setMode("supabase");
-            const { data } = await sb.auth.getSession();
-            if (!off) await loadMember(sb, data.session?.user ?? null);
-            sb.auth.onAuthStateChange((_e, session) => {
-              if (!off) void loadMember(sb, session?.user ?? null);
-            });
-            if (!off) setReady(true);
-            return;
-          }
-        } catch {
-          /* Supabase not reachable or not configured: stay local */
-        }
-      }
-      if (off) return;
+    let stop: (() => void) | undefined;
+    const goLocal = () => {
       setBackend(localBackend);
       setMode("local");
       setMemberId(window.localStorage.getItem(SESSION_KEY));
       setReady(true);
-    })();
+    };
+    /** true when done; throws when the database is out of reach */
+    const connect = async () => {
+      const { supabaseBackend, sb } = await import("./backend-supabase");
+      const s = await within(sb.auth.getSession(), 10000);
+      if (s.error?.name === "AuthRetryableFetchError") throw s.error;
+      let user = s.data.session?.user ?? null;
+      const answer = readAnswer(await within(sb.from("tasks").select("id").limit(1), 10000));
+      if (off) return;
+      if (answer === "local") return goLocal();
+      if (answer === "retry") throw new Error("no answer");
+      if (answer === "sign-in") {
+        const r = await within(sb.auth.refreshSession(), 10000);
+        if (r.error?.name === "AuthRetryableFetchError") throw r.error;
+        if (r.error) await sb.auth.signOut({ scope: "local" });
+        user = r.error ? null : (r.data.session?.user ?? null);
+      }
+      await within(loadMember(sb, user), 15000);
+      if (off) return;
+      setBackend(supabaseBackend);
+      setMode("supabase");
+      setReady(true);
+      setTrouble(0);
+      if (stop) return;
+      const { data } = sb.auth.onAuthStateChange((event, session) => {
+        const next = session?.user ?? null;
+        if (off || (next && next.id === loadedFor.current && event !== "USER_UPDATED")) return;
+        // not inside the callback: the library holds its lock there
+        setTimeout(() => {
+          within(loadMember(sb, next), 5000).catch(() => {
+            if (off || !next || loadedFor.current === next.id) return;
+            setTrouble(1);
+            setReady(false);
+            void start();
+          });
+        }, 0);
+      });
+      stop = () => data.subscription.unsubscribe();
+    };
+    const start = async () => {
+      // somebody who waits longer than this is told why
+      const tell = setTimeout(() => !off && setTrouble((t) => t || 1), 4000);
+      for (let tries = 1; !off; tries++) {
+        const woken = new Promise<"again">((go) => (wake.current = () => go("again")));
+        try {
+          // "Try now", or the internet coming back, starts a new attempt even while one is waiting
+          if ((await Promise.race([connect(), woken])) === "again") continue;
+          clearTimeout(tell);
+          return;
+        } catch {
+          if (off) return;
+          setTrouble(tries);
+          const pause = new Promise((go) => setTimeout(go, retryDelay(tries)));
+          await Promise.race([pause, woken]);
+        }
+      }
+    };
+    getDB();
+    if (window.localStorage.getItem(BACKEND_KEY) === "local") goLocal();
+    else void start();
+    const online = () => wake.current();
+    window.addEventListener("online", online);
     return () => {
       off = true;
+      stop?.();
+      window.removeEventListener("online", online);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** Loads the team member of a login. Throws when the database can't be reached, and then changes nothing. */
   async function loadMember(
     sb: import("@supabase/supabase-js").SupabaseClient,
     user: { id: string; email?: string | null } | null,
   ) {
     if (!user) {
+      loadedFor.current = null;
       setSbMember(null);
       setAuthEmail(null);
       setCanClaimAdmin(false);
       return;
     }
-    setAuthEmail(user.email ?? "");
     await sb.rpc("link_my_account");
     const r = await sb
       .from("team_members")
@@ -184,11 +236,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .eq("user_id", user.id)
       .eq("is_active", true)
       .maybeSingle();
+    if (r.error) throw new Error(r.error.message);
+    const open = r.data ? null : await sb.rpc("admin_unclaimed");
+    if (open?.error) throw new Error(open.error.message);
+    loadedFor.current = user.id;
     setSbMember((r.data as Member | null) ?? null);
-    if (!r.data) {
-      const open = await sb.rpc("admin_unclaimed");
-      setCanClaimAdmin(open.data === true);
-    } else setCanClaimAdmin(false);
+    setCanClaimAdmin(open?.data === true);
+    setAuthEmail(user.email ?? "");
   }
 
   const localMember = useMemo(() => {
@@ -248,7 +302,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const r = await sb.rpc("claim_admin", { p_short_code: code });
         if (r.error) return r.error.message;
         const u = (await sb.auth.getUser()).data.user;
-        await loadMember(sb, u);
+        try {
+          await loadMember(sb, u);
+        } catch {
+          return "The profile is yours, but it could not be loaded. Refresh the page.";
+        }
         return null;
       }),
     [withSb],
@@ -264,6 +322,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       ready,
+      trouble,
+      retryNow,
       mode,
       backend,
       member,
@@ -278,6 +338,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }),
     [
       ready,
+      trouble,
+      retryNow,
       mode,
       backend,
       member,

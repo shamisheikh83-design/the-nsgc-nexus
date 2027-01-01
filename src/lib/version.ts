@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "3.5.0";
+export const APP_VERSION = "3.5.1";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,14 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "3.5.1",
+    date: "2027-01-01",
+    notes: [
+      "The old sign-in screen with profile names no longer appears when the internet is slow: Nexus says it is connecting and keeps trying",
+      "A short break in the connection no longer signs you out of the screen you are on",
+    ],
+  },
   {
     version: "3.5.0",
     date: "2027-01-01",
