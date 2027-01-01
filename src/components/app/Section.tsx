@@ -93,7 +93,7 @@ export function CollapsibleSection({
       open={open}
       onOpenChange={change}
       data-section={id}
-      className={cn("card-surface scroll-mt-20 overflow-hidden", className)}
+      className={cn("card-surface scroll-mt-20 max-md:scroll-mt-32 overflow-hidden", className)}
     >
       <div className="flex items-center gap-2 pr-3">
         <CollapsibleTrigger asChild>

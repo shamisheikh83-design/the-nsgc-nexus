@@ -238,18 +238,20 @@ function Group({
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <span className="font-medium">{d.label}</span>
                 {d.monthly && <span className="meta">this month</span>}
-                <span className="tnum ml-auto">
-                  {known ? showAmount(n, d.unit) : "—"}{" "}
-                  <span className="text-slate">of {showAmount(limit, d.unit)}</span>
-                </span>
-                {known && (
-                  <span
-                    className="tnum w-16 text-right font-medium"
-                    style={{ color: level === "ok" ? undefined : COLOR[level] }}
-                  >
-                    {quotaPercent(n, limit)}
+                <span className="ml-auto flex items-baseline gap-2 whitespace-nowrap">
+                  <span className="tnum">
+                    {known ? showAmount(n, d.unit) : "—"}{" "}
+                    <span className="text-slate">of {showAmount(limit, d.unit)}</span>
                   </span>
-                )}
+                  {known && (
+                    <span
+                      className="tnum w-16 text-right font-medium"
+                      style={{ color: level === "ok" ? undefined : COLOR[level] }}
+                    >
+                      {quotaPercent(n, limit)}
+                    </span>
+                  )}
+                </span>
               </div>
               {known && <Bar value={Math.round((n / limit) * 100)} color={COLOR[level]} />}
               {(d.note || d.page || WORD[level]) && (
