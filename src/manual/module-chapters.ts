@@ -43,7 +43,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
       { k: "h", t: "Repeating tasks (managers and administrators)" },
       {
         k: "p",
-        t: "A repeating task makes a new task by itself for every due date: daily, weekly on the days you choose, or monthly. Open **All Tasks** and press **Repeating**, or press **Repeat** in the Planning section of any task to use that task as the pattern.",
+        t: "A repeating task makes a new task by itself for every due date: daily, weekly on the days you choose, or monthly. Open **All Tasks** and press **Repeating**, or choose **Repeating** in the three-dot menu of any task to use that task as the pattern.",
       },
       { k: "fig", id: "m-db-repeating" },
       { k: "fig", id: "m-db-repeat-form" },
@@ -70,27 +70,56 @@ export const MODULE_CHAPTERS: Chapter[] = [
       { k: "h", t: "Planning on a task" },
       {
         k: "p",
-        t: "Open any task and scroll to **Planning**. The task's owner and managers can change it.",
+        t: "Planning answers four questions: when will it be done, how much work is it, what could stop it, and are we on track? It is **closed at first**; its line sums it up, for example *45% · 8.5 of 24 hours · Behind*. Click it to open. The task's owner and managers change it with **Edit plan**.",
       },
       { k: "fig", id: "m-db-planning" },
+      { k: "fig", id: "m-db-plan-form" },
       {
         k: "table",
-        head: ["Button", "Does", "Who"],
+        head: ["Field", "Purpose"],
         rows: [
-          ["Log time", "Adds hours to this task in your name", "Everyone except guests"],
           [
-            "Edit",
-            "Start date, progress % and tags; managers also give a mark from 0 to 100",
-            "The task's owner and managers",
+            "Planned start, Planned finish",
+            "Your own target days; the finish is on or before the due date.",
           ],
-          ["Repeat", "Turns the task into a repeating task", "Managers and administrators"],
-          ["Quarantine", "Freezes the task (see *Checklists and quarantine*)", "Administrators"],
           [
-            "Pencil beside a subtask",
-            "Hours spent; managers also give a mark",
-            "The task's owner and managers",
+            "Actual start",
+            "Filled in the first time the task becomes In Progress. You can correct it.",
+          ],
+          ["Estimated hours", "Compared with the hours logged, which turn red when they pass it."],
+          [
+            "Progress %",
+            "Type it, or switch on **Work out progress from subtasks**: finished subtasks out of all.",
+          ],
+          [
+            "Depends on",
+            "Tasks that must finish first. While one is open the task shows *Blocked by T-012*, and Nexus asks before you start it.",
+          ],
+          ["Risk, Risk note", "Low, medium or high, and what could go wrong."],
+          ["Done when", "The result that counts as finished."],
+          [
+            "Tags, Mark",
+            "Tags group tasks; managers and administrators give a mark from 0 to 100.",
           ],
         ],
+      },
+      {
+        k: "table",
+        head: ["It says", "When"],
+        rows: [
+          ["On plan", "There is a plan and nothing below applies."],
+          ["Starts late", "The planned start has passed and the task is still Not Started."],
+          [
+            "Behind",
+            "The planned finish has passed, or progress is more than 15 points below an even pace.",
+          ],
+          ["Over hours", "More hours are logged than estimated."],
+          ["Blocked", "A task it depends on is not finished."],
+        ],
+      },
+      {
+        k: "p",
+        t: "**Log time** adds hours in your name, and the pencil beside a subtask sets its hours and mark. **Repeating** and **Quarantine** are in the task's three-dot menu.",
       },
       { k: "h", t: "Files on a task" },
       {
@@ -150,7 +179,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
       },
       {
         k: "p",
-        t: "Time is not in the menu. Press **Log time** inside a task, in its Planning section. To see, correct or export the entries, click the **Hours logged** number on a card in **Projects**.",
+        t: "Time is not in the menu. Open a task, open **Planning** and press **Log time**. To see, correct or export the entries, click the **Hours logged** number on a card in **Projects**.",
       },
       { k: "fig", id: "m-db-time" },
       {
@@ -222,45 +251,78 @@ export const MODULE_CHAPTERS: Chapter[] = [
   },
   {
     id: "written-reports",
-    title: "Written reports and management reviews",
-    summary: "Reports that people write and send for approval, and review meetings.",
+    title: "Generate Reports and management reviews",
+    summary: "Reports that people write, send, forward and close, and review meetings.",
     blocks: [
       {
         k: "note",
-        t: "**Reports** in the menu has two tabs. **Charts & tables** are made from your tasks. **Written reports** are documents that people write themselves.",
+        t: "**Reports** in the menu has two tabs. **Charts & tables** are made from your tasks. **Generate Reports** is for reports that people write themselves and send to each other.",
       },
-      { k: "h", t: "Written reports" },
+      { k: "h", t: "Generate Reports" },
       { k: "fig", id: "m-db-reports" },
       {
         k: "flow",
-        cap: "From draft to approval",
+        cap: "How a report moves",
         steps: [
-          { t: "Draft", d: "Only the author and the chosen reviewer see it.", tone: "start" },
-          { t: "Submit", d: "It goes to the reviewer." },
-          { t: "Review", d: "Approve, forward, reroute or send back.", tone: "warn" },
-          { t: "Approved", d: "The author is notified.", tone: "end" },
+          { t: "Draft", d: "Only the writer sees it.", tone: "start" },
+          { t: "Save", d: "It goes to the reviewer and the informed people." },
+          { t: "Forwarded or Updated", d: "As often as needed.", tone: "warn" },
+          { t: "Read", d: "The loop is closed; the writer is told.", tone: "end" },
+        ],
+      },
+      { k: "h", t: "Writing a report" },
+      { k: "fig", id: "m-db-report-form" },
+      {
+        k: "ul",
+        items: [
+          "**Reviewer** is one person, who has to act on the report. **Informed to** are people who should know about it.",
+          "People marked *no login* cannot sign in yet, so they would not see it. Guests cannot be chosen.",
+        ],
+      },
+      {
+        k: "table",
+        head: ["Button", "What it does"],
+        rows: [
+          ["Save Draft", "Keeps a new report for you alone."],
+          [
+            "Save",
+            "Sends it to the reviewer and the informed people. Without a reviewer it is saved, and nobody has to act.",
+          ],
+          [
+            "Update",
+            "Changes an existing report. If it was sent, everyone concerned is told; if not, it stays a draft or a saved report.",
+          ],
+        ],
+      },
+      { k: "h", t: "When a report is with you" },
+      {
+        k: "p",
+        t: "**With me** shows the reports that wait for you. Choose in the **Action** list, or open the report.",
+      },
+      {
+        k: "table",
+        head: ["Choice", "What happens"],
+        rows: [
+          [
+            "Read (close the loop)",
+            "With remarks if you like. The report is closed and the writer is told.",
+          ],
+          ["Forwarded", "Asks to whom. That person has the report from now on."],
+          ["Updated", "Opens the report so that you can change it and add remarks."],
+          ["Approve", "In the report itself: closes it as approved."],
+          ["Send back", "To the writer, who changes it and saves it again. A note is required."],
+          ["Reroute", "Like Forward, when it came to the wrong person."],
         ],
       },
       { k: "fig", id: "m-db-report" },
       {
-        k: "table",
-        head: ["Reviewer's button", "What happens"],
-        rows: [
-          ["Approve", "The report is finished."],
-          ["Forward, Reroute", "It goes to the person you choose, who becomes the reviewer."],
-          [
-            "Send back",
-            "The author can change it and submit it again. A note saying what to change is required.",
-          ],
-        ],
-      },
-      {
         k: "ul",
         items: [
-          "The buttons that need a person or a note stay grey until you give one.",
-          "Nobody can review their own report. Administrators can act on any report that is waiting.",
-          "Every step is kept in the report's **History**.",
-          "Managers can read every submitted report.",
+          "Only the person who has the report can act on it. An administrator can **Reroute** it when that person is away.",
+          "Informed people press **Mark as seen** and can add remarks; a tick beside the name shows who has seen it.",
+          "The list shows who has each report and since when. **History** keeps every step: who, when, to whom and the remarks.",
+          "A closed report cannot be changed. The writer or a Super User can **Reopen** it.",
+          "Managers can read every report except drafts.",
         ],
       },
       { k: "h", t: "Management reviews (managers and administrators)" },
@@ -375,7 +437,7 @@ export const MODULE_CHAPTERS: Chapter[] = [
       { k: "h", t: "Quarantine (administrators)" },
       {
         k: "p",
-        t: "Quarantine **freezes** a task: nobody can change it, add files or complete it until an administrator restores it. Open the task, press **Quarantine** in its Planning section and give a reason.",
+        t: "Quarantine **freezes** a task: nobody can change it, add files or complete it until an administrator restores it. Open the task, choose **Quarantine** in its three-dot menu and give a reason.",
       },
       {
         k: "p",

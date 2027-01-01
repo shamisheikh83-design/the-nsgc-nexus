@@ -220,20 +220,48 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["Make the task a few days before it is due", lab("Create the task this many days early")],
     ],
   });
-  db("m-db-planning", "Planning and Files in the task details", {
-    vp: [1440, 1560],
-    clip: { x: 860, y: 990, width: 580, height: 560 },
-    prep: task("Redesign homepage"),
+  const openPlan = async (p) => {
+    await p
+      .getByRole("region", { name: "Planning" })
+      .getByRole("button", { name: /^Planning/i })
+      .click();
+    await settle(p, 500);
+  };
+  db("m-db-plan-form", "The plan of a task", {
+    vp: [1440, 1040],
+    prep: chain(task("Redesign homepage"), openPlan, async (p) => {
+      await p.getByRole("button", { name: "Edit plan" }).click();
+      await p.getByLabel("Estimated hours").waitFor();
+      await settle(p, 900);
+    }),
+    callouts: [
+      ["Your own target days", (p) => dlg(p).last().getByText("Planned finish")],
+      ["Hours you expect", (p) => dlg(p).last().getByLabel("Estimated hours")],
+      ["Or let the subtasks decide the progress", (p) => dlg(p).last().getByRole("switch")],
+      [
+        "Tasks that must finish first",
+        (p) => dlg(p).last().getByRole("combobox", { name: "Depends on" }),
+      ],
+      ["**Risk** and why", (p) => dlg(p).last().getByLabel("Risk note")],
+      ["The result that counts as finished", (p) => dlg(p).last().getByLabel("Done when")],
+    ],
+  });
+  db("m-db-planning", "Planning (opened) and Files in the task details", {
+    vp: [1440, 1760],
+    clip: { x: 860, y: 790, width: 580, height: 900 },
+    prep: chain(task("Redesign homepage"), openPlan),
     callouts: [
       [
-        "**Planning**: Log time, Edit, Repeat and (administrators) Quarantine",
-        (p) => reg("Planning")(p).getByRole("button", { name: "Log time" }),
+        "Click the line to open or close **Planning**; it sums up the plan",
+        (p) => p.getByTestId("plan-summary"),
       ],
+      ["**Log time**", (p) => reg("Planning")(p).getByRole("button", { name: "Log time" })],
+      ["**Edit plan**", (p) => reg("Planning")(p).getByRole("button", { name: "Edit plan" })],
       [
-        "Progress, start date, hours logged and mark",
-        (p) => reg("Planning")(p).getByText("Start date"),
+        "Planned and actual days, hours and mark",
+        (p) => reg("Planning")(p).getByText("Planned start"),
       ],
-      ["Tags", (p) => reg("Planning")(p).getByText("launch")],
+      ["What it waits for", (p) => reg("Planning")(p).getByText("Depends on")],
       ["Hours and mark of each subtask", (p) => reg("Planning")(p).getByText("Wireframes")],
       [
         "**Files**: add photos, PDFs, Excel and more",
@@ -326,7 +354,7 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ],
       [
         "Switch off a **page** this person does not need",
-        (p) => dlg(p).getByRole("switch", { name: "Written reports", exact: true }),
+        (p) => dlg(p).getByRole("switch", { name: "Generate Reports", exact: true }),
       ],
       ["Extra **delete rights**", (p) => dlg(p).getByRole("switch", { name: "Delete projects" })],
     ],
@@ -407,30 +435,52 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["Add a **Criterion**", R.btn("Criterion")],
     ],
   });
-  db("m-db-reports", "Written reports", {
-    prep: page("/report-desk", "Website relaunch: week 51"),
+  db("m-db-reports", "Generate Reports", {
+    prep: chain(page("/report-desk", "Website relaunch: week 51"), async (p) => {
+      await p.getByRole("button", { name: "Action for Website relaunch: week 51" }).click();
+      await settle(p, 400);
+    }),
     callouts: [
-      ["**New report**", R.btn("New report")],
-      ["**To review** counts the reports waiting for you", T(/^To review/)],
-      ["Click a title to read the report", R.btn("Website relaunch: week 51")],
-      ["Who has it now", T("With")],
-      ["Draft, submitted, approved or reverted", T("Status")],
+      ["**New report**", (p) => p.getByText("New report")],
+      ["**With me**: reports that wait for you", T(/^With me/)],
+      ["Who has it now, and since when", T("With")],
+      ["Choose **Read**, **Forwarded** or **Updated**", (p) => p.getByRole("menuitem").first()],
     ],
   });
-  db("m-db-report", "Reviewing a written report", {
-    clip: { x: 850, y: 0, width: 590, height: 660 },
+  db("m-db-report-form", "Writing a report", {
+    vp: [1440, 1080],
     prep: chain(
       page("/report-desk", "Website relaunch: week 51"),
-      click(R.btn("Website relaunch: week 51")),
+      click(R.btn("New report")),
+      async (p) => {
+        const d = p.getByRole("dialog");
+        await d.getByLabel(/^Title/).fill("Sales visit: Contoso");
+        await d.getByLabel("Summary").fill("Two meetings held. The offer is accepted.");
+        await settle(p, 500);
+      },
     ),
     callouts: [
-      ["Summary, key findings and recommendations", (p) => dlg(p).getByText("Summary")],
       [
-        "Choose a person to forward or reroute it to",
-        (p) => dlg(p).getByRole("combobox", { name: "Send to" }),
+        "The **reviewer** has to act on it",
+        (p) => dlg(p).getByRole("combobox", { name: "Reviewer" }),
       ],
-      ["A note; needed to send it back", (p) => dlg(p).getByRole("textbox", { name: "Note" })],
-      ["**Approve**, **Forward**, **Reroute** or **Send back**", inDlg("Approve")],
+      ["People who should know about it", (p) => dlg(p).getByText("Informed to")],
+      ["**Save Draft**: only you see it", inDlg("Save Draft")],
+      ["**Save** sends it", (p) => dlg(p).getByRole("button", { name: "Save", exact: true })],
+    ],
+  });
+  db("m-db-report", "A report that is with you", {
+    clip: { x: 850, y: 0, width: 590, height: 800 },
+    prep: chain(
+      page("/report-desk", "Website relaunch: week 51"),
+      click((p) => p.getByRole("button", { name: "Website relaunch: week 51", exact: true })),
+    ),
+    callouts: [
+      ["Who has it", (p) => dlg(p).getByText(/^With/).first()],
+      ["Who is informed; a tick means seen", (p) => dlg(p).getByText("Informed", { exact: true })],
+      ["**Read** closes the loop", (p) => dlg(p).getByRole("button", { name: /^Read/ })],
+      ["**Forward**, **Update**, **Approve**, **Send back** or **Reroute**", inDlg("Forward")],
+      ["Add remarks", (p) => dlg(p).getByRole("textbox", { name: "Remarks" })],
       ["**History**: who did what, and when", (p) => dlg(p).getByText("History")],
     ],
   });

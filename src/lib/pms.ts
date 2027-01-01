@@ -87,7 +87,7 @@ export const MODULES = [
   ["attendance", "Attendance"],
   ["evaluations", "Evaluations"],
   ["reviews", "Management reviews"],
-  ["reports", "Written reports"],
+  ["reports", "Generate Reports"],
   ["events", "Calendar events"],
   ["checklists", "Checklists"],
   ["voice", "Voice notes"],

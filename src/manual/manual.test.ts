@@ -92,7 +92,7 @@ describe("what the manual covers", () => {
     "app lock",
     "attendance",
     "evaluation",
-    "written reports",
+    "generate reports",
     "management reviews",
     "my checklists",
     "planner & checks",

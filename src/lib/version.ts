@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "3.4.0";
+export const APP_VERSION = "3.5.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,16 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "3.5.0",
+    date: "2027-01-01",
+    notes: [
+      "Written reports is now Generate Reports: choose a reviewer and the people to inform; the person who has a report selects Read, Forwarded or Updated in the list",
+      "Save Draft, Save and Update: a saved report goes to the reviewer and the informed people, and an update tells everyone concerned",
+      "Planning of a task opens and closes, with planned finish, actual start, estimated hours, dependencies, risk and a finish line; it says whether the task is on plan",
+      "Repeating and Quarantine moved to the task's three-dot menu; the MJT Job ID shows only for tasks shifted to MJT",
+    ],
+  },
   {
     version: "3.4.0",
     date: "2026-12-31",

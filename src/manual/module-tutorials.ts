@@ -136,7 +136,7 @@ export const MODULE_TUTORIALS: Chapter[] = [
         items: [
           {
             t: "Open **All Tasks**, press **Repeating**, then **Repeating task**",
-            d: "Or open a task you already have and press **Repeat** in its Planning section.",
+            d: "Or open a task you already have and choose **Repeating** in its three-dot menu.",
             fig: "m-db-repeating",
           },
           {
@@ -163,7 +163,7 @@ export const MODULE_TUTORIALS: Chapter[] = [
         items: [
           {
             t: "Log your time",
-            d: "Open the task and press **Log time** in its Planning section. Give the date and the hours. Clicking the **Hours logged** number on a card in **Projects** opens all entries.",
+            d: "Open the task, open **Planning** and press **Log time**. Give the date and the hours. Clicking the **Hours logged** number on a card in **Projects** opens all entries.",
             fig: "m-db-time",
           },
           {
@@ -186,50 +186,82 @@ export const MODULE_TUTORIALS: Chapter[] = [
   },
   {
     id: "report-approval",
-    title: "Write a report and get it approved",
-    summary: "Draft, submit, and answer the reviewer.",
+    title: "Write a report and close the loop",
+    summary: "Draft, save, and act on a report you receive.",
     blocks: [
       {
         k: "steps",
         items: [
           {
             t: "Write the report",
-            d: "Open **Reports, Written reports** and press **New report**. Give the title, type, reviewer, summary, findings and recommendations, then **Save draft**.",
+            d: "Open **Reports, Generate Reports** and press **New report**. Fill in the details, choose the **Reviewer** and tick the people to be **informed**. **Save Draft** keeps it for you alone.",
+            fig: "m-db-report-form",
+          },
+          {
+            t: "Send it",
+            d: "Press **Save**. The reviewer and the informed people get a notification.",
+          },
+          {
+            t: "Act on it (the reviewer)",
+            d: "Under **With me**, choose in the **Action** list: **Read** closes the loop, **Forwarded** asks to whom, **Updated** opens the report so that you can change it.",
             fig: "m-db-reports",
           },
           {
-            t: "Submit it",
-            d: "Click the report's title and press **Submit**. The reviewer gets a notification.",
-          },
-          {
-            t: "Review it (the reviewer)",
-            d: "Open the report under **To review**. Approve it, send it on to someone else, or write a note and **Send back**.",
-            fig: "m-db-report",
-          },
-          {
-            t: "Change and submit again",
-            d: "A report that was sent back shows as *Reverted*. Press **Edit**, then **Submit** again.",
+            t: "Change it on its way",
+            d: "The writer can press **Edit** and **Update** at any time until it is closed. Everyone concerned is told.",
           },
         ],
       },
       {
         k: "tree",
-        cap: "Why can't I press a button on a report?",
+        cap: "Why can't I act on a report?",
         root: {
-          ask: "Did you write the report?",
+          ask: "Is your name in the **With** column?",
           yes: {
-            ask: "Is it a draft, or was it sent back?",
-            yes: { do: "Press **Edit** or **Submit**. You need a reviewer who is not you." },
-            no: { do: "It is with the reviewer. Wait for the answer." },
+            ask: "Did you write it?",
+            yes: {
+              do: "It is a draft, saved, or sent back to you: press **Edit**, then **Save**.",
+            },
+            no: { do: "Use the **Action** list, or open the report for all buttons." },
           },
           no: {
-            ask: "Are you the current reviewer?",
-            yes: {
-              do: "Choose a person to forward or reroute it. Write a note to send it back.",
+            ask: "Is it closed or approved?",
+            yes: { do: "The writer or a Super User can **Reopen** it." },
+            no: {
+              do: "Someone else has it. You can add remarks, or ask that person to forward it to you.",
             },
-            no: { do: "Only the current reviewer or an administrator can act on it." },
           },
         },
+      },
+    ],
+  },
+  {
+    id: "plan-a-task",
+    title: "Plan a task",
+    summary: "Dates, hours, what it waits for, and whether it is on plan.",
+    blocks: [
+      {
+        k: "steps",
+        items: [
+          {
+            t: "Open Planning",
+            d: "Open a task and click **Planning**. It is closed at first; its line says how the plan stands.",
+            fig: "m-db-planning",
+          },
+          {
+            t: "Fill in the plan",
+            d: "Press **Edit plan**. Give the planned start and finish and the estimated hours. Choose the tasks it **depends on**, and write when it is done.",
+            fig: "m-db-plan-form",
+          },
+          {
+            t: "Keep it true",
+            d: "**Log time** as you work. Type the progress, or let the subtasks work it out.",
+          },
+          {
+            t: "Watch the line",
+            d: "*Behind*, *Starts late*, *Over hours* or *Blocked* tells you what needs attention.",
+          },
+        ],
       },
     ],
   },

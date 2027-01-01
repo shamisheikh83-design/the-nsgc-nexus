@@ -2,6 +2,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
+  Lock,
   MessageSquarePlus,
   MoreHorizontal,
   Pencil,
@@ -61,7 +62,12 @@ import { VoiceTag, Combobox, DateField, Field, FlagBadge, PriorityBadge, StatusP
 import { PriorityMenu, StatusMenu } from "./TaskTable";
 import { SubtasksPanel } from "./Subtasks";
 import { TaskFiles } from "@/components/pms/TaskFiles";
-import { TaskPlanning } from "@/components/pms/TaskPlanning";
+import {
+  TaskNotices,
+  TaskPlanning,
+  TaskSpecialForms,
+  useTaskSpecials,
+} from "@/components/pms/TaskPlanning";
 import { Timeline } from "./Timeline";
 
 function InlineText({
@@ -211,6 +217,7 @@ function EditDialog({
     }
   };
   const canReassign = canCreateTasks(scope);
+  const shifted = lk.allStatuses.find((s) => s.id === task.status_id)?.system_key === "shifted_mjt";
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
@@ -314,13 +321,15 @@ function EditDialog({
                 onChange={(v) => set("due_date")(v ?? "")}
               />
             </Field>
-            <Field label="MJT Job ID" htmlFor="ed-mjt">
-              <Input
-                id="ed-mjt"
-                value={f.mjt_job_id}
-                onChange={(e) => set("mjt_job_id")(e.target.value)}
-              />
-            </Field>
+            {shifted && (
+              <Field label="MJT Job ID" htmlFor="ed-mjt">
+                <Input
+                  id="ed-mjt"
+                  value={f.mjt_job_id}
+                  onChange={(e) => set("mjt_job_id")(e.target.value)}
+                />
+              </Field>
+            )}
           </div>
           <Field label="Next Step" htmlFor="ed-next">
             <Input
@@ -373,6 +382,9 @@ function Body({ task }: { task: TaskView }) {
   const can = useTaskRights(task);
   const readOnly = !can.edit;
   const closed = task.state === "Closed";
+  const shifted = lk.allStatuses.find((s) => s.id === task.status_id)?.system_key === "shifted_mjt";
+  const offer = useTaskSpecials(task);
+  const [special, setSpecial] = useState<"repeat" | "freeze" | null>(null);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-3 border-b px-5 pb-4 pt-1">
@@ -448,6 +460,18 @@ function Body({ task }: { task: TaskView }) {
                     <DropdownMenuItem onSelect={() => act.reopen(task)}>
                       <RotateCcw />
                       Reopen
+                    </DropdownMenuItem>
+                  )}
+                  {offer.repeat && (
+                    <DropdownMenuItem onSelect={() => setSpecial("repeat")}>
+                      <RotateCcw />
+                      Repeating
+                    </DropdownMenuItem>
+                  )}
+                  {offer.freeze && (
+                    <DropdownMenuItem onSelect={() => setSpecial("freeze")}>
+                      <Lock />
+                      Quarantine
                     </DropdownMenuItem>
                   )}
                   {isAdmin && (
@@ -529,6 +553,7 @@ function Body({ task }: { task: TaskView }) {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="m-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+          <TaskNotices task={task} />
           <div className="rounded-lg bg-soft-blue p-3.5">
             <p className="meta font-medium uppercase tracking-wide">Latest update</p>
             {task.latest_update ? (
@@ -596,8 +621,7 @@ function Body({ task }: { task: TaskView }) {
             <Fact label="Ageing band">
               {task.ageing_band ? task.ageing_band.replace("-", "–") + " days" : "—"}
             </Fact>
-            <Fact label="MJT Job ID">{task.mjt_job_id ?? "—"}</Fact>
-            <Fact label="Old S No">{task.legacy_s_no ?? "—"}</Fact>
+            {shifted && <Fact label="MJT Job ID">{task.mjt_job_id ?? "—"}</Fact>}
           </dl>
           <div>
             <p className="meta mb-1 font-medium uppercase tracking-wide">Details / Action</p>
@@ -658,6 +682,7 @@ function Body({ task }: { task: TaskView }) {
         </Button>
       </form>
       <EditDialog task={task} open={edit} onOpenChange={setEdit} />
+      <TaskSpecialForms task={task} form={special} onClose={() => setSpecial(null)} />
       <AlertDialog open={del} onOpenChange={setDel}>
         <AlertDialogContent>
           <AlertDialogHeader>

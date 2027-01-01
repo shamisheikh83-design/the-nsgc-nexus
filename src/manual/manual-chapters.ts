@@ -113,8 +113,8 @@ export const MANUAL: Chapter[] = [
           ],
           [
             "Reports",
-            "Tabs for charts and tables, and for written reports",
-            "Charts export to Excel or PDF. Written reports go for approval.",
+            "Tabs for charts and tables, and for Generate Reports",
+            "Charts export to Excel or PDF. Reports that people write go to a reviewer.",
           ],
           ["Settings", "Appearance, Setup and more", "What you see depends on your role."],
         ],
@@ -279,7 +279,7 @@ export const MANUAL: Chapter[] = [
       {
         k: "ul",
         items: [
-          "**Edit** opens one form for every field. **More actions (…)** has **Transfer to MJT**, **Cancel Task**, **Reopen** and (administrators) **Delete**.",
+          "**Edit** opens one form for every field. **More actions (…)** has **Transfer to MJT**, **Cancel Task**, **Reopen**, **Repeating** (managers), and for administrators **Quarantine** and **Delete**.",
           "**Status** and **priority** pills open a menu. Choosing **Shifted to MJT** asks for the MJT Job ID; **Cancelled** asks for a short reason.",
           "**Update Progress** adds a dated note with your name; the newest note shows as the **Latest update**. **Mark Completed** closes the task today.",
           "Click the **title**, **details** or **next step** to edit them in place; **Enter** saves, **Esc** cancels.",
@@ -288,7 +288,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Overview" },
       {
         k: "p",
-        t: "**Category, Company, Project, Assigned to, Raised, Due date, Closed on, Days open, Ageing band, MJT Job ID** and **Old S No** (the number from an older spreadsheet). Managers can reassign from the dropdown and anyone who can edit can set the due date from its calendar.",
+        t: "**Category, Company, Project, Assigned to, Raised, Due date, Closed on, Days open** and **Ageing band**. The **MJT Job ID** shows once the task is shifted to MJT. Managers can reassign from the dropdown and anyone who can edit can set the due date from its calendar.",
       },
       { k: "h", t: "Subtasks" },
       {
@@ -298,7 +298,7 @@ export const MANUAL: Chapter[] = [
       { k: "h", t: "Planning and Files" },
       {
         k: "p",
-        t: "**Planning** holds the start date, progress, tags, hours and marks, and the buttons **Log time**, **Repeat** and **Quarantine**. **Files** holds documents and photos, up to 20 MB each. Both are explained in *Repeating tasks, planning and files*. A task made from a voice message has a **Fed thru Voice** tag.",
+        t: "**Planning** is closed at first; its line shows progress, hours and whether the task is on plan. Open it for the planned and actual dates, estimated hours, what the task depends on, risk, tags and marks, and for **Log time**. **Files** holds documents and photos, up to 20 MB each. A note at the top says when the task repeats or is in quarantine. See *Repeating tasks, planning and files*.",
       },
       { k: "h", t: "Timeline" },
       {
@@ -370,7 +370,7 @@ export const MANUAL: Chapter[] = [
             "Cannot be before today. Quick buttons such as Today and Tomorrow help.",
           ],
           ["Subtasks", "No", "Any number, each with an activity and an assignee."],
-          ["More details", "No", "Latest Update, Next Step, MJT Job ID."],
+          ["More details", "No", "Latest Update, Next Step."],
         ],
       },
       { k: "h", t: "Projects and companies" },
@@ -949,7 +949,7 @@ export const MANUAL: Chapter[] = [
           ["Responsible To", "The person a team member reports to; groups the ageing table."],
           ["Project lead", "The team member a project is assigned to."],
           ["MJT Job ID", "A reference number needed when a task is shifted to MJT."],
-          ["Old S No", "The serial number from an older spreadsheet, kept for reference."],
+          ["Old S No", "The serial number from an older spreadsheet. The search finds it."],
           ["Quarantine", "A task frozen by an administrator until it is restored."],
           ["Repeating task", "A pattern that makes a new task for each due date."],
           ["Module", "A page such as Attendance or Voice that can be hidden for one person."],

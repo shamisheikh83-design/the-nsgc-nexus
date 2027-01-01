@@ -477,9 +477,6 @@ export function NewTaskPanel({
               <Field label="Next Step" htmlFor="nt-next">
                 <Input id="nt-next" {...register("next_step")} />
               </Field>
-              <Field label="MJT Job ID" htmlFor="nt-mjt">
-                <Input id="nt-mjt" {...register("mjt_job_id")} />
-              </Field>
             </div>
           )}
         </div>

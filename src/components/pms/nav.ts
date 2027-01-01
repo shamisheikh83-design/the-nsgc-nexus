@@ -83,7 +83,7 @@ export const PAGE_GROUPS: {
     label: "Reports",
     tabs: [
       { to: "/reports", label: "Charts & tables" },
-      { to: "/report-desk", label: "Written reports", module: "reports" },
+      { to: "/report-desk", label: "Generate Reports", module: "reports" },
     ],
   },
 ];

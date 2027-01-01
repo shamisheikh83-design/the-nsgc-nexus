@@ -121,7 +121,13 @@ export function NotificationBell() {
                   onClick={() => {
                     setOpen(false);
                     if (!n.read_at) void read([n.id]);
-                    if (n.link) void nav({ to: n.link } as never);
+                    if (n.link) {
+                      const [to, query] = n.link.split("?");
+                      void nav({
+                        to,
+                        search: Object.fromEntries(new URLSearchParams(query)),
+                      } as never);
+                    }
                   }}
                 >
                   <span className="block font-medium">{n.title}</span>

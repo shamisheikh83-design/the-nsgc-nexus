@@ -157,6 +157,10 @@
     "h": 2410,
     "callouts": [
       {
+        "n": 1,
+        "label": "**Filters**: company, person, category, priority, status and a date range"
+      },
+      {
         "n": 2,
         "label": "**KPI cards**: click a number to open the matching task list"
       },
@@ -391,7 +395,7 @@
       },
       {
         "n": 2,
-        "label": "**More actions**: transfer to MJT, cancel, reopen, delete (admins)"
+        "label": "**More actions**: transfer to MJT, cancel, reopen, repeating, quarantine, delete"
       },
       {
         "n": 3,
@@ -453,7 +457,7 @@
       },
       {
         "n": 4,
-        "label": "Assigned To (managers and admins), priority, due date, MJT job ID, next step"
+        "label": "Assigned To (managers and admins), priority, due date, next step"
       }
     ]
   },
@@ -1528,35 +1532,76 @@
       }
     ]
   },
-  "m-db-planning": {
-    "id": "m-db-planning",
-    "file": "m-db-planning.jpg",
-    "alt": "Planning and Files in the task details",
-    "w": 580,
-    "h": 560,
+  "m-db-plan-form": {
+    "id": "m-db-plan-form",
+    "file": "m-db-plan-form.jpg",
+    "alt": "The plan of a task",
+    "w": 1440,
+    "h": 1040,
     "callouts": [
       {
         "n": 1,
-        "label": "**Planning**: Log time, Edit, Repeat and (administrators) Quarantine"
+        "label": "Your own target days"
       },
       {
         "n": 2,
-        "label": "Progress, start date, hours logged and mark"
+        "label": "Hours you expect"
       },
       {
         "n": 3,
-        "label": "Tags"
+        "label": "Or let the subtasks decide the progress"
       },
       {
         "n": 4,
-        "label": "Hours and mark of each subtask"
+        "label": "Tasks that must finish first"
       },
       {
         "n": 5,
-        "label": "**Files**: add photos, PDFs, Excel and more"
+        "label": "**Risk** and why"
       },
       {
         "n": 6,
+        "label": "The result that counts as finished"
+      }
+    ]
+  },
+  "m-db-planning": {
+    "id": "m-db-planning",
+    "file": "m-db-planning.jpg",
+    "alt": "Planning (opened) and Files in the task details",
+    "w": 580,
+    "h": 900,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Click the line to open or close **Planning**; it sums up the plan"
+      },
+      {
+        "n": 2,
+        "label": "**Log time**"
+      },
+      {
+        "n": 3,
+        "label": "**Edit plan**"
+      },
+      {
+        "n": 4,
+        "label": "Planned and actual days, hours and mark"
+      },
+      {
+        "n": 5,
+        "label": "What it waits for"
+      },
+      {
+        "n": 6,
+        "label": "Hours and mark of each subtask"
+      },
+      {
+        "n": 7,
+        "label": "**Files**: add photos, PDFs, Excel and more"
+      },
+      {
+        "n": 8,
         "label": "Click a file to open it"
       }
     ]
@@ -1843,7 +1888,7 @@
   "m-db-reports": {
     "id": "m-db-reports",
     "file": "m-db-reports.jpg",
-    "alt": "Written reports",
+    "alt": "Generate Reports",
     "w": 1440,
     "h": 720,
     "callouts": [
@@ -1853,47 +1898,72 @@
       },
       {
         "n": 2,
-        "label": "**To review** counts the reports waiting for you"
+        "label": "**With me**: reports that wait for you"
       },
       {
         "n": 3,
-        "label": "Click a title to read the report"
+        "label": "Who has it now, and since when"
       },
       {
         "n": 4,
-        "label": "Who has it now"
+        "label": "Choose **Read**, **Forwarded** or **Updated**"
+      }
+    ]
+  },
+  "m-db-report-form": {
+    "id": "m-db-report-form",
+    "file": "m-db-report-form.jpg",
+    "alt": "Writing a report",
+    "w": 1440,
+    "h": 1080,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "The **reviewer** has to act on it"
       },
       {
-        "n": 5,
-        "label": "Draft, submitted, approved or reverted"
+        "n": 2,
+        "label": "People who should know about it"
+      },
+      {
+        "n": 3,
+        "label": "**Save Draft**: only you see it"
+      },
+      {
+        "n": 4,
+        "label": "**Save** sends it"
       }
     ]
   },
   "m-db-report": {
     "id": "m-db-report",
     "file": "m-db-report.jpg",
-    "alt": "Reviewing a written report",
+    "alt": "A report that is with you",
     "w": 590,
-    "h": 660,
+    "h": 800,
     "callouts": [
       {
         "n": 1,
-        "label": "Summary, key findings and recommendations"
+        "label": "Who has it"
       },
       {
         "n": 2,
-        "label": "Choose a person to forward or reroute it to"
+        "label": "Who is informed; a tick means seen"
       },
       {
         "n": 3,
-        "label": "A note; needed to send it back"
+        "label": "**Read** closes the loop"
       },
       {
         "n": 4,
-        "label": "**Approve**, **Forward**, **Reroute** or **Send back**"
+        "label": "**Forward**, **Update**, **Approve**, **Send back** or **Reroute**"
       },
       {
         "n": 5,
+        "label": "Add remarks"
+      },
+      {
+        "n": 6,
         "label": "**History**: who did what, and when"
       }
     ]

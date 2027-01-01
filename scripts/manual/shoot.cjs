@@ -743,7 +743,10 @@ fig("m-detail", "Task details", {
   prep: detail("Redesign homepage"),
   callouts: [
     ["**Edit**: change any field in one form", R.btn("Edit task")],
-    ["**More actions**: transfer to MJT, cancel, reopen, delete (admins)", R.btn("More actions")],
+    [
+      "**More actions**: transfer to MJT, cancel, reopen, repeating, quarantine, delete",
+      R.btn("More actions"),
+    ],
     [
       "Click a status or priority pill to change it",
       R.css('[role="dialog"] button >> text=In Progress'),
@@ -787,7 +790,7 @@ fig("m-edit", "The Edit task form", {
     ],
     ["**Project**: choosing one sets the company", R.role("combobox", "Project")],
     [
-      "Assigned To (managers and admins), priority, due date, MJT job ID, next step",
+      "Assigned To (managers and admins), priority, due date, next step",
       R.role("combobox", "Assigned To"),
     ],
   ],

@@ -26,7 +26,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Combobox, DateField, EmptyState, Field, Pill } from "@/components/app/bits";
 import { PageBody, PageHeader } from "@/components/app/Page";
-import { Trash2 } from "@/lib/icons";
+import { useAllTasks } from "@/lib/hooks";
+import { Trash2, X } from "@/lib/icons";
 import { titleCase, useHiddenModules, WEEKDAYS, type ModuleKey } from "@/lib/pms";
 import { useLookups, useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,8 @@ const STATUS_TONE: Record<string, keyof typeof TONES> = {
   active: "blue",
   in_progress: "blue",
   submitted: "blue",
+  updated: "blue",
+  closed: "green",
   forwarded: "blue",
   rerouted: "blue",
   completed: "green",
@@ -206,6 +209,11 @@ export const usePeople = () => {
 };
 
 /* ---- Form driven by a field list ------------------------------------------- */
+export interface PersonOption {
+  value: string;
+  label: string;
+  hint?: string;
+}
 export interface FormField {
   key: string;
   label: string;
@@ -222,13 +230,20 @@ export interface FormField {
     | "bool"
     | "days"
     | "color"
-    | "picture";
+    | "picture"
+    | "tasks";
   options?: readonly (string | { value: string; label: string })[];
   required?: boolean;
   min?: number;
   max?: number;
   step?: number;
   wide?: boolean;
+  /** a short explanation under the field */
+  help?: string;
+  /** member, members: offer only these people */
+  people?: PersonOption[];
+  /** tasks: the task that is being edited */
+  exclude?: string;
   /** show this field only for these values */
   when?: (v: Values) => boolean;
 }
@@ -237,11 +252,14 @@ type Values = Record<string, unknown>;
 export function MemberChecks({
   value,
   onChange,
+  people,
 }: {
+  people?: PersonOption[];
   value: string[];
   onChange: (v: string[]) => void;
 }) {
-  const { options } = usePeople();
+  const everyone = usePeople().options;
+  const options = people ?? everyone;
   return (
     <div className="grid max-h-44 grid-cols-1 gap-1 overflow-y-auto rounded-lg border p-2 sm:grid-cols-2">
       {options.map((o) => (
@@ -256,8 +274,66 @@ export function MemberChecks({
             }
           />
           {o.label}
+          {people && o.hint && <span className="meta">{o.hint}</span>}
         </label>
       ))}
+    </div>
+  );
+}
+
+/** Choose other tasks: the chosen ones as chips, the open ones in the list. */
+function TaskPicker({
+  id,
+  label,
+  value,
+  exclude,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string[];
+  exclude?: string;
+  onChange: (v: string[]) => void;
+}) {
+  const all = useAllTasks();
+  const tasks = all.data?.views ?? [];
+  return (
+    <div className="space-y-2">
+      <Combobox
+        id={id}
+        ariaLabel={label}
+        placeholder={all.isLoading ? "Loading…" : "Add a task…"}
+        searchPlaceholder="Search by ID or title…"
+        value=""
+        onChange={(v) => v && onChange([...value, v])}
+        options={tasks
+          .filter((t) => t.state === "Open" && t.id !== exclude && !value.includes(t.id))
+          .map((t) => ({ value: t.id, label: `${t.task_code} ${t.title}` }))}
+      />
+      {value.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5">
+          {value.map((v) => {
+            const t = tasks.find((x) => x.id === v);
+            const name = t ? `${t.task_code} ${t.title}` : "A task you can't open";
+            return (
+              <li
+                key={v}
+                className="flex max-w-full items-center gap-1 rounded-md bg-soft-blue py-0.5 pl-2 pr-0.5 text-[12px] text-navy"
+              >
+                <span className="truncate">{name}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${t?.task_code ?? "task"}`}
+                  className="grid size-6 shrink-0 place-items-center rounded hover:bg-card max-md:size-11"
+                  onClick={() => onChange(value.filter((x) => x !== v))}
+                >
+                  <X className="size-3" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }
@@ -307,13 +383,29 @@ function Control({
         ),
       );
     case "member":
-      return pick(people.options);
+      return pick(f.people ?? people.options);
     case "project":
       return pick(lk.projects.map((p) => ({ value: p.id, label: p.name })));
     case "company":
       return pick(lk.companies.map((c) => ({ value: c.id, label: c.name })));
     case "members":
-      return <MemberChecks value={(value as string[] | undefined) ?? []} onChange={set} />;
+      return (
+        <MemberChecks
+          value={(value as string[] | undefined) ?? []}
+          onChange={set}
+          people={f.people}
+        />
+      );
+    case "tasks":
+      return (
+        <TaskPicker
+          id={id}
+          label={f.label}
+          value={(value as string[] | undefined) ?? []}
+          exclude={f.exclude}
+          onChange={set}
+        />
+      );
     case "days": {
       const on = (value as number[] | undefined) ?? [];
       return (
@@ -364,21 +456,27 @@ export function FormDialog({
   open,
   onClose,
   title,
+  description,
   fields,
   initial,
   onSave,
   busy,
   saveLabel = "Save",
+  buttons,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** one line under the title */
+  description?: string;
   fields: FormField[];
   initial: Values;
   /** return true to close */
-  onSave: (v: Values) => Promise<boolean>;
+  onSave: (v: Values, button: string) => Promise<boolean>;
   busy?: boolean;
   saveLabel?: string;
+  /** several ways to save, the main one last; `onSave` is told which one */
+  buttons?: { key: string; label: string }[];
 }) {
   const [v, setV] = useState<Values>(initial);
   const [tried, setTried] = useState(false);
@@ -405,29 +503,40 @@ export function FormDialog({
       Number.isNaN(n) || (f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max)
     );
   };
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const ways = buttons ?? [{ key: "save", label: saveLabel }];
+  const main = ways[ways.length - 1]!.key;
+  const submit = async (button: string) => {
     setTried(true);
     if (fields.some((f) => blank(f) || outside(f))) return;
     const out: Values = {};
     for (const f of fields) {
       const x = v[f.key];
       if (f.when && !f.when(v)) out[f.key] = null;
-      else if (f.type === "members" || f.type === "days") out[f.key] = x ?? [];
+      else if (f.type === "members" || f.type === "days" || f.type === "tasks")
+        out[f.key] = x ?? [];
       else if (f.type === "bool") out[f.key] = !!x;
       else if (x === undefined || x === null || String(x).trim() === "") out[f.key] = null;
       else out[f.key] = f.type === "number" ? Number(x) : typeof x === "string" ? x.trim() : x;
     }
-    if (await onSave(out)) onClose();
+    if (await onSave(out, button)) onClose();
   };
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="sr-only">{title}</DialogDescription>
+          <DialogDescription className={cn(!description && "sr-only")}>
+            {description ?? title}
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} noValidate className="space-y-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit(main);
+          }}
+          noValidate
+          className="space-y-4"
+        >
           <div className="grid gap-3.5 sm:grid-cols-2">
             {fields
               .filter((f) => !f.when || f.when(v))
@@ -436,13 +545,17 @@ export function FormDialog({
                   key={f.key}
                   label={f.label}
                   required={f.required}
+                  help={f.help}
                   htmlFor={`f-${f.key}`}
                   className={cn(
                     "min-w-0",
+                    f.type === "bool" &&
+                      "flex items-center justify-between gap-3 space-y-0 self-start rounded-lg border px-3 py-2 sm:mt-6",
                     (f.wide ||
                       f.type === "textarea" ||
                       f.type === "picture" ||
                       f.type === "members" ||
+                      f.type === "tasks" ||
                       f.type === "days") &&
                       "sm:col-span-2",
                   )}
@@ -465,13 +578,21 @@ export function FormDialog({
                 </Field>
               ))}
           </div>
-          <DialogFooter>
+          <DialogFooter className="gap-y-2">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={busy}>
-              {busy ? "Saving…" : saveLabel}
-            </Button>
+            {ways.map((w) => (
+              <Button
+                key={w.key}
+                type={w.key === main ? "submit" : "button"}
+                variant={w.key === main ? "default" : "outline"}
+                disabled={busy}
+                onClick={w.key === main ? undefined : () => void submit(w.key)}
+              >
+                {busy && w.key === main ? "Saving…" : w.label}
+              </Button>
+            ))}
           </DialogFooter>
         </form>
       </DialogContent>

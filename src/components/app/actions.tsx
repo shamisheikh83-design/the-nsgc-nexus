@@ -23,6 +23,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { DATA, invalidateData } from "@/lib/hooks";
 import { useLookups, useSession } from "@/lib/session";
 import type { Status, TaskView } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { pmsClient } from "@/lib/pms";
 import { NewTaskPanel } from "./NewTaskPanel";
 import { QuickAddRow } from "./QuickAdd";
 
@@ -59,16 +61,29 @@ export const useActions = () => {
   if (!c) throw new Error("ActionsProvider missing");
   return c;
 };
+/** Codes of the unfinished tasks that this one depends on. Never stands in the way when it can't be read. */
+async function openBlockers(id: string): Promise<string[]> {
+  try {
+    const r = await (await pmsClient()).rpc("task_blockers", { tid: id });
+    return ((r.data ?? []) as { task_code: string; is_open: boolean }[])
+      .filter((b) => b.is_open)
+      .map((b) => b.task_code);
+  } catch {
+    return [];
+  }
+}
 const msg = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong.");
 
 export function ActionsProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
-  const { scope, backend } = useSession();
+  const { scope, backend, mode } = useSession();
   const lk = useLookups();
   const [prompt, setPrompt] = useState<{
     task: TaskView;
     status: Status;
-    kind: "mjt" | "reason";
+    kind: "mjt" | "reason" | "blocked";
+    /** blocked: the tasks that must finish first */
+    waits?: string;
     resolve: (v: string | null) => void;
   } | null>(null);
   const [promptValue, setPromptValue] = useState("");
@@ -108,10 +123,10 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
   );
 
   const ask = useCallback(
-    (task: TaskView, status: Status, kind: "mjt" | "reason") =>
+    (task: TaskView, status: Status, kind: "mjt" | "reason" | "blocked", waits?: string) =>
       new Promise<string | null>((resolve) => {
-        setPromptValue("");
-        setPrompt({ task, status, kind, resolve });
+        setPromptValue(kind === "blocked" ? "yes" : "");
+        setPrompt({ task, status, kind, waits, resolve });
       }),
     [],
   );
@@ -132,6 +147,11 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         const v = await ask(t, status, "reason");
         if (!v) return false;
         reason = v;
+      }
+      // a task that waits for others can still be started, but not by accident
+      if (status.system_key === "in_progress" && mode === "supabase") {
+        const waits = await openBlockers(t.id);
+        if (waits.length && !(await ask(t, status, "blocked", waits.join(", ")))) return false;
       }
       const prev = t.status_id;
       const ok = await run(
@@ -216,7 +236,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         } else setQuickOpen(true);
       },
     };
-  }, [scope, backend, lk.allStatuses, lk.allPriorities, run, ask]);
+  }, [scope, backend, mode, lk.allStatuses, lk.allPriorities, run, ask]);
 
   const closePrompt = (v: string | null) => {
     prompt?.resolve(v);
@@ -242,13 +262,22 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
           >
             <DialogHeader>
               <DialogTitle>
-                {prompt?.kind === "mjt" ? "Transfer to MJT" : "Cancel task"}
+                {prompt?.kind === "mjt"
+                  ? "Transfer to MJT"
+                  : prompt?.kind === "blocked"
+                    ? "This task is still blocked"
+                    : "Cancel task"}
               </DialogTitle>
               <DialogDescription>
                 {prompt?.task.task_code} · {prompt?.task.title}
               </DialogDescription>
             </DialogHeader>
-            <div className="my-4 space-y-1.5">
+            {prompt?.kind === "blocked" && (
+              <p className="my-4 text-[14px]">
+                It waits for <b>{prompt.waits}</b> to finish. Start it anyway?
+              </p>
+            )}
+            <div className={cn("my-4 space-y-1.5", prompt?.kind === "blocked" && "hidden")}>
               <label htmlFor="prompt-input" className="text-[13px] font-medium text-slate">
                 {prompt?.kind === "mjt" ? "MJT Job ID" : "Reason for cancelling"}
                 <span className="ml-0.5 text-st-red">*</span>
@@ -277,7 +306,11 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
                 Back
               </Button>
               <Button type="submit" disabled={!promptValue.trim()}>
-                {prompt?.kind === "mjt" ? "Transfer" : "Cancel task"}
+                {prompt?.kind === "mjt"
+                  ? "Transfer"
+                  : prompt?.kind === "blocked"
+                    ? "Start anyway"
+                    : "Cancel task"}
               </Button>
             </DialogFooter>
           </form>

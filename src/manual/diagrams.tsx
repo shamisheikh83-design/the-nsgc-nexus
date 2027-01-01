@@ -161,7 +161,7 @@ function AppMap() {
         "Evaluations",
         "Activity History",
         "Reports",
-        "Written reports",
+        "Generate Reports",
       ],
     },
     {

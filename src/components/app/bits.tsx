@@ -433,6 +433,7 @@ export function Field({
   label,
   required,
   error,
+  help,
   children,
   className,
   htmlFor,
@@ -440,6 +441,8 @@ export function Field({
   label: string;
   required?: boolean;
   error?: string;
+  /** a short explanation under the field */
+  help?: string;
   children: ReactNode;
   className?: string;
   htmlFor?: string;
@@ -451,6 +454,7 @@ export function Field({
         {required && <Req />}
       </label>
       {children}
+      {help && !error && <p className="text-xs text-muted-foreground">{help}</p>}
       {error && (
         <p role="alert" className="text-xs text-st-red">
           {error}
