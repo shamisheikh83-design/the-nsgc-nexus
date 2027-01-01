@@ -586,6 +586,11 @@ export const TUTORIAL: Chapter[] = [
             "Wait, or press **Try now**. Nexus opens by itself when it gets an answer; your data is safe.",
           ],
           [
+            "Someone's change does not show on your screen",
+            "Screens refresh every 30 seconds, or the time your Super User chose, and wait while you type or have a form open.",
+            "Close the form, or open another page: that always loads the newest data.",
+          ],
+          [
             "You can open a task but not change it",
             "Everyone sees every task, but only its owner, Managers and Admins change it.",
             "Ask the person it is assigned to, or a manager.",

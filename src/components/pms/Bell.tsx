@@ -3,7 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { fmtDateTime } from "@/lib/dates";
+import { fmtDateTime, todayPK } from "@/lib/dates";
+import { githubUse, quotaWarnings, usedFrom, type SupabaseUse } from "@/lib/quota";
 import { Bell } from "@/lib/icons";
 import { pmsClient, usePms, useSave } from "@/lib/pms";
 import { useSession } from "@/lib/session";
@@ -43,7 +44,8 @@ async function deviceAlerts(fresh: Note[]) {
 
 export function NotificationBell() {
   const [asked, setAsked] = useState(false);
-  const { mode } = useSession();
+  const { mode, scope } = useSession();
+  const access = scope?.access;
   const nav = useNavigate();
   const { run } = useSave();
   const [open, setOpen] = useState(false);
@@ -59,13 +61,19 @@ export function NotificationBell() {
         const sb = await pmsClient();
         await sb.rpc("run_task_series");
         await sb.rpc("make_reminders");
+        if (access === "super_user") {
+          const [use, git] = await Promise.all([sb.rpc("quota_info"), githubUse(todayPK())]);
+          const q = use.data as (SupabaseUse & { limits: Record<string, number> }) | null;
+          for (const w of quotaWarnings(usedFrom(q ?? undefined, git), q?.limits))
+            await sb.rpc("quota_alert", { p_key: w.key, p_level: w.level, p_body: w.text });
+        }
       }
       void refetch();
     };
     void tick();
     const t = window.setInterval(() => void tick(), 60000);
     return () => window.clearInterval(t);
-  }, [mode, refetch]);
+  }, [mode, access, refetch]);
   const { data } = q;
   useEffect(() => {
     if (data) void deviceAlerts(data.filter((n) => !n.read_at));

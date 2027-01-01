@@ -71,7 +71,11 @@ export function CollapsibleSection({
   useEffect(() => {
     if (!forceOpen) return;
     setOwn(true);
-    box.current?.scrollIntoView({ block: "start" });
+    const go = () => box.current?.scrollIntoView({ block: "start" });
+    go();
+    // the sections above may still be loading, and push this one down
+    const t = [400, 1200].map((ms) => setTimeout(go, ms));
+    return () => t.forEach(clearTimeout);
   }, [forceOpen]);
   const open = group ? group.open === id : own;
   const change = (o: boolean) => {

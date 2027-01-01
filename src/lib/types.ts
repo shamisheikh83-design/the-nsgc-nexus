@@ -254,6 +254,10 @@ export interface Settings {
   due_soon_days: number;
   stale_update_days: number;
   long_pending_days: number;
+  /** how often an open screen looks for changes; 0 is off */
+  refresh_seconds?: number;
+  /** the Super User's own quota limits, by key */
+  quota_limits?: Record<string, number>;
 }
 export interface ImportBatch {
   id: string;

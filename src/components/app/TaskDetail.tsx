@@ -730,7 +730,11 @@ export function TaskDetailSheet({ code }: { code: string }) {
         if (!o) close();
       }}
     >
-      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-[560px]">
+      <SheetContent
+        data-live
+        side="right"
+        className="flex w-full flex-col gap-0 p-0 sm:max-w-[560px]"
+      >
         <SheetHeader className="sr-only">
           <SheetTitle>{q.data ? `${q.data.task_code} ${q.data.title}` : "Task"}</SheetTitle>
           <SheetDescription>Task details</SheetDescription>

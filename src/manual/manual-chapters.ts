@@ -740,6 +740,24 @@ export const MANUAL: Chapter[] = [
         t: "Three numbers of days: what counts as **due this week** (default 7), how long without an update before a task shows as **No recent update** (14), and how long a task can stay open before it shows as **Open a long time** (60).",
       },
       { k: "fig", id: "m-setup-rules" },
+      { k: "h", t: "9. Refresh Time Settings (Super Users)" },
+      {
+        k: "p",
+        t: "Open screens show what others change by themselves. Here a Super User chooses how often, **for everyone**: **Off**, **15 seconds**, **30 seconds** (the normal choice), **1 minute** or **5 minutes**.",
+      },
+      {
+        k: "ul",
+        items: [
+          "Each time the app asks one small question: has anything changed? It loads data only when the answer is yes.",
+          "It never refreshes while someone is typing, has a form or list open, or has just tapped or scrolled. It stops when the app is not on screen.",
+          "Your own changes are saved at once, whatever you choose here.",
+        ],
+      },
+      { k: "fig", id: "m-db-refresh" },
+      {
+        k: "p",
+        t: "The **Quota monitor** below it shows how much of the free Supabase and GitHub plans is used: green, amber from **70%** and red from **90%**. Super Users get a notification at both points. **Change limits** is for when your plan changes. Two numbers can't be read by the app: **Data transfer** has a link to your Supabase page, and GitHub gives no number for **Visitor data**.",
+      },
     ],
   },
   {

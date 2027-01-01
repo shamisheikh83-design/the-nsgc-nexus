@@ -1,3 +1,4 @@
+import { RefreshQuota } from "@/components/app/RefreshQuota";
 import { CompanyMark, PictureField } from "@/components/pms/Picture";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -43,8 +44,9 @@ import { defaultCompanyId, roleLabel } from "@/lib/types";
 import type { Role } from "@/lib/types";
 
 export const Route = createFileRoute("/settings")({
-  validateSearch: (s: Record<string, unknown>): { member?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { member?: string; section?: string } => ({
     member: typeof s.member === "string" ? s.member : undefined,
+    section: typeof s.section === "string" ? s.section : undefined,
   }),
   head: () => ({ meta: [{ title: "Settings — The NSGC Nexus" }] }),
   component: SettingsPage,
@@ -621,7 +623,16 @@ const SETUP: {
 export const SETUP_SECTION_ORDER = SETUP.map((x) => x.id);
 
 /** Everyone opens Setup for their own Credentials; the company-wide sections are for Admins and Super Users. */
-function SetupTab({ isAdmin, member }: { isAdmin: boolean; member: MemberLink }) {
+function SetupTab({
+  isAdmin,
+  member,
+  section,
+}: {
+  isAdmin: boolean;
+  member: MemberLink;
+  section?: string;
+}) {
+  const { scope, mode } = useSession();
   return (
     <div className="space-y-4">
       <CollapsibleSection
@@ -647,6 +658,17 @@ function SetupTab({ isAdmin, member }: { isAdmin: boolean; member: MemberLink })
           {x.render(member)}
         </CollapsibleSection>
       ))}
+      {scope?.access === "super_user" && mode === "supabase" && (
+        <CollapsibleSection
+          id="setup-refresh"
+          title="Refresh Time Settings"
+          hint="How often screens refresh for everyone, and the quota monitor (Super Users)"
+          defaultOpen={false}
+          forceOpen={section === "refresh"}
+        >
+          <RefreshQuota />
+        </CollapsibleSection>
+      )}
     </div>
   );
 }
@@ -656,14 +678,14 @@ function SettingsPage() {
   const isAdmin = scope?.role === "admin";
   // Appearance, Setup (Credentials only) and Version & Build are open to everyone; the rest is for Admins and Super Users.
   const voice = !useHiddenModules().has("voice") && scope?.role !== "guest";
-  const { member } = Route.useSearch();
+  const { member, section } = Route.useSearch();
   const nav = Route.useNavigate();
   const [tab, setTab] = useState(() =>
-    window.location.hash === "#voice" ? "voice" : member ? "setup" : "appearance",
+    window.location.hash === "#voice" ? "voice" : member || section ? "setup" : "appearance",
   );
   useEffect(() => {
-    if (member) setTab("setup");
-  }, [member]);
+    if (member || section) setTab("setup");
+  }, [member, section]);
   const tabs: [string, string][] = [
     ["appearance", "Appearance"],
     ["setup", "Setup"],
@@ -698,6 +720,7 @@ function SettingsPage() {
           <TabsContent value="setup" className="mt-4">
             <SetupTab
               isAdmin={isAdmin}
+              section={section}
               member={{
                 open: member,
                 set: (id) => void nav({ search: { member: id }, replace: true }),

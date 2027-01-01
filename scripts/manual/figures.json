@@ -1968,6 +1968,31 @@
       }
     ]
   },
+  "m-db-refresh": {
+    "id": "m-db-refresh",
+    "file": "m-db-refresh.jpg",
+    "alt": "Setup, Refresh Time Settings",
+    "w": 1440,
+    "h": 1160,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "How often screens refresh, for everyone"
+      },
+      {
+        "n": 2,
+        "label": "Used, limit and percentage"
+      },
+      {
+        "n": 3,
+        "label": "Opens the number the app can't read"
+      },
+      {
+        "n": 4,
+        "label": "**Change limits** when your plan changes"
+      }
+    ]
+  },
   "m-db-reviews": {
     "id": "m-db-reviews",
     "file": "m-db-reviews.jpg",

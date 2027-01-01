@@ -1,3 +1,4 @@
+import { useAutoRefresh } from "@/lib/useAutoRefresh";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   Download,
@@ -872,6 +873,11 @@ function Shortcuts() {
   return null;
 }
 
+function AutoRefresh() {
+  useAutoRefresh();
+  return null;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { ready, scope, trouble } = useSession();
   const { dock } = useAppearance();
@@ -894,6 +900,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <LockGate key={scope.memberId}>
       <div className="min-h-screen">
         <Shortcuts />
+        <AutoRefresh />
         <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
         <MobileTop />
         <div

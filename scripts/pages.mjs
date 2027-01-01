@@ -5,6 +5,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -24,5 +25,15 @@ renameSync(join(dir, "_shell.html"), join(dir, "index.html"));
 const pages = readdirSync("src/routes")
   .map((f) => /^([a-z-]+)(\.index)?\.tsx$/.exec(f)?.[1])
   .filter((p) => p && p !== "index");
+// The quota monitor shows how big the site is, and reads GitHub's public numbers of this repository.
+const sizeOf = (d) =>
+  readdirSync(d, { withFileTypes: true }).reduce(
+    (n, f) => n + (f.isDirectory() ? sizeOf(join(d, f.name)) : statSync(join(d, f.name)).size),
+    0,
+  );
+writeFileSync(
+  join(dir, "site-info.json"),
+  JSON.stringify({ bytes: sizeOf(dir), repo: process.env.GITHUB_REPOSITORY ?? "" }),
+);
 for (const page of new Set(["404", ...pages]))
   copyFileSync(join(dir, "index.html"), join(dir, `${page}.html`));

@@ -25,6 +25,16 @@ const cors = {
 
 /** Every database request of the page is answered here; nothing leaves this computer in replay. */
 async function answer(ctx, who) {
+  // sample numbers for the quota monitor
+  await ctx.route("**/site-info.json", (r) =>
+    r.fulfill({ json: { bytes: 67e6, repo: "northwind/nexus" } }),
+  );
+  await ctx.route("https://api.github.com/**", (r) =>
+    r.fulfill({
+      headers: cors,
+      json: r.request().url().includes("/runs") ? { total_count: 4 } : { size: 340000 },
+    }),
+  );
   await ctx.route(/\/(rest|auth|storage|functions)\/v1\//, async (route) => {
     const q = route.request();
     if (q.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
@@ -482,6 +492,23 @@ function figures({ fig, R, go, settle, settingsTab, openSetup, chain }) {
       ["**Forward**, **Update**, **Approve**, **Send back** or **Reroute**", inDlg("Forward")],
       ["Add remarks", (p) => dlg(p).getByRole("textbox", { name: "Remarks" })],
       ["**History**: who did what, and when", (p) => dlg(p).getByText("History")],
+    ],
+  });
+  db("m-db-refresh", "Setup, Refresh Time Settings", {
+    vp: [1440, 1160],
+    prep: async (p) => {
+      await p.goto(p.__base + "/settings?section=refresh", { waitUntil: "networkidle" });
+      await p.getByText("Code storage").waitFor();
+      await settle(p, 1500);
+    },
+    callouts: [
+      [
+        "How often screens refresh, for everyone",
+        (p) => p.getByRole("radio", { name: /30 seconds/ }),
+      ],
+      ["Used, limit and percentage", (p) => p.locator('[data-quota="database"]')],
+      ["Opens the number the app can't read", (p) => p.getByText("See it in Supabase")],
+      ["**Change limits** when your plan changes", R.btn("Change limits")],
     ],
   });
   db("m-db-reviews", "Management reviews", {

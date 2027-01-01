@@ -1,6 +1,6 @@
 /** Product version and release notes. Bump APP_VERSION with each release; build facts are injected at build time. */
 export const APP_NAME = "The NSGC Nexus";
-export const APP_VERSION = "3.5.1";
+export const APP_VERSION = "3.6.0";
 export const BUILD_TIME = typeof __BUILD_TIME__ === "string" ? __BUILD_TIME__ : "";
 export const BUILD_SHA = typeof __BUILD_SHA__ === "string" ? __BUILD_SHA__ : "dev";
 export const BUILD_NUMBER = typeof __BUILD_NUMBER__ === "string" ? __BUILD_NUMBER__ : "0";
@@ -12,6 +12,15 @@ export interface Release {
   notes: string[];
 }
 export const RELEASES: Release[] = [
+  {
+    version: "3.6.0",
+    date: "2027-01-02",
+    notes: [
+      "Open screens now show what others change by themselves, every 30 seconds; never while you type or have a form open",
+      "Refresh Time Settings in Settings, Setup: a Super User chooses Off, 15 seconds, 30 seconds, 1 minute or 5 minutes for everyone",
+      "Quota monitor for Super Users: how much of the free Supabase and GitHub plans is used, with a notification at 70% and 90%",
+    ],
+  },
   {
     version: "3.5.1",
     date: "2027-01-01",

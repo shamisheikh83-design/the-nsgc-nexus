@@ -297,7 +297,7 @@ function ReportDesk() {
       <ReportForm edit={edit} onClose={() => setEdit(null)} />
       <StepDialog what={step} onClose={() => setStep(null)} />
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpenId()}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+        <SheetContent data-live className="w-full overflow-y-auto sm:max-w-xl">
           {open && (
             <Detail
               key={open.id}
